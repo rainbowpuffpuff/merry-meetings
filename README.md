@@ -18,6 +18,12 @@ the files you give it before you start. While you listen it:
 - **fixes misheard terms** using a dictionary built from your papers and meetings: a fast model checks suspect
   words against it, fixes the sure ones and asks about the rest.
 
+## The pitch
+
+![Problem: don't know the topic, don't remember what I built, can't share private research. Solution: explains it in about 1 second, remembers it for me, runs local first. Merry Meetings.](docs/pitch.png)
+
+The slide itself: [docs/pitch.html](docs/pitch.html) (open it in a browser; → reveals each row, then the wordmark knits itself).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
   <img alt="Merry Meetings architecture: inputs (laptop mic, phone, files) → hear and prep on the laptop → dictionary and context search → the agent on GLM 5.3 (instant, fast, deep, ask and slide photos) → the live page and the session after stop; the stage demo and the Better Stack deployment below" src="docs/architecture-light.png">

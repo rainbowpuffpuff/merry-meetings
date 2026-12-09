@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Meetings</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #111; color: #f2f0ea; font: 400 3vh/1.4 Inter, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6vh; }
+  #mark { width: 62vw; aspect-ratio: 1500 / 396; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; width: 78vw; }
+  .k { font-size: 2vh; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2.4vh; }
+  .problem .k { color: #e89a6c; }
+  .solution .k { color: #7fd4a8; }
+  p { font-size: 4.2vh; line-height: 1.35; }
+  p + p { margin-top: 1.6vh; }
+  .step { opacity: 0; transform: translateY(1vh); transition: opacity .35s, transform .35s; }
+  .step.on { opacity: 1; transform: none; }
+  #knit { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+</style>
+</head>
+<body>
+  <div id="mark"></div>
+  <div class="cols">
+    <div class="problem">
+      <div class="k step">Problem</div>
+      <p class="step">Don't know the topic.</p>
+      <p class="step">Don't remember what I built.</p>
+      <p class="step">Can't share private research.</p>
+    </div>
+    <div class="solution">
+      <div class="k step">Solution</div>
+      <p class="step">Explains it in ~1 second.</p>
+      <p class="step">Remembers it for me.</p>
+      <p class="step">Runs local first.</p>
+    </div>
+  </div>
+  <canvas id="knit"></canvas>
+<script>
+// ---- the film's end card (video/merry-meetings-film/film/src/scenes/s7.js): dots knit the "Merry Meetings" wordmark
+// into a Christmas-sweater panel. Same pattern, stitches and colours; here the dots rise from the text below.
+const CW = 10, CH = 9, COLS = 150, ROWS = 44, BAND = 11, TEXT_R0 = BAND + 2, TEXT_ROWS = ROWS - 2 * BAND - 4;
+const YARN = { R: "#c92a2a", D: "#8a1a1f", W: "#fbf5ea", G: "#2f6f4e", Y: "#f2c14e" };
+const TOPIC = ["#91a7ff", "#69db7c", "#ffa94d", "#ff8787", "#f2c14e", "#da77f2", "#66d9e8", "#ffd8a8"];
+const FLAKE = ["...W...", ".W.W.W.", "..WWW..", "WWW.WWW", "..WWW..", ".W.W.W.", "...W..."];
+const K0 = 0.25, KDUR = 1.35, FLY = 0.6;   // seconds: knitting starts, its length, one dot's flight
+
+function rng(seed = 1) { let a = (seed >>> 0) || 1;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const clamp = (k, a = 0, b = 1) => Math.max(a, Math.min(b, k));
+const easeOut = (k) => 1 - Math.pow(1 - clamp(k), 3);
+const ease = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+function mix(a, b, k) { const p = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * clamp(k)).toString(16).padStart(2, "0")).join(""); }
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
+function canvas(w, h) { const c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; }
+
+function bandCell(c, r) {
+  if (r === 0 || r === BAND - 1) return (c + (r === 0 ? 0 : 1)) % 2 ? "W" : "R";
+  if (r === 1 || r === BAND - 2) return "G";
+  const m = r - 2, p = (((c - (COLS / 2 - 3)) % 14) + 14) % 14;
+  if (p <= 6) return FLAKE[m][p] === "W" ? "W" : "G";
+  if (p >= 9 && p <= 11) {
+    const dx = Math.abs(p - 10), dy = Math.abs(m - 3);
+    if (dx + dy <= 1) return "Y";
+    if (dx === 0 && (m === 0 || m === 6)) return "R";
+  }
+  return "G";
+}
+function buildPattern() {
+  const tw = COLS * CW, th = TEXT_ROWS * CH, tc = canvas(tw, th), g = tc.getContext("2d");
+  const word = "Merry Meetings", F = '"Noto Sans", Inter, "Segoe UI", sans-serif';
+  let fs = 200; g.font = `900 ${fs}px ${F}`;
+  let m = g.measureText(word);
+  fs = fs * (th * 0.98) / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent); g.font = `900 ${fs}px ${F}`; m = g.measureText(word);
+  const sx = Math.min(1, ((COLS - 10) * CW) / m.width);
+  g.fillStyle = "#fff"; g.save(); g.translate(tw / 2, 0); g.scale(sx, 1);
+  g.fillText(word, -m.width / 2, m.actualBoundingBoxAscent + (th - (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)) / 2);
+  g.restore();
+  const d = g.getImageData(0, 0, tw, th).data;
+  const letter = (c, r) => { if (c < 0 || r < 0 || c >= COLS || r >= TEXT_ROWS) return false; let s = 0;
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) s += d[((r * CH + y) * tw + c * CW + x) * 4 + 3];
+    return s / (CW * CH * 255) > 0.42; };
+  const L = []; for (let r = 0; r < TEXT_ROWS; r++) { L.push([]); for (let c = 0; c < COLS; c++) L[r].push(letter(c, r)); }
+  const isL = (c, r) => r >= 0 && r < TEXT_ROWS && c >= 0 && c < COLS && L[r][c];
+  const near = (c, r, k) => { for (let y = -k; y <= k; y++) for (let x = -k; x <= k; x++) if (isL(c + x, r + y)) return true; return false; };
+  const P = [];
+  for (let r = 0; r < ROWS; r++) { P.push([]);
+    for (let c = 0; c < COLS; c++) {
+      let v = "R";
+      if (r < BAND) v = bandCell(c, r);
+      else if (r >= ROWS - BAND) v = bandCell(c, ROWS - 1 - r);
+      else { const tr = r - TEXT_R0;
+        if (isL(c, tr)) v = "W";
+        else if (isL(c - 1, tr - 1)) v = "D";
+        else if (c % 9 === 4 && (r - BAND) % 6 === 2 && !near(c, tr, 2)) v = "Y";
+        else if ((c % 9 === 0) && (r - BAND) % 6 === 5 && !near(c, tr, 2)) v = "W"; }
+      P[r].push(v); } }
+  return P;
+}
+function makeStitch(col, seed) {
+  const SS = 4, w = CW * SS, h = CH * SS, c = canvas(w, h * 1.5), g = c.getContext("2d"), R = rng(seed), oy = h * 0.25;
+  for (const side of [-1, 1]) {
+    g.save(); g.translate(w / 2 + side * w * 0.2, oy + h * 0.52); g.rotate(side * 0.5);
+    const rx = w * 0.2, ry = h * 0.66;
+    const gr = g.createRadialGradient(-side * rx * 0.2, -ry * 0.35, rx * 0.1, 0, 0, ry * 1.05);
+    gr.addColorStop(0, mix(col, "#ffffff", 0.32 + R() * 0.06));
+    gr.addColorStop(0.45, mix(col, "#000000", R() * 0.06));
+    gr.addColorStop(1, mix(col, "#000000", col === YARN.W ? 0.3 : 0.42));
+    g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(20,5,10,0.35)"; g.lineWidth = 1.4; g.stroke();
+    g.save(); g.clip();
+    g.strokeStyle = rgba(mix(col, "#ffffff", 0.5), 0.22); g.lineWidth = 1.6;
+    for (let k = -3; k <= 3; k++) { const yy = k * ry * 0.28 + (R() - 0.5) * 2;
+      g.beginPath(); g.moveTo(-rx, yy + rx * 0.7); g.quadraticCurveTo(0, yy, rx, yy - rx * 0.7); g.stroke(); }
+    g.strokeStyle = rgba("#000000", 0.16);
+    for (let k = -3; k <= 3; k++) { const yy = k * ry * 0.28 + ry * 0.14;
+      g.beginPath(); g.moveTo(-rx, yy + rx * 0.7); g.quadraticCurveTo(0, yy, rx, yy - rx * 0.7); g.stroke(); }
+    g.restore(); g.restore();
+  }
+  return c;
+}
+
+const cv = document.getElementById("knit"), ctx = cv.getContext("2d");
+let K = null, raf = 0, t0 = 0;
+async function prepareKnit() {
+  try { await document.fonts.load('900 100px "Noto Sans"'); } catch (e) { /* the fallback font is fine */ }
+  const sprites = {};
+  for (const [k, col] of Object.entries(YARN)) sprites[k] = [0, 1, 2].map((i) => makeStitch(col, 300 + i * 17 + k.charCodeAt(0)));
+  const P = buildPattern(), RS = rng(4242), st = [];
+  const base = {}; for (const k of Object.keys(YARN)) base[k] = mix(YARN[k], "#000000", k === "W" ? 0.4 : 0.6);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const v = P[r][c], order = (c / (COLS - 1)) * 0.8 + (1 - r / (ROWS - 1)) * 0.07 + RS() * 0.13;
+    st.push({ c, r, v, sp: sprites[v][Math.floor(RS() * 3)], base: base[v], tArr: K0 + order * KDUR,
+      ux: RS(), uy: RS(), bend: (RS() - 0.5) * 260, dot: TOPIC[Math.floor(RS() * TOPIC.length)], dr: 2 + RS() * 2.2 });
+  }
+  const full = canvas(COLS * CW * 2, ROWS * CH * 2), fg = full.getContext("2d");   // the finished panel (2x)
+  fg.scale(2, 2);
+  for (const s of st) { fg.fillStyle = s.base; fg.fillRect(s.c * CW, s.r * CH, CW, CH); }
+  for (const s of st) fg.drawImage(s.sp, s.c * CW, s.r * CH + CH / 2 - CH * 0.75, CW, CH * 1.5);
+  K = { st, full, last: Math.max(...st.map((s) => s.tArr)) };
+}
+const ready = prepareKnit();
+
+function frame(now) {
+  const dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(innerWidth * dpr) || cv.height !== Math.round(innerHeight * dpr)) {
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+  const box = document.getElementById("mark").getBoundingClientRect(), s = box.width / (COLS * CW);
+  const from = document.querySelector(".cols").getBoundingClientRect();
+  const t = (now - t0) / 1000;
+  if (t > K.last + 0.05) { ctx.drawImage(K.full, box.left, box.top, box.width, box.height); raf = 0; return; }
+  const cw = CW * s, ch = CH * s;
+  for (const p of K.st) {
+    const x = box.left + p.c * cw, y = box.top + p.r * ch;
+    if (t >= p.tArr) {   // landed: the stitch
+      ctx.fillStyle = p.base; ctx.fillRect(x, y, cw + 0.5, ch + 0.5);
+      ctx.drawImage(p.sp, x, y + ch / 2 - ch * 0.75, cw, ch * 1.5);
+      continue;
+    }
+    const sx = from.left + p.ux * from.width, sy = from.top + p.uy * from.height;   // the dots rise from the text
+    const k = clamp((t - (p.tArr - FLY)) / FLY);
+    if (t < p.tArr - FLY) {   // waiting as a faint dot
+      const a = clamp(t / 0.3) * 0.55;
+      if (a > 0) { ctx.fillStyle = rgba(p.dot, a); ctx.beginPath(); ctx.arc(sx, sy, p.dr * s * 1.6, 0, 7); ctx.fill(); }
+      continue;
+    }
+    const e = ease(k), mx = (sx + x) / 2 + p.bend * s, my = (sy + y) / 2 - 120 * s;
+    const qx = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * mx + e * e * x, qy = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * my + e * e * y;
+    ctx.fillStyle = mix(p.dot, YARN[p.v], easeOut(k)); ctx.beginPath(); ctx.arc(qx + cw / 2, qy + ch / 2, p.dr * s * 1.6, 0, 7); ctx.fill();
+  }
+  raf = requestAnimationFrame(frame);
+}
+async function knit(on) {
+  cancelAnimationFrame(raf); raf = 0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!on) return;
+  await ready; t0 = performance.now(); raf = requestAnimationFrame(frame);
+}
+addEventListener("resize", () => { if (n > steps.length && !raf) { t0 = -1e9; raf = requestAnimationFrame(frame); } });
+
+// ---- steps: → shows the next line, row by row (problem 1, solution 1, ...), then the wordmark knits itself on top
+const prob = [...document.querySelectorAll(".problem p.step")], sol = [...document.querySelectorAll(".solution p.step")];
+const steps = [];
+for (let i = 0; i < Math.max(prob.length, sol.length); i++) { if (prob[i]) steps.push(prob[i]); if (sol[i]) steps.push(sol[i]); }
+let n = 0;
+function show() {
+  steps.forEach((el, i) => el.classList.toggle("on", i < n));
+  document.querySelectorAll(".k.step").forEach((k) => k.classList.toggle("on", !!k.parentElement.querySelector("p.step.on")));
+}
+function go(d) {
+  const was = n > steps.length;
+  n = Math.max(0, Math.min(steps.length + 1, n + d)); show();
+  const now = n > steps.length;
+  if (now !== was) knit(now);
+}
+document.addEventListener("keydown", (e) => {
+  if (["ArrowRight", "PageDown", " ", "Enter", "ArrowDown"].includes(e.key)) { e.preventDefault(); go(1); }
+  if (["ArrowLeft", "PageUp", "Backspace", "ArrowUp"].includes(e.key)) { e.preventDefault(); go(-1); }
+  if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+document.addEventListener("click", () => go(1));
+show();
+</script>
+</body>
+</html>
