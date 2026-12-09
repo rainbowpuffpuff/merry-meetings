@@ -225,6 +225,27 @@ body.side-closed #side { display: none; }
 #side .file .fm:not(.err):not(.shimmer) { display: none; }
 #side .addrow { margin-top: 2px; }
 .sidescrim { display: none; }
+/* the dictionary, in the Context tab */
+.dict { margin-top: 26px; }
+.dict .lab .n { font-weight: 500; color: var(--ink-3); margin-left: 6px; }
+.dadd { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 4px 0 10px; border-radius: 9px; background: var(--sunken);
+  border: 1px solid transparent; margin: 8px 0 6px; }
+.dadd:focus-within { background: var(--panel); border-color: var(--line-2); }
+.dadd input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 14px; color: var(--ink); }
+.dadd button { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-3); }
+.dadd button:hover { background: var(--hover); color: var(--ink); }
+.dw { display: flex; align-items: baseline; gap: 8px; padding: 5px 0 5px 2px; min-height: 32px; }
+.dw .dt { font-size: 14px; font-weight: 550; flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw .dh { font-size: 12.5px; color: var(--ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw .fx { margin-left: auto; align-self: center; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+  color: var(--ink-3); opacity: 0; flex: none; }
+.dw:hover .fx, .dw .fx:focus-visible { opacity: 1; }
+.dw .fx:hover { background: var(--hover); color: var(--ink); }
+body.phone .dw .fx { opacity: 1; }
+.dmore { display: flex; align-items: flex-start; gap: 4px; text-align: left; line-height: 1.4; font-size: 13px; font-weight: 600; color: var(--ink-3); padding: 6px 0; }
+.dmore:hover { color: var(--ink); }
+.dmore .ic { transition: transform .15s; flex: none; margin-top: 2px; } .dmore.on .ic { transform: rotate(90deg); }
+.dsample { font-size: 13px; line-height: 1.7; color: var(--ink-2); padding: 2px 0 4px; }
 
 /* earlier meeting, read-only */
 #pastView { flex: 1; overflow-y: auto; min-height: 0; }
@@ -262,6 +283,14 @@ body.prepping main, body.pasting main { display: none !important; }
 .spk:hover { text-decoration: underline; text-underline-offset: 3px; }
 .spk.anon { text-decoration: underline dashed color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 4px; }
 .spk.anon:hover { text-decoration-style: solid; }
+.spk .nh { display: inline-block; color: var(--ink-3); font-weight: 500; }   /* inline-block: keeps the dashed underline off it */
+/* words the dictionary pass corrected: not a user edit; hover (or tap) shows what was heard */
+.afx { text-decoration: underline dotted color-mix(in srgb, var(--accent) 75%, transparent); text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px; position: relative; }
+.afx::after { content: "heard: " attr(data-heard); position: absolute; left: -4px; bottom: calc(100% + 5px); z-index: 5; white-space: nowrap;
+  font: 500 12px/1 var(--sans); color: var(--bg); background: var(--ink); padding: 5px 8px; border-radius: 6px;
+  opacity: 0; transform: translateY(2px); transition: opacity .12s, transform .12s; pointer-events: none; }
+.afx:hover::after, .afx.show::after { opacity: 1; transform: none; }
 .seg .sd { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--src); align-self: center; }
 .seg .lg { font: 600 10.5px/1 var(--sans); letter-spacing: .05em; color: var(--ink-3); }
 .seg .htm { position: absolute; left: -60px; top: 9px; width: 46px; text-align: right; font: 500 11.5px/1.5 var(--sans); color: var(--ink-3);
@@ -271,7 +300,7 @@ body.prepping main, body.pasting main { display: none !important; }
   white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; transition: background .25s; }
 .seg .text:hover { background: var(--sunken); }
 .seg .text:focus { background: var(--panel); box-shadow: 0 0 0 1.5px var(--accent); }
-.seg.edited .text { text-decoration: underline dotted color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: 6px; }
+.seg.edited .text { text-decoration: underline dotted var(--line-2); text-underline-offset: 6px; }   /* yours; accent marks machine fixes */
 .seg .en { margin: 2px 0 2px; padding-left: 12px; border-left: 2px solid var(--line-2); color: var(--ink-2); font-size: 15px; line-height: 1.6; }
 .seg .en.pending { color: var(--ink-3); font-style: italic; }
 body.hide-en .seg .en { display: none; }
@@ -351,6 +380,10 @@ body.show-dups .seg.dup .text::after { content: " · also heard by the other mic
   -webkit-line-clamp: 2; overflow: hidden; }
 .reply .ra { font: 500 22px/1.36 var(--serif); letter-spacing: -.008em; color: var(--ink); white-space: pre-line; text-wrap: pretty; }
 .reply.stale .ra { font-size: 18px; }
+.reply .chk { margin-left: 8px; font-weight: 500; }
+mark.chg { color: inherit; background: transparent; border-radius: 3px; padding: 0 1px; margin: 0 -1px;
+  animation: chg 5s ease-out forwards; }
+@keyframes chg { 0%, 45% { background: var(--accent-soft); } 100% { background: transparent; } }
 
 .qi { padding: 10px 12px; margin: 0 -12px; border-radius: 10px; cursor: pointer; }
 .qi:hover { background: var(--sunken); }
@@ -361,6 +394,8 @@ body.show-dups .seg.dup .text::after { content: " · also heard by the other mic
 .qi.open .more { display: block; }
 .qi .why { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.55; }
 .qi .acts { margin-top: 8px; }
+.qi.answered .qt { color: var(--ink-3); }
+.qi.answered .qt .mark { color: var(--ink-3); }
 .showmore { font-size: 13px; font-weight: 600; color: var(--ink-3); padding: 8px 0 0; }
 .showmore:hover { color: var(--ink); }
 
@@ -444,6 +479,8 @@ details.asked li { font-size: 13.5px; color: var(--ink-2); margin: 6px 0; }
 .wsug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .wsug button { height: 30px; padding: 0 12px; border-radius: 999px; background: var(--sunken); font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
 .wsug button:hover { background: var(--hover); color: var(--ink); }
+.wsug button.me { background: var(--accent-soft); color: var(--accent-ink); }
+.wsug button.hinted { display: inline-flex; align-items: center; gap: 5px; }
 .whopop .wbg { margin: 10px 0 0 -10px; color: var(--ink-2); }
 .whopop .wfoot { font-size: 12px; color: var(--ink-3); margin-top: 12px; line-height: 1.45; }
 .whopop .wfoot button { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
@@ -574,7 +611,14 @@ body:not(.phone) .phone-only { display: none !important; }
     <div class="search"><span data-icon="search" data-size="16"></span><input id="exQ" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search papers, meetings and files"><button id="exClear" title="Clear" data-icon="x" data-size="14" hidden></button></div>
     <div id="exBody"></div>
   </div>
-  <div class="spane" id="tabContext" hidden></div>
+  <div class="spane" id="tabContext" hidden>
+    <div id="ctxFiles"></div>
+    <section class="dict" id="dict" hidden>
+      <div class="lab">Dictionary<span class="n" id="dictN"></span></div>
+      <form class="dadd" id="dictForm" autocomplete="off"><input id="dictIn" placeholder="Add a word" spellcheck="false" aria-label="Add a word to the dictionary"><button type="submit" title="Add" data-icon="plus" data-size="15"></button></form>
+      <div id="dictList"></div>
+    </section>
+  </div>
 </nav>
 <div id="stage">
 <section id="prepView" aria-label="Prepare the session" hidden>
@@ -626,7 +670,7 @@ document.body.classList.toggle("in-app", IN_APP);
 
 const S = { state: null, prep: null, segs: new Map(), photos: new Map(), cards: new Map(), seen: new Set(), open: new Set(), linked: [],
   follow: true, elapsed: 0, elapsedAt: 0, nowSig: "", prepSig: "", spkSig: "", freshSig: "", pendingAsk: null, showAllQ: false, lastLinked: 0,
-  prepMode: false, modeWas: null, openLinked: new Set(), openBg: new Set(), past: null, sessSig: "", drawer: false,
+  prepMode: false, modeWas: null, flash: new Map(), openLinked: new Set(), openBg: new Set(), past: null, sessSig: "", drawer: false,
   side: { tab: "meetings", sessions: [], loaded: false, cloud: null, q: "", items: null, error: "", open: new Set() }, prepKind: "auto", touched: {}, lastPrepSig: "", uploading: [], briefOpen: false, askedOpen: false, who: null };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -711,7 +755,11 @@ function niceModel(id) {
 }
 function sessionNow() { const s = S.state?.session; if (!s) return 0; return s.live ? S.elapsed + (Date.now() - S.elapsedAt) / 1000 : S.elapsed; }
 function setting() {   // what kind of session this is: chosen before the start, else what the agent detected
-  const k = S.state?.session?.kind, det = S.state?.agent?.setting;
+  const k = S.state?.session?.kind, det = S.state?.agent?.setting, src = S.state?.agent?.setting_source;
+  if (src) {   // the agent says why: chosen | brief | transcript | speakers | default
+    if (!det || det === "auto" || !KIND[det]) return { k: "auto", how: "" };
+    return { k: det, how: src === "chosen" ? "set" : "detected" };
+  }
   if (k && k !== "auto" && k !== "lecture" && KIND[k]) return { k, how: "set" };   // "lecture" was the v1 default, not a choice
   if (det && det !== "auto" && KIND[det]) return { k: det, how: "detected" };
   return { k: "auto", how: "" };
@@ -747,7 +795,11 @@ function segNode(seg) {
     tx.addEventListener("blur", async () => {
       const text = tx.textContent.trim();
       if (text === (tx.dataset.before || "").trim()) return;
-      try { const r = await api(`/api/segment/${seg.id}/edit`, { text }); upsertSeg(r.segment); toast("Line corrected"); }
+      try {
+        const r = await api(`/api/segment/${seg.id}/edit`, { text }); upsertSeg(r.segment);
+        if (r.learned?.length) { toast("Added to the dictionary: " + r.learned.join(", ")); SX.lex = null; if (dictShown()) loadLex(); }
+        else toast("Line corrected");
+      }
       catch (e) { tx.textContent = tx.dataset.before; toast("Couldn't save the correction: " + e.message, "err"); }
     });
   }
@@ -755,7 +807,8 @@ function segNode(seg) {
   el.style.setProperty("--c", seg.spk ? spkColor(seg.spk) : "var(--ink-2)");
   el.style.setProperty("--src", srcColor(seg.source));
   const who = el.querySelector(".spk"), name = segSpeaker(seg), lab = spkLabel(seg);
-  who.textContent = lab; who.hidden = !lab; who.dataset.spk = seg.spk || "";
+  const hint = !name && seg.spk ? S.state?.agent?.name_hints?.[seg.spk] : "";
+  who.innerHTML = esc(lab) + (hint ? `<span class="nh">&nbsp;· probably ${esc(hint)}</span>` : ""); who.hidden = !lab; who.dataset.spk = seg.spk || "";
   who.classList.toggle("anon", !!seg.spk && !name);
   who.title = seg.spk ? (name ? `${name}. Not right? Click to change` : "Who is this? Click to name") : "";
   el.querySelector(".tm").textContent = clock(seg.start);
@@ -764,7 +817,7 @@ function segNode(seg) {
   el.querySelector(".lg").textContent = cz ? "CZ" : "";
   el.classList.toggle("dup", !!seg.hidden);
   const tx = el.querySelector(".text");
-  if (document.activeElement !== tx) tx.textContent = seg.text;
+  if (document.activeElement !== tx) tx.innerHTML = fixedHTML(seg);
   tx.title = seg.edited ? "Machine heard: " + seg.orig : "Click to correct";
   const en = el.querySelector(".en");
   en.hidden = !cz; en.textContent = cz ? (seg.en || "translating…") : ""; en.classList.toggle("pending", cz && !seg.en);
@@ -774,6 +827,20 @@ function segNode(seg) {
   el.classList.toggle("faint", !!seg.faint && !isBg(seg));
   if (seg.faint && !isBg(seg)) tx.title = "Quiet, probably someone nearby. " + tx.title;
   return el;
+}
+function fixedHTML(seg) {   // the line, with the words the dictionary pass changed marked (seg.autofix: [{from, to}])
+  const text = seg.text || "", fx = (seg.autofix || []).filter((f) => f && f.to);
+  if (!fx.length) return esc(text);
+  const spans = [];
+  for (const f of fx) {
+    let i = text.indexOf(f.to);
+    while (i >= 0 && spans.some(([a, b]) => i < b && i + f.to.length > a)) i = text.indexOf(f.to, i + 1);
+    if (i >= 0) spans.push([i, i + f.to.length, f.from]);
+  }
+  spans.sort((x, y) => x[0] - y[0]);
+  let out = "", at = 0;
+  for (const [a, b, from] of spans) { out += esc(text.slice(at, a)) + `<span class="afx" data-heard="${esc(from)}">${esc(text.slice(a, b))}</span>`; at = b; }
+  return out + esc(text.slice(at));
 }
 function bgRun(el) {   // a run of background lines shows as one row: "Background · 3 lines", opened on click
   while (el && el.classList.contains("cont") && visiblePrev(el)?.classList.contains("seg")) el = visiblePrev(el);
@@ -865,13 +932,17 @@ function openWho(btn) {
   const info = S.state?.session?.speakers?.[spk] || {};
   const others = new Set(Object.entries(S.state?.session?.speakers || {}).filter(([k, v]) => k !== spk && v?.name).map(([, v]) => v.name));
   const pool = [...voices(), ...(S.prep?.brief?.people || [])].map((n) => String(n).trim()).filter(Boolean);
-  const sugg = [...new Set(pool)].filter((n) => n !== cur && !others.has(n)).slice(0, 6);
+  const hint = S.state?.agent?.name_hints?.[spk] || "";
+  const sugg = [...new Set(pool)].filter((n) => n !== cur && n !== hint && n !== "Me" && !others.has(n)).slice(0, 5);
+  const chips = (cur === "Me" ? "" : `<button type="button" class="me" data-who="Me" title="Your own voice: questions to you are drafted as replies">Me</button>`)
+    + (hint && hint !== cur ? `<button type="button" class="hinted" data-who="${esc(hint)}" title="From the conversation">${icon("sparkle", 13)}${esc(hint)}</button>` : "")
+    + sugg.map((n) => `<button type="button" data-who="${esc(n)}">${esc(n)}</button>`).join("");
   const lines = [...S.segs.values()].filter((x) => x.spk === spk).length;
   const pop = $("whoPop"); S.who = spk;
   pop.innerHTML = `<h4>Who is this?</h4>
     <div class="wsub">${esc(cur || `Speaker ${spkNum(spk)}`)} · ${lines} line${lines === 1 ? "" : "s"}${info.known && info.score ? ` · voice match ${Math.round(info.score * 100)}%` : ""}</div>
     <form id="whoForm" autocomplete="off"><input id="whoName" placeholder="Name" value="${esc(cur)}" aria-label="Name"><button class="btn primary sm" type="submit">Save</button></form>
-    ${sugg.length ? `<div class="wsug">${sugg.map((n) => `<button type="button" data-who="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
+    ${chips ? `<div class="wsug">${chips}</div>` : ""}
     <button type="button" class="tb wbg" id="whoBg">${icon(info.background ? "undo" : "mute", 15)}${info.background ? "Part of this conversation after all" : "Not part of this conversation"}</button>
     ${cur && info.known ? `<div class="wfoot"><button type="button" id="whoForget">Forget ${esc(cur)}'s voice</button></div>` : ""}`;
   pop.hidden = false; S.whoAnchor = btn; placeWho();
@@ -893,6 +964,7 @@ async function nameSpeaker(spk, name) {
     const r = await api("/api/speaker", { spk, name });
     const sp = S.state?.session?.speakers; if (sp) sp[spk] = Object.assign({}, sp[spk], { name });   // until the next state event
     S.segs.forEach((x) => { if (x.spk === spk) { x.speaker = name; segNode(x); } });
+    if (S.state?.agent?.name_hints) delete S.state.agent.name_hints[spk];
     regroupAll(); caption();
     toast(`${name}${r.changed ? ` · ${r.changed} line${r.changed === 1 ? "" : "s"}` : ""}. The voice is remembered.`);
   } catch (e) { toast("Couldn't save the name: " + e.message, "err"); }
@@ -956,12 +1028,16 @@ function openQuestions() { return [...S.cards.values()].filter((c) => (c.kind ==
 function pickHero(list) {
   const pinned = list.filter((c) => c.status === "pinned").sort(byNew);
   if (pinned.length) return pinned[0];
-  return list.filter((c) => c.kind === "question").sort(byNew)[0] || list.sort(byNew)[0] || null;
+  const live = list.filter((c) => !c.opening);   // the brief's openers wait until nothing fresher is open, first one first
+  return live.filter((c) => c.kind === "question").sort(byNew)[0] || live.sort(byNew)[0]
+    || list.sort((x, y) => (x.t || 0) - (y.t || 0) || String(x.id).localeCompare(String(y.id)))[0] || null;
 }
 const enter = (c) => { if (S.seen.has(c.id)) return ""; S.seen.add(c.id); return " enter"; };
 function marks(c) {
   const m = [];
-  if (c.tier === "prepared") m.push(`<span class="mark acc" title="Prepared before the session; it fits what is being said now">${icon("bookmark", 13)}Prepared</span>`);
+  if (c.answered) m.push(`<span class="mark" title="The conversation answered it">${icon("check", 13)}Answered</span>`);
+  else if (c.opening) m.push(`<span class="mark acc" title="From the brief, to open with">${icon("bookmark", 13)}Opener</span>`);
+  else if (c.tier === "prepared") m.push(`<span class="mark acc" title="Prepared before the session; it fits what is being said now">${icon("bookmark", 13)}Prepared</span>`);
   else if (c.tier === "photo" || c.photo_id) m.push(`<span class="mark" title="From a photo">${icon("board", 13)}From the ${photoWord()}</span>`);
   if (c.kind === "clarify") m.push(`<span class="mark" title="Asks for a missing detail">Detail</span>`);
   if (c.status === "pinned") m.push(`<span class="mark">${icon("star", 13)}Pinned</span>`);
@@ -994,26 +1070,50 @@ function openingList() { return (S.prep?.brief?.opening || []).filter((o) => o &
 function openingHTML() {   // before the first question card: the brief's opening questions
   const list = openingList(); if (!list.length) return "";
   const [first, ...rest] = list;
-  return `<section class="sec hero opening"><div class="lab acc">${icon("sparkle", 14)}To open with <span class="mark acc">${icon("bookmark", 13)}Prepared</span></div>
+  return `<section class="sec hero opening"><div class="lab acc">${icon("sparkle", 14)}To open with <span class="mark acc">${icon("bookmark", 13)}Opener</span></div>
     <div class="q">${esc(first.q)}</div>${first.why ? `<div class="why">${esc(first.why)}</div>` : ""}
     ${rest.slice(0, 2).map((o) => `<div class="q2">${esc(o.q)}</div>`).join("")}</section>`;
 }
 function openReplies() { return [...S.cards.values()].filter((c) => c.kind === "reply" && (c.status === "new" || c.status === "pinned")).sort(byNew); }
 const replyFresh = (c) => !!S.state?.session?.live && sessionNow() - (c.t || 0) < 150;
+function diffHTML(a, b, since) {   // b with the words that are new since a marked (a word-level LCS; replies are short)
+  const parts = b.split(/(\s+)/), aw = a.split(/\s+/).filter(Boolean), bw = parts.filter((x, i) => i % 2 === 0 && x);
+  const n = aw.length, m = bw.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = aw[i] === bw[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ins = new Set(); let i = 0, j = 0;
+  while (j < m) { if (i < n && aw[i] === bw[j]) { i++; j++; } else if (i < n && L[i + 1][j] >= L[i][j + 1]) i++; else ins.add(j++); }
+  let out = "", open = false, w = 0;
+  const tag = `<mark class="chg" style="animation-delay:-${Math.round(since)}ms">`;
+  parts.forEach((p, k) => {
+    if (k % 2 === 1) {   // whitespace: inside the mark only when the next word is new too
+      const nextNew = ins.has(w);
+      if (open && !nextNew) { out += "</mark>"; open = false; }
+      out += esc(p); return;
+    }
+    if (!p) return;
+    const isNew = ins.has(w++);
+    if (isNew && !open) { out += tag; open = true; }
+    if (!isNew && open) { out += "</mark>"; open = false; }
+    out += esc(p);
+  });
+  return out + (open ? "</mark>" : "");
+}
 function replyHTML(c, stale) {
   const who = c.asked_by || "Someone";
-  const body = c.detail ? esc(c.detail) : (c.streaming ? "" : "");
+  const since = Date.now() - (S.flash.get(c.id) || 0);
+  const body = !c.detail ? "" : (since < 5000 && c.draft ? diffHTML(c.draft, c.detail, since) : esc(c.detail));
+  const empty = c.checking ? `<span class="shimmer">Checking…</span>` : (c.streaming ? "" : `<span class="muted">No suggestion yet</span>`);
   return `<section class="sec reply${stale ? " stale" : ""}${enter(c)}" data-cid="${c.id}">
-    <div class="lab acc">${icon("reply", 15)}${esc(who)} asked you<button class="tm" data-jump="${c.t}">${clock(c.t)}</button></div>
+    <div class="lab acc">${icon("reply", 15)}${esc(who)} asked you${c.checking && c.detail ? `<span class="chk shimmer">checking…</span>` : ""}<button class="tm" data-jump="${c.t}">${clock(c.t)}</button></div>
     <div class="rq">“${esc(c.title)}”</div>
-    <div class="ra${c.streaming ? " streaming" : ""}" data-body>${body || (c.streaming ? "" : `<span class="muted">No suggestion yet</span>`)}</div>
+    <div class="ra${c.streaming ? " streaming" : ""}" data-body${c.refined && c.draft ? ` title="First draft: ${esc(c.draft)}"` : ""}>${body || empty}</div>
     ${!c.streaming && c.refs?.length ? `<div class="refs">${refsHTML(c.refs.slice(0, 1))}</div>` : ""}
     <div class="acts"><button class="tb pri" data-copy="${c.id}">${icon("copy", 15)}Copy</button><button class="tb" data-card="${c.id}" data-st="dismissed">Dismiss</button></div></section>`;
 }
 function queueHTML(list) {
   if (!list.length) return "";
   const shown = S.showAllQ ? list : list.slice(0, 5);
-  const rows = shown.map((c) => `<div class="qi${S.open.has(c.id) ? " open" : ""}${enter(c)}" data-qrow="${c.id}">
+  const rows = shown.map((c) => `<div class="qi${S.open.has(c.id) ? " open" : ""}${c.answered ? " answered" : ""}${enter(c)}" data-qrow="${c.id}">
     <div class="qt">${esc(c.title)}${marks(c)}</div>
     <div class="more">${c.detail ? `<div class="why">${esc(c.detail)}</div>` : ""}${c.refs?.length ? `<div class="refs">${refsHTML(c.refs)}</div>` : ""}
     <div class="acts">${cardActions(c)}<span class="grow"></span><button class="tm" data-jump="${c.t}">${clock(c.t)}</button></div></div></div>`).join("");
@@ -1114,8 +1214,9 @@ function renderCompanion() {
   const a = st.agent || {};
   const notes = (a.postprocessing ? `<div class="note info">Session ended. Finishing the speakers and the summary…</div>` : "")
     + (a.note ? `<div class="note">${esc(a.note)}</div>` : "");
-  const open = openQuestions(); const hero = pickHero(open);
-  const rest = open.filter((c) => c !== hero).sort((x, y) => (y.status === "pinned") - (x.status === "pinned") || byNew(x, y));
+  const all = openQuestions(), open = all.filter((c) => !c.answered), hero = pickHero(open);   // an answered question is never the hero
+  const rest = open.filter((c) => c !== hero).sort((x, y) => (y.status === "pinned") - (x.status === "pinned") || byNew(x, y))
+    .concat(all.filter((c) => c.answered).sort(byNew));
   const replies = openReplies(); const fresh = replies.filter(replyFresh), stale = replies.filter((c) => !replyFresh(c));
   S.freshSig = fresh.map((c) => c.id).join();
   const anyQ = [...S.cards.values()].some((c) => c.kind === "question" || c.kind === "clarify");
@@ -1126,6 +1227,7 @@ function renderCompanion() {
 function upsertCard(c) {
   const prev = S.cards.get(c.id);
   S.cards.set(c.id, c);
+  if (prev && !prev.refined && c.refined && c.draft) S.flash.set(c.id, Date.now());   // the slower check rewrote the reply
   if (c.kind === "answer" && S.pendingAsk && c.title === S.pendingAsk.prompt && !S.pendingAsk.known.has(c.id)) S.pendingAsk = null;
   // a streaming answer or reply: update its text in place, so the panel doesn't rebuild for every few words
   if (prev && c.streaming && prev.status === c.status && (c.kind === "answer" || c.kind === "reply")) {
@@ -1297,7 +1399,7 @@ function refreshSide() {
   if (!sideShown()) return;
   if (SX.tab === "meetings" && (!SX.loaded || Date.now() - (SX.at || 0) > 30000)) loadSessions();
   if (SX.tab === "explore" && !SX.cloud && !SX.q) loadCloud();
-  if (SX.tab === "context") renderContext();
+  if (SX.tab === "context") { renderContext(); if (!SX.lex || Date.now() - (SX.lexAt || 0) > 30000) { SX.lexAt = Date.now(); loadLex(); } }
 }
 async function loadSessions() {
   try { const r = await api("/api/sessions"); SX.sessions = r.sessions || []; SX.loaded = true; SX.at = Date.now(); renderMeetings(); }
@@ -1420,8 +1522,42 @@ async function addRef(i) {
 function renderContext() {
   const n = (S.prep?.files || []).length;
   $("ctxCount").textContent = n ? String(n) : "";
-  if (SX.tab === "context") $("tabContext").innerHTML = filesHTML(true);
+  if (SX.tab === "context") $("ctxFiles").innerHTML = filesHTML(true);
 }
+/* the dictionary: your own words, plus the terms taken from your papers and meetings */
+const dictShown = () => sideShown() && SX.tab === "context";
+let lexTimer = null;
+function scheduleLex() { clearTimeout(lexTimer); lexTimer = setTimeout(loadLex, 1500); }
+async function loadLex() {
+  try { SX.lex = await api("/api/lexicon"); SX.lexErr = ""; }
+  catch (e) { SX.lexErr = e.message; }
+  renderDict();
+}
+function renderDict() {
+  const L = SX.lex, box = $("dict");
+  box.hidden = !L;   // the dictionary module may be missing (503): then no section at all
+  if (!L) return;
+  const custom = L.custom || [], auto = +L.auto || 0, sample = L.sample || [];
+  const total = S.state?.agent?.dictionary ?? custom.length + auto;
+  $("dictN").textContent = total ? String(total) : "";
+  $("dictList").innerHTML = custom.map((t) => `<div class="dw"><span class="dt" title="${esc(t.term)}">${esc(t.term)}</span>
+      ${(t.heard || []).length ? `<span class="dh" title="heard as ${esc(t.heard.join(", "))}">heard as ${esc(t.heard.join(", "))}</span>` : ""}
+      <button class="fx" data-rmterm="${esc(t.term)}" title="Remove">${icon("x", 14)}</button></div>`).join("")
+    + (auto ? `<button class="dmore${SX.lexOpen ? " on" : ""}" id="dictMore">${icon("chev", 13)}${auto} terms from your papers and meetings</button>
+      ${SX.lexOpen ? `<div class="dsample">${sample.map((t) => `<span title="${esc(t.source || "")}">${esc(t.term)}</span>`).join(", ")}${auto > sample.length ? ", …" : ""}</div>` : ""}` : "");
+}
+$("dictForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const inp = $("dictIn"), term = inp.value.trim(); if (!term) return;
+  try { SX.lex = await api("/api/lexicon", { term }); inp.value = ""; renderDict(); }
+  catch (err) { toast(err.message, "err"); }
+});
+$("dictList").addEventListener("click", async (e) => {
+  if (e.target.closest("#dictMore")) { SX.lexOpen = !SX.lexOpen; renderDict(); return; }
+  const rm = e.target.closest("[data-rmterm]"); if (!rm) return;
+  try { SX.lex = await api("/api/lexicon/" + encodeURIComponent(rm.dataset.rmterm), undefined, "DELETE"); renderDict(); }
+  catch (err) { toast(err.message, "err"); }
+});
 document.getElementById("side").addEventListener("click", (e) => {
   const t = e.target;
   const term = t.closest("[data-term]"); if (term) { $("exQ").value = term.dataset.term; runSearch(term.dataset.term); return; }
@@ -1472,8 +1608,9 @@ function renderState(st) {
   pill.title = a.note || "No model service answers";
   const lag = st.asr?.lag_s > 3 ? `Transcript ${st.asr.lag_s.toFixed(0)} s behind` : (st.asr?.error || "");
   $("lag").hidden = !lag || !live; $("lag").textContent = lag;
-  const spk = JSON.stringify(Object.entries(s?.speakers || {}).map(([k, v]) => [k, v?.name || "", !!v?.background]));
+  const spk = JSON.stringify([Object.entries(s?.speakers || {}).map(([k, v]) => [k, v?.name || "", !!v?.background]), a.name_hints || {}]);
   if (spk !== S.spkSig) { S.spkSig = spk; S.segs.forEach((x) => segNode(x)); regroupAll(); caption(); }
+  if (a.dictionary !== undefined && a.dictionary !== S.dictWas) { const was = S.dictWas; S.dictWas = a.dictionary; if (was !== undefined && dictShown()) scheduleLex(); }
   const set = setting();
   const sig = JSON.stringify([s?.id, s?.topic, s?.notes, live, a.busy > 0, a.reachable, a.note, a.postprocessing, set, prepping ? "" : S.prepSig]);
   if (sig !== S.nowSig) { S.nowSig = sig; renderCompanion(); }
@@ -1530,6 +1667,7 @@ document.addEventListener("click", async (e) => {
   if (S.who && !t.closest("#whoPop") && !t.closest(".spk")) closeWho();
   const bm = t.closest(".bgm");
   if (bm) { const head = bm.closest(".seg"); S.openBg.has(head.id) ? S.openBg.delete(head.id) : S.openBg.add(head.id); bgRun(head); return; }
+  const af = t.closest(".afx"); if (af) { af.classList.add("show"); clearTimeout(af._t); af._t = setTimeout(() => af.classList.remove("show"), 2500); }
   const us = t.closest("[data-use]"); if (us) { useAsContext(us.dataset.use); return; }
   const mr = t.closest("[data-meeting]"); if (mr) { openMeeting(mr.dataset.meeting); return; }
   if (t.closest("#pastClose")) { closePast(); return; }
@@ -1568,7 +1706,6 @@ $("sheetClose").onclick = () => { document.body.classList.remove("sheet"); close
 
 /* ask */
 const askBox = $("askBox");
-if (PHONE) askBox.placeholder = "Ask a question…";
 askBox.addEventListener("input", () => { $("askBtn").disabled = !askBox.value.trim(); askBox.style.height = "auto"; askBox.style.height = Math.min(140, askBox.scrollHeight) + "px"; });
 async function ask(prompt, deep) {
   const p = String(prompt ?? askBox.value).trim(); if (!p) return;
