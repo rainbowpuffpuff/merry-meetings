@@ -697,7 +697,8 @@ body:not(.phone) .phone-only { display: none !important; }
 "use strict";
 const qs = new URLSearchParams(location.search);
 const TOKEN = qs.get("t") || "";
-const PHONE = qs.get("view") === "phone";
+// the phone layout: ?view=phone (the app), or a phone browser (a narrow touch screen); ?view=desktop forces the wide one
+const PHONE = qs.get("view") === "phone" || (qs.get("view") !== "desktop" && matchMedia("(max-width: 760px) and (pointer: coarse)").matches);
 const IN_APP = /\bwv\b/.test(navigator.userAgent) || qs.get("app") === "1";
 const DEMO = qs.get("demo") === "1";   // the stage demo's controls (also Shift+D)
 // the demo's lines are spoken by this page (?speak=0 turns it off); a phone page stays quiet unless ?speak=1
