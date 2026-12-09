@@ -98,6 +98,7 @@ DEFAULTS = {
     "translator": "auto",       # auto = the fast model when a service answers, else the local model; or "local" / "glm"
     "voicebank": True,          # name speakers from the voice bank after the meeting
     "live_speakers": True,      # tell speakers apart live and name the ones the user tagged before
+    "session_roots": [],        # coding-agent sessions (sessions.py) only from these folders; empty = all
 }
 
 
