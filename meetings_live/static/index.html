@@ -161,7 +161,7 @@ body.phone .seg { grid-template-columns: 44px 1fr; padding: 3px 12px; }
   <span class="chip" title="Phone microphone">Phone <span class="meter"><i id="lvlPhone"></i></span></span>
   <span class="seg-toggle desk" title="Which microphone the live transcript comes from (both are recorded)">
     <button data-src="both" title="Transcribe every microphone; speech both hear is kept once">Both</button><button data-src="laptop">Laptop</button><button data-src="phone">Phone</button></span>
-  <span id="agentChip" class="chip" title="The agent runs on GLM 5.3 at AurumLLM (institute)">Agent</span>
+  <span id="agentChip" class="chip" title="The agent">Agent</span>
   <label class="switch desk"><input type="checkbox" id="autoQ"> auto questions</label>
   <label class="switch desk"><input type="checkbox" id="autoP"> explain photos</label>
   <button id="photoBtn" class="btn desk" title="Add an image as a slide photo (or drop one on the page)">Add photo</button>
@@ -247,7 +247,7 @@ function segNode(seg) {
   en.hidden = !cz;
   en.textContent = cz ? (seg.en || "translating…") : "";
   en.classList.toggle("pending", cz && !seg.en);
-  en.title = seg.en_by === "glm" ? "Translated by GLM 5.3 (AurumLLM)" : (seg.en_by === "local" ? "Translated on this laptop (opus-mt-cs-en)" : "");
+  en.title = seg.en_by === "glm" ? "Translated by the fast model (" + (S.state && S.state.agent && S.state.agent.backend || "model service") + ")" : (seg.en_by === "local" ? "Translated on this laptop (opus-mt-cs-en)" : "");
   el.classList.toggle("edited", !!seg.edited);
   tx.title = seg.edited ? "Machine heard: " + seg.orig : "Click to correct";
   return el;
@@ -373,6 +373,8 @@ function renderState(st) {
   const a = st.agent;
   $("agentChip").className = "chip " + (a.reachable ? "good" : "warn");
   $("agentChip").textContent = a.reachable ? (a.busy ? `Agent thinking (${a.busy})` : "Agent ready") : "Agent offline";
+  $("agentChip").title = a.reachable ? `Agent: ${a.deep} and ${a.fast} on ${a.backend}` + (a.profile ? ` · profile ${a.profile}` : "") : (a.note || "No model service answers");
+  if (a.reachable && !a.busy) $("agentChip").textContent = `Agent · ${a.backend}`;
   $("agentState").textContent = a.postprocessing ? "finishing: speakers and summary…" : (a.context ? "" : "loading context…");
   $("agentNote").hidden = !a.note; $("agentNote").textContent = a.note || "";
   $("autoQ").checked = a.auto_questions; $("autoP").checked = a.auto_photos;
