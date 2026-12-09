@@ -512,11 +512,17 @@ body.dropping::after { content: attr(data-drop); position: fixed; inset: 14px; b
 .demobar { position: fixed; left: 14px; bottom: 14px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px;
   border-radius: 13px; background: var(--panel); box-shadow: var(--shadow); opacity: .55; transition: opacity .15s; }
 .demobar:hover, .demobar:focus-within { opacity: 1; }
+.slideov { position: fixed; inset: 0; z-index: 90; background: #000; display: grid; place-items: center; }
+.slideov[hidden] { display: none; }
+.slideov iframe { width: 100vw; height: 100vh; border: 0; background: #fff; }
+.slidex { position: fixed; top: 10px; right: 14px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0,0,0,.25); color: #fff; font-size: 18px; opacity: 0; cursor: pointer; }
+.slideov:hover .slidex { opacity: .7; }
 .demobar .btn { height: 30px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
 .demobar .dstat { font-size: 12.5px; color: var(--ink-3); padding: 0 8px 0 6px; white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
 .demobar:not(:hover) .dstat { display: none; }
 .demobar.active:not(:hover):not(:focus-within) { padding: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--line-2); box-shadow: none; }
 .demobar.active:not(:hover):not(:focus-within) > * { display: none; }
+.demobar.active.waiting:not(:hover):not(:focus-within) { background: var(--accent); width: 14px; height: 14px; }   /* your turn: answer, then → */
 .pprep .pexp.open { max-height: none; }
 .pcontrib { font-size: 15.5px; line-height: 1.6; color: var(--ink); }
 .pcontrib b { font-weight: 650; }
@@ -1709,7 +1715,7 @@ function connect() {
     if (m.type === "hello") hello(m);
     else if (m.type === "segment") upsertSeg(m.segment);
     else if (m.type === "partial") setPartial(m.text, m.source);
-    else if (m.type === "photo") upsertPhoto(m.photo);
+    else if (m.type === "photo") { upsertPhoto(m.photo); if (DEMO_SLIDE.open && !PHONE) setTimeout(closeSlide, 250); }
     else if (m.type === "card") upsertCard(m.card);
     else if (m.type === "state") renderState(m.state);
     else if (m.type === "prep") setPrep(m.prep);
@@ -1891,8 +1897,36 @@ function pickVoice(hint, spk) {   // two speakers, two voices: by the hint (fema
   v = v || pool[(Math.max(1, spkNum(spk)) - 1) % Math.max(1, pool.length)] || null;
   return (TTS.pick[want] = v);
 }
+const CLIPS = {};   // the pack's recorded voice lines (ElevenLabs), loaded ahead so they start at once
+function preloadClips(list) {
+  for (const u of list || []) if (!CLIPS[u]) { const a = new Audio(withT(u)); a.preload = "auto"; CLIPS[u] = a; }
+}
+function stopClips() { for (const a of Object.values(CLIPS)) { try { a.pause(); a.currentTime = 0; } catch (e) { /* */ } } }
+// the stage slide: a line with "show_slide" puts it full screen (to photograph); the photo, a click or Esc closes it
+const DEMO_SLIDE = { open: false };
+function openSlide(name) {
+  if (PHONE || IN_APP || !demoShown) return;
+  let ov = $("slideOv");
+  if (!ov) {
+    ov = document.createElement("div"); ov.id = "slideOv"; ov.className = "slideov";
+    ov.innerHTML = '<iframe title="Slide"></iframe><button class="slidex" aria-label="Close the slide">×</button>';
+    document.body.appendChild(ov);
+    ov.querySelector(".slidex").onclick = closeSlide;
+  }
+  ov.querySelector("iframe").src = withT("/stage/" + name);
+  ov.hidden = false; DEMO_SLIDE.open = true;
+}
+function closeSlide() { const ov = $("slideOv"); if (ov) ov.hidden = true; DEMO_SLIDE.open = false; }
 function say(m) {   // a scripted line, spoken as it starts (the transcript shows it as it is "heard")
-  if (!SPEAK || !TTS.ok) return;   // also from a background tab: the slide may be open in another one
+  if (m.slide) setTimeout(() => openSlide(m.slide), Math.max(0, (m.dur || 0) * 1000 - 300));   // as the line ends
+  if (!SPEAK) return;
+  if (m.audio) {   // a recorded clip: the real voice
+    const a = CLIPS[m.audio] || (CLIPS[m.audio] = new Audio(withT(m.audio)));
+    try { a.currentTime = 0; } catch (e) { /* */ }
+    a.play().catch((e) => demoStatus("Audio: " + e.message));
+    return;
+  }
+  if (!TTS.ok) return;   // also from a background tab: the slide may be open in another one
   loadVoices();
   if (!TTS.voices.length) { if (!TTS.warned) { TTS.warned = true; demoStatus("No speech voices in this browser: the lines are shown only"); } return; }
   const u = new SpeechSynthesisUtterance(m.text), v = pickVoice(m.voice, m.spk);
@@ -1903,7 +1937,9 @@ function say(m) {   // a scripted line, spoken as it starts (the transcript show
   speechSynthesis.speak(u);
 }
 function primeSpeech() {   // a click on this page lets it speak later (browsers need a gesture first)
-  if (!TTS.ok || !SPEAK) return;
+  if (!SPEAK) return;
+  for (const a of Object.values(CLIPS)) { a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); }
+  if (!TTS.ok) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* no speech */ }
 }
 let demoShown = DEMO;
@@ -1913,12 +1949,15 @@ function renderDemoBar(st) {
   bar.hidden = !demoShown || !d.available;
   bar.classList.toggle("active", !!d.active);
   $("demoRun").textContent = d.active ? "Run again" : "Run demo";
+  bar.classList.toggle("waiting", !!d.waiting);
+  if (demoShown && SPEAK) preloadClips(d.audio);
 }
 function demoEvent(ev) {   // the server's timeline, shown on the bar (on hover) for rehearsals
   if (!ev) return;
   const t = ev.t != null ? `${ev.t.toFixed(1)} s` : "";
   const what = { start: "Started", line: `Line ${ev.i + 1}`, reply: `Reply: ${ev.source}${ev.reason ? " (" + ev.reason + ")" : ""}`, photo: "Photo in",
-    photo_prepared: `Slide "${ev.slide}" (${ev.match}) after ${ev.after_s} s`, photo_more: ev.ok ? "Live detail ready" : "No live detail", script_done: "Script done" }[ev.ev];
+    photo_prepared: `Slide "${ev.slide}" (${ev.match}) after ${ev.after_s} s`, photo_more: ev.ok ? "Live detail ready" : "No live detail", script_done: "Script done",
+    cue: "Your turn: answer, then press → (or the clicker)" }[ev.ev];
   if (what) demoStatus(`${t} · ${what}`);
 }
 async function runDemo(force) {
@@ -1933,8 +1972,12 @@ async function runDemo(force) {
   $("demoRun").disabled = false;
   document.activeElement?.blur();   // the bar folds to a dot once the pointer leaves it
 }
+async function demoNext() {   // the presenter is done answering: the script goes on
+  try { await api("/api/demo/next", {}); } catch (e) { toast("Demo: " + e.message, "err"); }
+}
 async function resetDemo() {
   if (TTS.ok) speechSynthesis.cancel();
+  stopClips(); closeSlide();
   try { await api("/api/demo/reset", {}); demoStatus("Reset"); } catch (e) { toast(e.message, "err"); }
 }
 $("demoRun").onclick = () => runDemo(false);
@@ -1942,6 +1985,17 @@ $("demoReset").onclick = resetDemo;
 document.addEventListener("keydown", (e) => {
   if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "D" || e.key === "d") && !e.target.closest("[contenteditable], textarea, input")) {
     e.preventDefault(); demoShown = !demoShown; renderDemoBar(S.state); primeSpeech();
+  }
+  if (e.key === "Escape" && DEMO_SLIDE.open) { e.preventDefault(); closeSlide(); }
+  // P: the phone photo didn't arrive (network): send the stored photo of the slide instead
+  if ((e.key === "p" || e.key === "P") && !e.ctrlKey && !e.metaKey && !e.altKey && S.state?.demo?.active
+      && !e.target.closest("[contenteditable], textarea, input")) {
+    e.preventDefault(); api("/api/demo/photo", {}).catch((err) => toast("Demo: " + err.message, "err"));
+  }
+  // → / PageDown / N (a presentation clicker sends PageDown or →): go on after you've answered
+  if ((e.key === "ArrowRight" || e.key === "PageDown" || e.key === "n" || e.key === "N") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey
+      && S.state?.demo?.waiting && !e.target.closest("[contenteditable], textarea, input")) {
+    e.preventDefault(); demoNext();
   }
 });
 renderCompanion();
