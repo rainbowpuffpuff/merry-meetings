@@ -734,7 +734,8 @@ function renderState(st) {
   const sig = JSON.stringify([s?.id, s?.topic, s?.notes, live, a.busy > 0, a.reachable, a.note, a.postprocessing]);
   if (sig !== S.nowSig) { S.nowSig = sig; renderCompanion(); }
   if (!s && !$("welcome")) showWelcome();
-  if (S.popOpen) renderPop();
+  const psig = JSON.stringify([st.asr?.source, a.auto_questions, a.auto_photos, a.reachable, a.backend, a.note]);
+  if (S.popOpen && psig !== S.popSig) { S.popSig = psig; renderPop(); }
 }
 setInterval(() => {
   const s = S.state?.session; if (!s?.live) return;
@@ -749,6 +750,11 @@ function showWelcome() {
     <div class="step"><b><span class="n">2</span>Add your phone</b>A second microphone and the camera for slides. <button class="linkbtn" id="welcomePhone">Show the QR code</button></div>
     <div class="step"><b><span class="n">3</span>Follow along</b>Every minute of speech the agent updates the questions, links and notes.</div></div></div>`;
 }
+function showListening() {
+  TX().innerHTML = `<div class="welcome" id="welcome"><h1 style="font-size:30px">Listening.</h1>
+    <p class="lead"><span class="listening"><i></i><i></i><i></i></span>The first line appears at the first pause in speech.
+    Add the phone as a second microphone with its Record button, or <button class="linkbtn" id="welcomePhone">show the QR code</button>.</p></div>`;
+}
 function hello(m) {
   S.segs.clear(); S.photos.clear(); S.cards.clear(); S.linked = []; S.open.clear();
   TX().innerHTML = "";
@@ -756,6 +762,7 @@ function hello(m) {
   m.segments.forEach((x) => upsertSeg(x, true)); m.photos.forEach(upsertPhoto);
   S.nowSig = ""; renderState(m.state);
   if (!m.state.session) showWelcome();
+  else if (!m.segments.length && !m.photos.length) showListening();
   S.follow = true; follow(); caption(); renderCompanion(); if (m.state.session) fetchLinked();
 }
 let ws, backoff = 500;
@@ -788,6 +795,7 @@ $("title").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preve
 $("title").addEventListener("blur", () => { const t = $("title").textContent.trim(); if (S.state?.session && t && t !== S.state.session.title) api("/api/session/title", { title: t }).catch(() => {}); });
 document.addEventListener("click", async (e) => {
   const t = e.target;
+  if (S.popOpen && !t.closest("#pop") && !t.closest("#setBtn")) closePop();
   if (t.closest("#bigRec")) return toggleSession();
   if (t.closest("#welcomePhone") || t.closest("#phoneBtn")) return phoneModal();
   if (t.closest("#thinkBtn")) { api("/api/agent/ask", {}).then(() => toast("Looking at the last few minutes")).catch((err) => toast(err.message, "err")); return; }
@@ -805,7 +813,6 @@ document.addEventListener("click", async (e) => {
   const ex = t.closest("[data-explain]"); if (ex) { try { await api(`/api/photo/${ex.dataset.explain}/explain`, {}); } catch (err) { toast(err.message, "err"); } return; }
   const row = t.closest("[data-qrow]");
   if (row && !t.closest("button") && !t.closest(".refs")) { const id = row.dataset.qrow; S.open.has(id) ? S.open.delete(id) : S.open.add(id); row.classList.toggle("open"); return; }
-  if (!t.closest("#pop") && !t.closest("#setBtn") && S.popOpen) closePop();
 });
 $("caption").onclick = () => { document.body.classList.add("sheet"); S.follow = true; follow(); };
 $("sheetClose").onclick = () => document.body.classList.remove("sheet");
