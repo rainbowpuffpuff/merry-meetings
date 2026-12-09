@@ -48,7 +48,7 @@ public final class SessionGate implements AudioStreamer.Gate {
                 return AudioStreamer.Decision.STOP;
             }
             if (autoStart) {
-                Map<String, Object> s = api.startSession("lecture", null);
+                Map<String, Object> s = api.startSession("auto", null);
                 if (s != null && Json.str(s, "id") != null) {
                     sessionId = Json.str(s, "id");
                     sessionTitle = Json.str(s, "title");

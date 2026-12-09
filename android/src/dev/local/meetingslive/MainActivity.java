@@ -594,7 +594,7 @@ public class MainActivity extends Activity {
             String sessionId = null;
             try {
                 Map<String, Object> session = Json.obj(Shared.api.getState(), "session");
-                if (session == null || !Json.bool(session, "live")) session = Shared.api.startSession("lecture", null);
+                if (session == null || !Json.bool(session, "live")) session = Shared.api.startSession("auto", null);
                 sessionId = Json.str(session, "id");
                 Shared.noteSession(sessionId, Json.str(session, "title"));
             } catch (ApiClient.HttpError e) {
@@ -837,7 +837,7 @@ public class MainActivity extends Activity {
                         .setMessage("No session is running, so the photo can't be added. Start one and send it?")
                         .setPositiveButton("Start session", (d, w) -> io.execute(() -> {
                             try {
-                                Map<String, Object> s = Shared.api.startSession("lecture", null);
+                                Map<String, Object> s = Shared.api.startSession("auto", null);
                                 Shared.noteSession(Json.str(s, "id"), Json.str(s, "title"));
                                 flushNow(true);
                             } catch (IOException e) {

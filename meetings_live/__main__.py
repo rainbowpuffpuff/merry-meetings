@@ -1,7 +1,7 @@
 """meetings-live: live capture for the Meetings app.
 
   meetings-live [serve] [--lan] [--no-mic]   run the service (port 8790)
-  meetings-live start [--title T] [--kind lecture|talk|meeting]
+  meetings-live start [--title T] [--kind auto|talk|meeting|explain]
   meetings-live stop | status
   meetings-live url                          phone links (with the token) and a QR code
   meetings-live pair                         QR code for the phone: download the app, open it paired
@@ -125,7 +125,7 @@ def main() -> int:
     s.add_argument("--no-mic", action="store_true", help="don't record the laptop microphone")
     s = sub.add_parser("start")
     s.add_argument("--title")
-    s.add_argument("--kind", default="lecture", choices=["lecture", "talk", "meeting"])
+    s.add_argument("--kind", default="auto", choices=["auto", "talk", "meeting", "explain", "chat", "lecture"])
     sub.add_parser("stop")
     sub.add_parser("status")
     sub.add_parser("url")
