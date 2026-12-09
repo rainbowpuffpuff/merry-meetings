@@ -1,5 +1,7 @@
-"""AurumLLM (institute) through the local proxy at 127.0.0.1:18780, OpenAI-style chat completions. The proxy adds the key.
-AurumLLM is shared, so at most LLM_CONCURRENCY requests run at once. It needs the institute network or the VPN."""
+"""The model services (config.PROVIDERS: MetaCentrum, then Aurum, ... ), OpenAI-style chat completions.
+The local proxies add the keys. The first service that answers is used; when it stops answering, the next one takes
+over (checked again every 30 s). Callers ask for a role, "deep" or "fast", and get that service's model for it.
+Each service has its own limit of requests at once."""
 from __future__ import annotations
 
 import asyncio
@@ -18,12 +20,21 @@ class LLMError(Exception):
 
 
 class LLM:
-    def __init__(self):
-        self._sem = asyncio.Semaphore(config.LLM_CONCURRENCY)
+    def __init__(self, providers: list | None = None):
+        self.providers = providers or config.PROVIDERS
+        self._sems = {p["name"]: asyncio.Semaphore(int(p.get("concurrency", 3))) for p in self.providers}
         self._checked = 0.0
+        self.active: dict | None = None
         self.reachable = False
         self.busy = 0
         self._http: aiohttp.ClientSession | None = None
+
+    @property
+    def name(self) -> str:
+        return self.active["name"] if self.active else ""
+
+    def model(self, role: str) -> str:
+        return (self.active or {}).get(role, role)
 
     async def http(self) -> aiohttp.ClientSession:
         if self._http is None or self._http.closed:
@@ -34,43 +45,63 @@ class LLM:
         if self._http and not self._http.closed:
             await self._http.close()
 
+    async def _ping(self, p: dict) -> bool:
+        try:
+            s = await self.http()
+            async with s.get(f"{p['url']}/models", timeout=aiohttp.ClientTimeout(total=6)) as r:
+                return r.status == 200
+        except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+            return False
+
     async def check(self, force: bool = False) -> bool:
+        """Pick the first service that answers (the current one first, so a working service isn't dropped)."""
         if not force and time.time() - self._checked < 30:
             return self.reachable
         self._checked = time.time()
-        try:
-            s = await self.http()
-            async with s.get(f"{config.LLM_URL}/models", timeout=aiohttp.ClientTimeout(total=6)) as r:
-                self.reachable = r.status == 200
-        except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
-            self.reachable = False
-        return self.reachable
+        order = ([self.active] if self.active else []) + [p for p in self.providers if p is not self.active]
+        if self.active and self.active is not self.providers[0]:   # try to go back to the preferred one
+            order = list(self.providers)
+        for p in order:
+            if await self._ping(p):
+                self.active, self.reachable = p, True
+                return True
+        self.active, self.reachable = None, False
+        return False
 
-    async def chat(self, messages: list, model: str = config.MODEL_DEEP, effort: str = "medium",
+    async def chat(self, messages: list, model: str = "deep", effort: str = "medium",
                    max_tokens: int = 8000, think: int = 3000, timeout: float = 900) -> str:
-        body = {"model": model, "messages": messages, "max_tokens": max_tokens, "reasoning_effort": effort,
-                "thinking_token_budget": min(think, max_tokens - 1000)}
-        async with self._sem:
-            self.busy += 1
-            try:
-                s = await self.http()
-                async with s.post(f"{config.LLM_URL}/chat/completions", json=body,
-                                  timeout=aiohttp.ClientTimeout(total=timeout)) as r:
-                    text = await r.text()
-                    if r.status != 200:
-                        raise LLMError(f"{model}: HTTP {r.status} {text[:300]}")
-                    data = json.loads(text)
-            except (aiohttp.ClientError, asyncio.TimeoutError, OSError) as exc:
-                self.reachable = False
-                raise LLMError(f"{model}: {type(exc).__name__} {exc}") from exc
-            finally:
-                self.busy -= 1
-        self.reachable = True
-        choice = data["choices"][0]
-        content = (choice["message"].get("content") or "").strip()
-        if not content:
-            raise LLMError(f"{model}: empty answer (finish_reason {choice.get('finish_reason')})")
-        return content
+        """model: "deep" or "fast" (or a model id of the active service)."""
+        for attempt in range(2):
+            if self.active is None and not await self.check(force=True):
+                raise LLMError("no model service answers (" + ", ".join(p["name"] for p in self.providers) + ")")
+            p = self.active
+            name = p.get(model, model)
+            body = {"model": name, "messages": messages, "max_tokens": max_tokens, "reasoning_effort": effort,
+                    "thinking_token_budget": min(think, max_tokens - 1000)}
+            async with self._sems[p["name"]]:
+                self.busy += 1
+                try:
+                    s = await self.http()
+                    async with s.post(f"{p['url']}/chat/completions", json=body,
+                                      timeout=aiohttp.ClientTimeout(total=timeout)) as r:
+                        text = await r.text()
+                        if r.status != 200:
+                            raise LLMError(f"{p['name']} {name}: HTTP {r.status} {text[:300]}")
+                        data = json.loads(text)
+                except (aiohttp.ClientError, asyncio.TimeoutError, OSError) as exc:
+                    self.active, self.reachable = None, False      # next call (or the retry) finds another service
+                    if attempt == 0 and not isinstance(exc, asyncio.TimeoutError):
+                        continue
+                    raise LLMError(f"{p['name']} {name}: {type(exc).__name__} {exc}") from exc
+                finally:
+                    self.busy -= 1
+            self.reachable = True
+            choice = data["choices"][0]
+            content = (choice["message"].get("content") or "").strip()
+            if not content:
+                raise LLMError(f"{p['name']} {name}: empty answer (finish_reason {choice.get('finish_reason')})")
+            return content
+        raise LLMError("no model service answers")
 
 
 def image_part(jpeg: bytes) -> dict:
@@ -83,6 +114,10 @@ def parse_json(text: str):
     cand = m.group(1) if m else text[text.find("{"): text.rfind("}") + 1]
     try:
         return json.loads(cand)
+    except ValueError:
+        pass
+    try:   # an object followed by more text or a second object: take the first
+        return json.JSONDecoder().raw_decode(cand)[0]
     except ValueError:
         # common slip: trailing commas
         return json.loads(re.sub(r",\s*([}\]])", r"\1", cand))

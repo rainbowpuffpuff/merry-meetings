@@ -6,7 +6,7 @@
   meetings-live url                          phone links (with the token) and a QR code
   meetings-live pair                         QR code for the phone: download the app, open it paired
   meetings-live phone                        build the Android app and install it (USB or wireless adb)
-  meetings-live doctor                       check models, microphone, AurumLLM, indexes, Tailscale
+  meetings-live doctor                       check models, microphone, model services, indexes, Tailscale
 """
 from __future__ import annotations
 
@@ -96,11 +96,16 @@ def cmd_doctor(a) -> int:
     line((config.MEETINGS_INDEX / "items.json").exists(), f"meetings index {config.MEETINGS_INDEX}",
          "open Meetings and rebuild its similarity index")
     line(config.PIPELINE_PY.exists(), f"speaker-pass Python {config.PIPELINE_PY}")
-    try:
-        urllib.request.urlopen(f"{config.LLM_URL}/models", timeout=6)
-        line(True, "AurumLLM reachable")
-    except OSError:
-        line(False, "AurumLLM reachable", "institute Wi-Fi or the VPN; and systemctl status aurum-llm-proxy")
+    print(f"    profile: {config.PROFILE_NAME or '(none)'} · sessions in {config.MEETINGS_DIR}")
+    any_llm = False
+    for p in config.PROVIDERS:
+        try:
+            urllib.request.urlopen(f"{p['url']}/models", timeout=6)
+            print(f"ok  model service {p['name']}: {p['deep']} / {p['fast']}")
+            any_llm = True
+        except OSError:
+            print(f"--  model service {p['name']} not answering")
+    line(any_llm, "at least one model service answers", "MetaCentrum: claude-accounts models; Aurum: institute network or VPN")
     from .server import tailscale_urls
     urls = tailscale_urls()
     line(bool(urls), "Tailscale address for the phone", "sudo tailscale up")

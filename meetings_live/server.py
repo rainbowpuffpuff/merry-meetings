@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import shutil
 import ipaddress
 import json
 import re
@@ -44,6 +45,12 @@ def tailscale_urls() -> list:
     return urls
 
 
+
+def clock_s(t: float) -> str:
+    t = int(max(0, t))
+    return f"{t // 60}:{t % 60:02d}"
+
+
 class Server:
     def __init__(self, lan: bool = False):
         self.lan = lan
@@ -77,12 +84,14 @@ class Server:
         sources.setdefault("phone", {"live": False, "level": 0.0, "last_seen": 0.0, "transcribed": self.transcribes("phone")})
         asrs = [st["asr"] for st in self.streams.values() if st.get("asr")]
         return {"server": {"version": __version__, "urls": self.urls},
-                "session": s.to_json() if s else None,
+                "session": dict(s.to_json(), notes=s.notes, topic=self.agent.topic,
+                                streams=sorted({g.get("source", "laptop") for g in s.segments})) if s else None,
                 "sources": sources,
                 "asr": {"source": self.settings.get("asr_source", "both"), "ready": asr_mod._RECOGNIZER is not None,
                         "lag_s": round(max((a.lag_s for a in asrs), default=0.0), 1),
                         "error": next((a.error for a in asrs if a.error), "")},
-                "agent": {"backend": "aurum", "reachable": self.llm.reachable, "busy": self.llm.busy,
+                "agent": {"backend": self.llm.name, "deep": self.llm.model("deep"), "fast": self.llm.model("fast"),
+                          "profile": config.PROFILE_NAME, "reachable": self.llm.reachable, "busy": self.llm.busy,
                           "auto_photos": bool(self.settings["auto_photos"]),
                           "auto_questions": bool(self.settings["auto_questions"]),
                           "context": self.retriever.ready, "note": self.agent.note,
@@ -248,7 +257,7 @@ class Server:
             self.tq.put_nowait((sess, seg["id"]))
 
     async def translator(self) -> None:
-        """Czech lines -> English: GLM 5.3 Flash in small batches when AurumLLM answers (setting translator=auto|glm),
+        """Czech lines -> English: the fast model in small batches when a service answers (setting translator=auto|glm),
         else the local Marian model (auto|local)."""
         loop = asyncio.get_running_loop()
         while True:
@@ -339,6 +348,8 @@ class Server:
         r.add_get("/photos/{session}/{file}", self.h_photo_file)
         r.add_get("/app.apk", self.h_apk)
         r.add_get("/pair", self.h_pair)
+        r.add_get("/api/linked", self.h_linked)
+        r.add_get("/api/phone-link", self.h_phone_link)
         r.add_get("/ws", self.h_ws)
 
     async def page(self, request: web.Request) -> web.Response:
@@ -515,7 +526,7 @@ class Server:
         sess = self.session
         b = await self.body(request)
         status = str(b.get("status", ""))
-        if status not in ("new", "pinned", "dismissed", "accepted"):
+        if status not in ("new", "pinned", "dismissed", "accepted", "asked"):
             return web.json_response({"error": "status"}, status=400)
         card = sess.set_card_status(request.match_info["cid"], status) if sess else None
         if card is None:
@@ -538,6 +549,41 @@ class Server:
             raise web.HTTPNotFound(text="no APK built yet")
         return web.FileResponse(apks[-1], headers={"Content-Type": "application/vnd.android.package-archive",
                                                    "Content-Disposition": "attachment; filename=meetings-live.apk"})
+
+    async def h_linked(self, request):
+        """What the last ~2.5 minutes touch in the local context (papers, earlier meetings): search only, no model.
+        Cached until a new line arrives."""
+        from .context import as_ref
+        s = self.session
+        if not s or not s.segments:
+            return web.json_response({"items": [], "ready": self.retriever.ready})
+        key = (s.id, s.segments[-1]["id"], len(s.segments), self.agent.topic)
+        if getattr(self, "_linked_key", None) == key:
+            return web.json_response(self._linked)
+        window = [g for g in s.window(seconds=150, max_words=350) if not g.get("hidden")]
+        text = " ".join(g.get("en") or g["text"] for g in window)
+        query = f"{self.agent.topic}. {text}" if self.agent.topic else text
+        docs = await self.agent.search(query, 5, 4) if text.strip() else []
+        items = [dict(as_ref(d, 280), title=d.get("title") or "", score=d.get("score")) for d in docs]
+        self._linked_key, self._linked = key, {"items": items, "ready": self.retriever.ready,
+                                               "basis": clock_s(window[0]["start"]) if window else ""}
+        return web.json_response(self._linked)
+
+    async def h_phone_link(self, request):
+        """The phone view's address (with the token) and a QR code for it, for the "Open on phone" button."""
+        ts = [u for u in self.urls if "127.0.0.1" not in u]
+        if not ts:
+            return web.json_response({"error": "no-tailscale", "detail": "no Tailscale address on this laptop"}, status=404)
+        from urllib.parse import quote
+        url = f"{ts[0]}/?view=phone&t={quote(self.token, safe='')}"
+        svg = ""
+        if shutil.which("qrencode"):
+            proc = await asyncio.create_subprocess_exec("qrencode", "-t", "SVG", "-m", "1", "-o", "-", url,
+                                                        stdout=asyncio.subprocess.PIPE)
+            out, _ = await proc.communicate()
+            svg = out.decode(errors="replace")
+            svg = svg[svg.find("<svg"):] if "<svg" in svg else ""
+        return web.json_response({"url": url, "svg": svg, "pair": f"{ts[0]}/pair"})
 
     async def h_pair(self, request):
         """Phone setup page (reached from a QR code): download the app, then a link that opens it paired."""

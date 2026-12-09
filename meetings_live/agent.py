@@ -2,11 +2,12 @@
 
 - Every ~75 s of new speech (or on demand): running notes, deep questions, clarifying questions, transcript fixes and
   the topic, from the recent transcript, the slides so far, and excerpts from the group's papers and earlier meetings.
-  GLM 5.3 (text, the strongest model on AurumLLM).
-- Each photo: GLM 5.3 Flash reads it (it takes images), then explains it in context and asks about it.
+  The deep model of the active service (config.PROVIDERS).
+- Each photo: the fast model reads it (it takes images), then explains it in context and asks about it.
 - A prompt typed by the user: an answer card.
 - At the end: notes/summary.md.
-Everything sent to AurumLLM is the transcript, the photos and excerpts of the local context (the user approved this)."""
+What is sent to the model service: the transcript, the photos and excerpts of the local context (the user approved
+this for MetaCentrum and Aurum)."""
 from __future__ import annotations
 
 import asyncio
@@ -20,11 +21,9 @@ from .llm import LLM, LLMError, image_part, parse_json
 from .session import Session, find_phrase
 from .util import clock
 
-PERSONA = """You are a sharp research companion sitting next to a PhD researcher at the research group (the institute):
-computational chemistry, molecular dynamics, force fields and their Bayesian fitting, ions and water, membranes and
-lipids, NMR and other experiments to validate simulations. During a live talk, lecture or meeting you read the machine
-transcript (it has recognition errors: misheard terms, names and numbers), the slides photographed so far, and
-excerpts that a search found in the group's papers and in the researcher's earlier meetings."""
+PERSONA = config.PERSONA or """You are a sharp research companion sitting next to a researcher. During a live talk,
+lecture or meeting you read the machine transcript (it has recognition errors: misheard terms, names and numbers), the
+slides photographed so far, and excerpts that a search found in the researcher's papers, notes and earlier meetings."""
 
 DIGEST_RULES = """Your job this round:
 1. notes: rewrite the running notes: what this is about, the key claims, numbers, methods and open points so far
@@ -101,7 +100,7 @@ class Agent:
 
     async def ready(self) -> bool:
         if not await self.llm.check():
-            self.note = "AurumLLM not reachable: institute Wi-Fi or VPN needed"
+            self.note = "no model service answers (" + ", ".join(p["name"] for p in self.llm.providers) + ")"
             return False
         self.note = ""
         return True
@@ -172,8 +171,11 @@ class Agent:
                 f"Earlier questions (don't repeat):\n{self.earlier_questions()}\n\n"
                 f"{DIGEST_RULES}\n\nJSON shape:\n{DIGEST_SCHEMA}")
         try:
+            s = self.settings()
+            effort = s.get("digest_effort", "low")
             out = parse_json(await self.llm.chat([{"role": "system", "content": PERSONA}, {"role": "user", "content": user}],
-                                                 model=config.MODEL_DEEP, effort="medium", max_tokens=9000, think=4000))
+                                                 model=s.get("digest_model", "deep"), effort=effort, max_tokens=9000,
+                                                 think={"low": 1200, "medium": 4000, "high": 7000}.get(effort, 4000)))
         except (LLMError, ValueError) as exc:
             self.note = f"questions failed: {str(exc)[:160]}"
             return
@@ -228,7 +230,7 @@ class Agent:
                 sess.update_photo(pid, status="reading", error="")
                 read = await self.llm.chat([{"role": "user", "content": [{"type": "text", "text": SLIDE_READ},
                                                                           image_part(sess.photo_bytes(pid))]}],
-                                           model=config.MODEL_FAST, effort="low", max_tokens=4000, think=800, timeout=300)
+                                           model="fast", effort="low", max_tokens=4000, think=800, timeout=300)
                 sess.update_photo(pid, slide_text=read.strip())
             sess.update_photo(pid, status="explaining")
             around = [s for s in sess.segments if photo["t"] - 150 <= s["end"] and s["start"] <= photo["t"] + 60]
@@ -241,7 +243,8 @@ class Agent:
                     f"Excerpts from the group's papers and earlier meetings (label, then text):\n{self.excerpts(docs)}\n\n"
                     f"Earlier questions (don't repeat):\n{self.earlier_questions()}\n\n{PHOTO_RULES}")
             out = parse_json(await self.llm.chat([{"role": "system", "content": PERSONA}, {"role": "user", "content": user}],
-                                                 model=self.photo_model(), effort="medium", max_tokens=8000, think=3500))
+                                                 model=self.photo_model(), effort=self.settings().get("photo_effort", "low"),
+                                                 max_tokens=8000, think=3500))
         except (LLMError, ValueError, OSError) as exc:
             sess.update_photo(pid, status="error", error=str(exc)[:200])
             return
@@ -257,7 +260,7 @@ class Agent:
             sess.add_card("clarify", q["q"], q.get("why", ""), t=photo["t"], photo_id=pid)
 
     def photo_model(self) -> str:
-        return config.MODEL_DEEP if self.settings().get("photo_model") == "deep" else config.MODEL_FAST
+        return "deep" if self.settings().get("photo_model") == "deep" else "fast"
 
     # ---------------------------------------------------------------- the user's own question
     def ask(self, prompt: str) -> None:
@@ -281,7 +284,7 @@ class Agent:
                 '{"answer": "...", "refs": ["label"]}')
         try:
             out = parse_json(await self.llm.chat([{"role": "system", "content": PERSONA}, {"role": "user", "content": user}],
-                                                 model=config.MODEL_DEEP, effort="medium", max_tokens=8000, think=3500))
+                                                 model="deep", effort="medium", max_tokens=8000, think=3500))
             sess.add_card("answer", prompt, str(out.get("answer", "")), refs=self.refs_for(out.get("refs"), docs))
         except (LLMError, ValueError) as exc:
             sess.add_card("answer", prompt, f"Failed: {str(exc)[:200]}")
@@ -305,7 +308,7 @@ class Agent:
                 "group, only if grounded in what was said). Never invent facts. Markdown only, no JSON.")
         try:
             md = await self.llm.chat([{"role": "system", "content": PERSONA}, {"role": "user", "content": user}],
-                                     model=config.MODEL_DEEP, effort="medium", max_tokens=12000, think=4000, timeout=1500)
+                                     model="deep", effort="medium", max_tokens=12000, think=4000, timeout=1500)
         except LLMError as exc:
             self.note = f"summary failed: {str(exc)[:160]}"
             return
