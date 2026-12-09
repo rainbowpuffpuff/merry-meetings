@@ -1,0 +1,72 @@
+{
+ "about": "Stage demo pack for Meetings Live (POST /api/demo/start reads it at every start, so edits apply at once). Times are seconds; 'at' counts from the start plus lead_s. A line with 'reply' is the question to you: the live model answers it, and this prepared reply is shown if no live reply is on screen 3 s after the line. 'voice' is a hint for the browser's speech voices (female or male). Slides: the photo's vision read is matched to 'question' and 'keywords'; the default slide is used when the read is slow (5 s) or fails. Contributions: markdown, at most 80 words. refs: labels from 'papers' and 'meetings' below.",
+ "note": "Stage demo: group meeting about calcium at cell membranes",
+ "lead_s": 0.8,
+ "brief": {
+  "setting": "meeting",
+  "title": "Group meeting: calcium at the membrane",
+  "summary": "Tomáš shows how calcium binds to a POPC/POPS membrane in his simulations. With full charges it binds far more than the experiments allow, so expect a discussion of the ECC charge scaling and of what to run next.",
+  "people": ["Tomáš", "Lenka"],
+  "know": [
+   "Full-charge calcium sticks to the POPS membrane and bridges serine headgroups; almost none stays in the water (Tomáš, 15 Sep).",
+   "ECC scales ion charges by 0.75 to add the electronic screening a fixed-charge force field leaves out; with it, bound calcium per lipid dropped to about half (6 Oct).",
+   "Petra's NMR: the alpha and beta headgroup order parameters move in opposite directions as calcium binds (the electrometer), uncertainty about ±0.02.",
+   "Marta's ITC: calcium binding to 20% POPS vesicles is endothermic and driven by entropy, the water released from the ion and the lipids (30 Nov)."
+  ],
+  "threads": [
+   {"text": "Extend the scaled-charge membrane runs from two to four replicas per condition.", "refs": ["Group meeting: calcium at POPS with scaled charges (6 Oct)"]},
+   {"text": "Line up simulated bound calcium per lipid with Marta's ITC isotherm.", "refs": ["Collaboration call with Marta: binding constants (30 Nov)"]}
+  ],
+  "opening": [
+   {"q": "Is the drop in bound calcium bigger than the spread between the replicas?", "why": "Two replicas per condition so far; the bridging fractions were borderline.", "refs": ["Group meeting: calcium at POPS with scaled charges (6 Oct)"]}
+  ],
+  "watch": [],
+  "terms": ["ECC", "prosECCo75", "POPC", "POPS", "order parameter", "ITC", "Ca2+"]
+ },
+ "script": [
+  {"speaker": "Tomáš", "voice": "male", "at": 0.0, "dur": 4.3,
+   "text": "With full charges, almost all the calcium ends up glued to the membrane."},
+  {"speaker": "Lenka", "voice": "female", "at": 4.6, "dur": 4.0,
+   "text": "But the lab measurements say only about half of it should stick."},
+  {"speaker": "Lenka", "voice": "female", "at": 8.9, "dur": 3.1,
+   "text": "So what would you change in the model to fix that?",
+   "question": "What would you change in the model to fix that?",
+   "reply": "I'd scale the ion charges by 0.75, the ECC correction. It adds back the electronic screening a fixed-charge model leaves out, and in Tomáš's scaled-charge runs bound calcium per lipid fell to about half, close to the NMR data.",
+   "refs": ["Nencini 2024", "Group meeting: calcium at POPS with scaled charges (6 Oct)"]}
+ ],
+ "slides": [
+  {"id": "calcium", "file": "stage/slide-1.html", "default": true,
+   "question": "Why do computer simulations get calcium sticking to cell membranes wrong?",
+   "keywords": ["calcium", "Ca2+", "Ca²⁺", "sticking", "sticks", "glue", "cell membrane", "wrong", "bound"],
+   "contribution": "**The model forgets that electrons screen charge.** A standard force field gives Ca²⁺ its full +2 charge, so it over-binds and bridges serine headgroups. Scaling ion charges by 0.75 (ECC, as in prosECCo75) adds that screening back: in Tomáš's 6 Oct runs bound calcium per lipid fell to about half, close to the NMR order-parameter trend and Marta's ITC binding.",
+   "questions": [
+    {"q": "Does the 0.75 scaling also reproduce Marta's entropy-driven ITC binding, or only the amount bound?", "why": "The amount bound can match while the thermodynamics behind it is still wrong."},
+    {"q": "Do the alpha and beta headgroup order parameters now match Petra's NMR within ±0.02?", "why": "That is the direct test of how calcium binds, not only how much."}
+   ],
+   "refs": ["Nencini 2024", "Yesylevskyy 2023", "Group meeting: calcium at POPS with scaled charges (6 Oct)", "Collaboration call with Marta: binding constants (30 Nov)"]},
+  {"id": "nmr", "file": "stage/slide-2.html", "default": false,
+   "question": "How do we know a simulation of a membrane is right?",
+   "keywords": ["NMR", "order parameter", "know", "right", "lab", "wiggle", "measure", "bond"],
+   "contribution": "**Measure the same number twice.** NMR gives each C–H bond's order parameter, how much it wiggles, and a simulation computes exactly the same quantity. The headgroup alpha and beta values act as an electrometer: they move in opposite directions as calcium binds, so Petra's data (±0.02) test the ion model directly. Lenka's comparison already shows the right trend, and databanks of such comparisons now rank force fields.",
+   "questions": [
+    {"q": "Which lipid force fields pass the headgroup order-parameter test within ±0.02?", "why": "Picks the membrane model before blaming the ions."},
+    {"q": "Can the alpha/beta shift be turned into bound calcium per lipid for Marta's isotherm?", "why": "It would link the NMR and ITC data on one axis."}
+   ],
+   "refs": ["Antila 2022", "Javanainen 2023", "Group meeting: calcium at POPS with scaled charges (6 Oct)"]}
+ ],
+ "papers": [
+  {"label": "Nencini 2024", "doi": "10.1021/acs.jctc.4c00743", "title": "Effective Inclusion of Electronic Polarization Improves the Description of Electrostatic Interactions: The prosECCo75 Biomolecular Force Field"},
+  {"label": "Yesylevskyy 2023", "doi": "10.1021/acs.jpcb.3c01962", "title": "Curvature Matters: Modeling Calcium Binding to Neutral and Anionic Phospholipid Bilayers"},
+  {"label": "Fan 2025", "doi": "10.1021/acs.jctc.5c00873", "title": "Charge Scaling Force Field for Biologically Relevant Ions Utilizing a Global Optimization Method"},
+  {"label": "Antila 2022", "doi": "10.1021/acs.jpcb.2c01954", "title": "Emerging Era of Biomolecular Membrane Simulations: Automated Physically-Justified Force Field Development and Quality-Evaluated Databanks"},
+  {"label": "Javanainen 2023", "doi": "10.1021/acs.jctc.3c00648", "title": "Quantitative Comparison against Experiments Reveals Imperfections in Force Fields’ Descriptions of POPC–Cholesterol Interactions"}
+ ],
+ "meetings": [
+  {"label": "Group meeting: calcium at POPS with scaled charges (6 Oct)", "id": "2026-10-06-1000", "t": 25,
+   "text": "Tomáš: with the ECC calcium, charges scaled by 0.75, binding is clearly weaker; bound calcium per lipid drops to about half of the full-charge values. Lenka: Petra's alpha and beta order parameters respond in opposite directions as calcium binds."},
+  {"label": "Collaboration call with Marta: binding constants (30 Nov)", "id": "2026-11-30-1500", "t": 412,
+   "text": "Marta: for the 20 percent POPS vesicles the titration is endothermic, so the binding is driven by entropy: the water released from the ion and the lipids."},
+  {"label": "Group meeting: first CaCl2 runs and calcium sticking to POPS (15 Sep)", "id": "2026-09-15-1000", "t": 952,
+   "text": "Tomáš: with full charges almost all the calcium ends up stuck at the membrane; it coordinates the serine carboxylates and bridges serine and phosphate."}
+ ]
+}

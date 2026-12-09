@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do we know a membrane simulation is right?</title>
+<style>
+html, body { margin: 0; height: 100%; background: #FBFAF8; }
+body { display: grid; place-items: center; overflow: hidden; }
+/* a 16:9 slide that fills the window (letterboxed); every size is a share of the slide's width */
+.slide { width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); container-type: size; position: relative; background: #FBFAF8;
+  color: #1A1917; font-family: "Adwaita Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.pad { position: absolute; inset: 4.6cqw 5.6cqw 3.4cqw; display: flex; flex-direction: column; }
+.kicker { font-size: 1.45cqw; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #9A948C;
+  display: flex; align-items: center; gap: 1cqw; }
+.kicker i { display: inline-block; width: 2.4cqw; height: .32cqw; border-radius: 1cqw; background: #5B5BD6; }
+h1 { font-family: "Source Serif 4", "Iowan Old Style", Charter, "Noto Serif", Georgia, serif; font-weight: 500;
+  font-size: 4.25cqw; line-height: 1.12; letter-spacing: -.02em; margin: 1.5cqw 0 0; max-width: 90cqw; text-wrap: balance; }
+.hook { font-size: 1.8cqw; line-height: 1.4; color: #57534E; margin: 1.3cqw 0 0; max-width: 88cqw; }
+.hook b { color: #1A1917; font-weight: 650; }
+figure { margin: auto 0 0; }
+figure svg { width: 100%; height: auto; display: block; }
+.foot { position: absolute; right: 5.6cqw; bottom: 2cqw; font-size: 1.05cqw; color: #9A948C; }
+</style></head>
+<body><main class="slide">
+<div class="pad">
+<div class="kicker"><i></i>Group meeting · checking the model</div>
+<h1>How do we know a simulation of a membrane is right?</h1>
+<p class="hook">Measure the <b>same number twice</b>: once in the lab with NMR, once in the computer.</p>
+<figure><svg viewBox="0 0 1460 450" role="img" aria-label="A lipid headgroup with its alpha and beta bonds; when calcium binds, NMR and the simulation move the alpha bond up and the beta bond down."><circle cx="170" cy="120" r="44" fill="#57534E"/><text x="170" y="129" text-anchor="middle" font-size="26" fill="#fff" font-family="system-ui, sans-serif" font-weight="700">head</text><path d="M152,164 q -14,40 0,80 q 14,40 0,80" fill="none" stroke="#9A948C" stroke-width="7" stroke-linecap="round"/><path d="M188,164 q 14,40 0,80 q -14,40 0,80" fill="none" stroke="#9A948C" stroke-width="7" stroke-linecap="round"/><path d="M140,100 L100,70" stroke="#5B5BD6" stroke-width="6" stroke-linecap="round"/><path d="M84,56 q 16,-12 32,0" fill="none" stroke="#5B5BD6" stroke-width="3" stroke-linecap="round" opacity=".7"/><text x="100" y="44" text-anchor="middle" font-size="30" fill="#5B5BD6" font-family="Source Serif 4, Noto Serif, Georgia, serif" font-style="italic">α</text><path d="M200,100 L240,70" stroke="#5B5BD6" stroke-width="6" stroke-linecap="round"/><path d="M224,56 q 16,-12 32,0" fill="none" stroke="#5B5BD6" stroke-width="3" stroke-linecap="round" opacity=".7"/><text x="240" y="44" text-anchor="middle" font-size="30" fill="#5B5BD6" font-family="Source Serif 4, Noto Serif, Georgia, serif" font-style="italic">β</text><text x="170" y="420" text-anchor="middle" font-size="24" fill="#57534E" font-family="system-ui, sans-serif">how much each bond wiggles</text><text x="470" y="36" font-size="34" fill="#1A1917" font-family="Source Serif 4, Noto Serif, Georgia, serif" font-weight="500">Change when calcium binds</text><line x1="470" y1="360" x2="1400" y2="360" stroke="#DAD6CE" stroke-width="3"/><line x1="935.0" y1="80" x2="935.0" y2="360" stroke="#DAD6CE" stroke-width="3" stroke-dasharray="6 8"/><text x="470" y="400" font-size="24" fill="#9A948C" font-family="system-ui, sans-serif">goes down</text><text x="1400" y="400" text-anchor="end" font-size="24" fill="#9A948C" font-family="system-ui, sans-serif">goes up</text><text x="470" y="159" font-size="28" fill="#1A1917" font-family="system-ui, sans-serif" font-weight="600">α bond</text><rect x="1127.0" y="140" width="76" height="20" rx="10" fill="#EEEEFC"/><circle cx="1165.0" cy="150" r="17" fill="#FBFAF8" stroke="#1A1917" stroke-width="4"/><circle cx="1195.0" cy="150" r="15" fill="#5B5BD6"/><text x="470" y="279" font-size="28" fill="#1A1917" font-family="system-ui, sans-serif" font-weight="600">β bond</text><rect x="647.0" y="260" width="76" height="20" rx="10" fill="#EEEEFC"/><circle cx="685.0" cy="270" r="17" fill="#FBFAF8" stroke="#1A1917" stroke-width="4"/><circle cx="735.0" cy="270" r="15" fill="#5B5BD6"/><g transform="translate(680,430)"><circle cx="0" cy="-8" r="14" fill="#FBFAF8" stroke="#1A1917" stroke-width="4"/><text x="26" y="0" font-size="24" fill="#57534E" font-family="system-ui, sans-serif">lab (NMR)</text><circle cx="230" cy="-8" r="13" fill="#5B5BD6"/><text x="254" y="0" font-size="24" fill="#57534E" font-family="system-ui, sans-serif">computer</text></g></svg></figure>
+</div>
+</main></body></html>

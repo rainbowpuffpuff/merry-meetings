@@ -340,6 +340,10 @@ class Agent:
         self._digest_task = self._fast_task = self._reply_task = None
         self._pending_reply: dict | None = None
         self._instant_busy, self._instant_next = False, None
+        # how each "someone asked you" round ended, by the line's id: pending | card | none (not a question for the
+        # user) | failed (no model service, or the call failed). The stage demo's fallback reads it.
+        self.reply_watch: dict = {}
+        self.claimed_replies: set = set()   # line ids whose reply card exists already (the demo's prepared one)
 
     # ---------------------------------------------------------------- lifecycle
     def attach(self, session: Session) -> None:
@@ -408,6 +412,16 @@ class Agent:
         self._tasks.add(t)
         t.add_done_callback(self._tasks.discard)
         return t
+
+    def cancel(self, keep: set = frozenset()) -> int:
+        """Cancel the running tasks except those in keep (the stage demo's reset: nothing of the old session may
+        write into the next one). Returns how many were cancelled."""
+        n = 0
+        for t in list(self._tasks):
+            if t not in keep and not t.done():
+                t.cancel()
+                n += 1
+        return n
 
     async def ready(self) -> bool:
         if not await self.llm.check():
@@ -822,15 +836,23 @@ class Agent:
 
     async def _fast(self, seg: dict, heard: bool = False) -> None:
         sess = self.session
+        if heard:
+            self.reply_watch[seg["id"]] = "pending"
         try:
             if not sess or not await self.ready():
+                if heard:
+                    self.reply_watch[seg["id"]] = "failed"
                 return
             self.fast_speech, self.last_fast = 0.0, time.monotonic()
             msgs, docs = await self.fast_prompt(seg, heard)
             await self.run_fast(msgs, docs, seg, heard)
         except Exception:
             self.note = "fast round failed: " + traceback.format_exc(limit=1)[-160:]
+            if heard and self.reply_watch.get(seg["id"]) == "pending":
+                self.reply_watch[seg["id"]] = "failed"
         finally:
+            if heard and self.reply_watch.get(seg["id"]) == "pending":
+                self.reply_watch[seg["id"]] = "none"
             if heard and self._pending_reply is not None:
                 nxt, self._pending_reply = self._pending_reply, None
                 self._reply_task = self.spawn(self._fast(nxt, heard=True))
@@ -864,9 +886,13 @@ class Agent:
                     if hv is False:
                         drop_reply = True
                         continue
+                if seg["id"] in self.claimed_replies and reply is None:   # the demo's prepared reply is shown
+                    drop_reply = True
+                    continue
                 if reply is None and len(text.split()) >= 4:
                     reply = self.card("reply", q, text, seg, "fast", asked_by=asker(by), asked_spk=seg.get("spk", ""),
                                       streaming=True)
+                    self.reply_watch[seg["id"]] = "card"
                     self.remember(q, hv, self._rpool)
                     last_up = time.monotonic()
                 elif reply is not None and time.monotonic() - last_up > 0.25:
@@ -876,24 +902,28 @@ class Agent:
             self.note = f"fast round failed: {str(exc)[:160]}"
             if reply is not None:
                 sess.update_card(reply["id"], streaming=False)
+            elif heard:
+                self.reply_watch[seg["id"]] = "failed"
             return
         f, _ = parse_fields(buf)
         q, by, text = reply_fields(f)
         if not drop_reply and not is_none(q) and (not text or is_none(text)) and reply is None:
             # heard, but the draft is missing (it happens at low effort): show the question now, the check writes it
             hv = hv if hv is not None else await self.novel(q, self._rpool, 0.88)
-            if hv is not False:
+            if hv is not False and seg["id"] not in self.claimed_replies:
                 reply = self.card("reply", q, "", seg, "fast", asked_by=asker(by), asked_spk=seg.get("spk", ""),
                                   streaming=False)
+                self.reply_watch[seg["id"]] = "card"
                 self.remember(q, hv, self._rpool)
                 self.spawn(self._refine(reply["id"], msgs, docs, seg))
         elif not drop_reply and not is_none(q) and text and not is_none(text):
             if reply is None:
                 hv = hv if hv is not None else await self.novel(q, self._rpool, 0.88)
-                if hv is not False:
+                if hv is not False and seg["id"] not in self.claimed_replies:
                     reply = self.card("reply", q, text, seg, "fast", asked_by=asker(by), asked_spk=seg.get("spk", ""),
                                       streaming=False,
                                       refs=self.refs_for(labels_of(f.get("REFS", "")), docs))
+                    self.reply_watch[seg["id"]] = "card"
                     self.remember(q, hv, self._rpool)
             else:
                 sess.update_card(reply["id"], detail=text, streaming=False,
@@ -1058,16 +1088,21 @@ class Agent:
         sess.changed()
 
     # ---------------------------------------------------------------- photos
-    def explain_photo(self, pid: str) -> None:
-        self.spawn(self._explain_photo(pid))
+    def explain_photo(self, pid: str, more: bool = False) -> asyncio.Task:
+        return self.spawn(self._explain_photo(pid, more))
 
-    async def _explain_photo(self, pid: str) -> None:
+    async def _explain_photo(self, pid: str, more: bool = False) -> None:
+        """more: the photo already shows a prepared explanation (the stage demo): the live one goes into its "more"
+        fields (more, more_questions, more_refs; more_error when it fails) and adds no question cards."""
         sess = self.session
         photo = sess.photo(pid) if sess else None
         if photo is None:
             return
         if not await self.ready():
-            sess.update_photo(pid, status="error", error=self.note)
+            if more:
+                sess.update_photo(pid, status="done", more_error=self.note)
+            else:
+                sess.update_photo(pid, status="error", error=self.note)
             return
         setting = self.setting
         what = {"talk": "A slide", "explain": "The board", "meeting": "A screen or board", "chat": "Something",
@@ -1095,11 +1130,18 @@ class Agent:
                 model=self.photo_model(), effort=self.settings().get("photo_effort", "low"), max_tokens=8000,
                 think=3500))
         except (LLMError, ValueError, OSError) as exc:
-            sess.update_photo(pid, status="error", error=str(exc)[:200])
+            if more:
+                sess.update_photo(pid, status="done", more_error=str(exc)[:200])
+            else:
+                sess.update_photo(pid, status="error", error=str(exc)[:200])
             return
         qs = [q for q in out.get("questions") or [] if isinstance(q, dict) and q.get("q")]
         cl = [q for q in out.get("clarify") or [] if isinstance(q, dict) and q.get("q")]
         refs = self.refs_for(out.get("refs"), docs)
+        if more:
+            sess.update_photo(pid, status="done", more=str(out.get("explanation", "")).strip(),
+                              more_questions=[q["q"] for q in qs + cl], more_refs=refs, more_error="")
+            return
         sess.update_photo(pid, status="done", explanation=str(out.get("explanation", "")).strip(),
                           questions=[q["q"] for q in qs], clarify=[q["q"] for q in cl], refs=refs, error="")
         for kind, items in (("question", qs), ("clarify", cl)):

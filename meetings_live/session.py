@@ -34,15 +34,18 @@ class Session:
         self.notes = ""            # the agent's running notes
         self.speakers: dict = {}   # cluster id -> {"name", "known", "score", "n"} (speakers.SpeakerTracker fills it)
         self.prep: dict | None = None   # the brief prepared before the session (prep.py), if any
+        self.demo = False          # a stage demo (server.StageDemo): scripted lines, no microphone, prepared fallbacks
 
     # ---------------------------------------------------------------- create / meta
     @classmethod
-    def create(cls, title: str | None = None, kind: str = "auto") -> "Session":
+    def create(cls, title: str | None = None, kind: str = "auto", root: Path | None = None) -> "Session":
+        """root: the folder the session goes into (default config.MEETINGS_DIR; the stage demo keeps its own)."""
         now = datetime.now()
         base = now.strftime("%Y-%m-%d-%H%M")
-        folder, n = config.MEETINGS_DIR / base, 2
+        root = Path(root) if root is not None else config.MEETINGS_DIR
+        folder, n = root / base, 2
         while folder.exists():
-            folder, n = config.MEETINGS_DIR / f"{base}-{n}", n + 1
+            folder, n = root / f"{base}-{n}", n + 1
         (folder / "live").mkdir(parents=True)
         (folder / "photos").mkdir()
         kind = kind if kind in KINDS else "auto"
@@ -56,11 +59,13 @@ class Session:
     def write_meta(self) -> None:
         write_json(self.folder / "meeting.json", {
             "title": self.title, "start": datetime.fromtimestamp(self.started_at).strftime("%Y-%m-%dT%H:%M:%S"),
-            "live": self.live, "source": "meetings-live", "kind": self.kind, "audio": self.audio_name})
+            "live": self.live, "source": "meetings-live", "kind": self.kind, "audio": self.audio_name}
+            | ({"demo": True} if self.demo else {}))
 
     def to_json(self) -> dict:
-        return {"id": self.id, "folder": str(self.folder), "title": self.title, "kind": self.kind,
+        return ({"id": self.id, "folder": str(self.folder), "title": self.title, "kind": self.kind,
                 "started_at": self.started_at, "elapsed": round(self.elapsed, 1), "live": self.live}
+                | ({"demo": True} if self.demo else {}))
 
     @property
     def elapsed(self) -> float:
