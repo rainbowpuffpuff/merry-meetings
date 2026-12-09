@@ -1,0 +1,252 @@
+{
+ "lines": [
+  {
+   "speaker": "Filip",
+   "text": "Um, so, good morning. Thanks for coming, I know it's Friday and the coffee machine already broke again, so... I'll try to make it worth it."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The one by the stairs? It died on me at eight, I had to go to the kitchen one floor down."
+  },
+  {
+   "speaker": "Me",
+   "text": "Same. Anyway, go ahead Filip, this is your first journal club, right?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, first one. So, um, the paper is about ion pairing in calcium chloride solutions, measured by dielectric spectroscopy. I picked it because it connects to the CaCl2 runs and to my MgCl2 stuff."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good choice. Take your time, we'll interrupt you."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. So the basic idea is that dielectric spectroscopy measures how the polarization of a sample responds to an electric field over a range of frequencies. And ion pairs, like a calcium and a chloride close together, form a dipole."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Right, a cation and an anion at a distance make a charge-separated pair, so a dipole."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, exactly. And these dipoles relax at GHz frequencies, so they show up as a separate contribution in the spectrum. From the relaxation you can, um, estimate how many pairs there are and how long they live."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, dumb question — when they say a pair 'relaxes', what is actually rotating? The whole pair?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Sort of, the dipole reorients. If it's a contact pair it's rigid, it rotates as one unit. If there's water in between, the geometry is floppier, so the relaxation looks different, slower and broader."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "So the technique can actually distinguish contact pairs from pairs with water in between?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, that was the nice part of the paper. They separate three categories: contact ion pairs, solvent-shared pairs where one water sits between the ions, and solvent-separated ones with more water in between."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That maps exactly onto the CIP, SSIP and 2SIP language we use for the radial distribution functions."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, exactly the same idea. And their main result is that at, um, moderate concentrations a lot of the calcium is not in contact pairs, more in these shared or separated configurations."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, so can I ask how that compares to what we see in simulations? Because in our g(r) we get a contact peak around 0.27 nm and a solvent-shared peak near 0.5 nm."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's the tricky part. The spectroscopy gives you a population integrated over the whole sample, but an RDF gives you structure at a distance. You can't just read a fraction of pairs off one peak of the g(r)."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, for the contact pair fraction we integrate the first peak, 4 pi r squared rho g(r) up to the first minimum, which is a bit past 0.3 nm."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, and the minimum position matters a lot, that's one thing the paper discusses — the boundaries between the pair categories are not sharp, there's overlap."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And in your calcium runs, at which concentrations do you actually have data? I always forget what's done."
+  },
+  {
+   "speaker": "Me",
+   "text": "So far only the 0.5 mol/kg set, sixteen runs of 200 ns each. The other two concentrations are queued. Actually, we had a small drama yesterday, the storage went down overnight and crashed twelve of them."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Radek told me. Everything recoverable?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, the checkpoints survived, so I restarted all twelve from the .cpt files with mdrun -cpi. Also I updated the job template so everything stages to node-local scratch now, that was the lesson."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Thanks for that, I saw the template. I'll use it for my job arrays when we get there."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. So, Filip, back to the paper. This is actually a difficult system to benchmark, because different experiments disagree about how much contact pairing CaCl2 has."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, the paper says that openly. Dielectric spectroscopy gives less contact pairing than some other methods, and they discuss possible reasons, like how you calibrate the amplitude of each relaxation."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "This is why it's a hard target. If two experiments disagree, you cannot know which one your force field should reproduce. It also means that if a model gets contact pairing wrong, it's not automatically a disaster — but a consistent overestimate across conditions is telling."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's actually relevant for my fitting — if the target property itself is disputed, the likelihood becomes questionable. I may need to be careful about which observable I trust."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly. Densities and osmotic coefficients are safer, they're thermodynamic and better measured. The pairing question is where the models actually get tested."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Filip, can I ask about concentration dependence? Did they measure a range?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, yes, they went from quite dilute up to around one mol per litre, I think, and the contact pair fraction increases with concentration, which is expected, less water to go around."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And our simulations cover 0.5, 1.0 and 2.0 mol per kilogram, so a similar span. It will be interesting to compare the trend, not just one point."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's what I hope, once the higher concentrations are done."
+  },
+  {
+   "speaker": "Ana",
+   "text": "I want to say, this was a really clear talk. You explained the GHz stuff much better than I expected for a second-month master's student."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Agreed. And the figures had proper units on the axes, which, you know, I care about."
+  },
+  {
+   "speaker": "Filip",
+   "text": "[laughs] I learned that the hard way with the angstrom thing."
+  },
+  {
+   "speaker": "Me",
+   "text": "We all did. Filip redid his Mg-Cl RDF in nanometres this week, by the way, the contact peak is basically absent, which fits the slow water exchange around magnesium."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Okay, any other questions for Filip? ... No? Then let's wrap up."
+  },
+  {
+   "speaker": "Ana",
+   "text": "One last one — the relaxation times, what units were those in?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Picoseconds, mostly, some of the slow ones up to nanoseconds. The GHz frequency range maps to hundreds of picoseconds."
+  },
+  {
+   "speaker": "Me",
+   "text": "Alright, I have to run, the twelve restarted jobs need checking. Filip, come by this afternoon and we'll set up the block-averaging convergence check for your Mg trajectories, I still owe you that from last week."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, thanks. And, um, thanks everyone for not being scary."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] You survived. Good talk, Filip. See you all Tuesday."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Opening and setup",
+   "at": 0,
+   "detail": "Small talk about the broken coffee machine before Filip starts his first journal club."
+  },
+  {
+   "title": "Dielectric spectroscopy of ion pairs",
+   "at": 5,
+   "detail": "Filip explains GHz dipole relaxation distinguishing contact, solvent-shared and solvent-separated pairs."
+  },
+  {
+   "title": "Comparison with simulations and the storage outage",
+   "at": 11,
+   "detail": "Discussion of RDF peaks versus experimental pair populations, plus Me's report on the twelve crashed runs restarted from checkpoints."
+  },
+  {
+   "title": "Disagreement between experiments and wrap-up",
+   "at": 22,
+   "detail": "The Supervisor stresses that conflicting experimental estimates make CaCl2 contact pairing a hard benchmark, followed by praise and closing tasks."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Restart crashed CaCl2 runs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 16,
+   "detail": "Me restarted twelve crashed 0.5 mol/kg runs from GROMACS checkpoints and updated the job template to stage I/O to node-local scratch."
+  },
+  {
+   "title": "Block-averaging convergence check",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 35,
+   "detail": "Me promised to set up the block-averaging convergence check for Filip's MgCl2 trajectories this afternoon."
+  },
+  {
+   "title": "Ana's job arrays on new template",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 21,
+   "detail": "Ana will use Me's updated Slurm template with scratch staging for her upcoming simulation job arrays."
+  },
+  {
+   "title": "Which experimental observable to trust",
+   "kind": "open",
+   "owner": "",
+   "at": 24,
+   "detail": "Nobody resolved which experimental pairing estimate a force field should reproduce, since different techniques disagree."
+  },
+  {
+   "title": "Compare pairing trends across concentrations",
+   "kind": "open",
+   "owner": "",
+   "at": 30,
+   "detail": "Comparing simulated contact pair fractions against the dielectric spectroscopy trend awaits the 1.0 and 2.0 mol/kg runs still in the queue."
+  }
+ ],
+ "summary": "Filip gave his first journal club on dielectric spectroscopy of CaCl2 ion pairing, explaining that ion pairs act as dipoles relaxing at GHz frequencies and that the technique distinguishes contact, solvent-shared and solvent-separated pairs, mapping onto the CIP/SSIP/2SIP language of radial distribution functions. Me asked how the experimental populations compare to RDF peaks and reported that the contact peak sits near 0.27 nm with integration past the first minimum at 0.3 nm; only the sixteen 0.5 mol/kg runs of 200 ns are done, and twelve crashed in yesterday's storage outage but were restarted from GROMACS checkpoints. Me also updated the Slurm template to stage I/O to node-local scratch, which Ana will adopt for her job arrays. The Supervisor highlighted that different experiments disagree about the amount of contact pairing in CaCl2, making it a hard benchmark, and Ana noted this complicates her choice of target observable, favouring better-measured thermodynamic properties. Lenka and Ana praised the talk, Filip relaxed, and Me promised to set up the block-averaging convergence check for Filip's MgCl2 data that afternoon.",
+ "id": "2026-09-25-1000",
+ "title": "Journal club: ion pairing in CaCl2 from dielectric spectroscopy",
+ "kind": "journal_club",
+ "threads": [
+  "cacl2",
+  "onboard"
+ ],
+ "participants": [
+  "Filip",
+  "Supervisor",
+  "Lenka",
+  "Ana",
+  "Me"
+ ],
+ "related": [
+  "2026-09-18-1100",
+  "2026-09-24-0930"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:14:59"
+}

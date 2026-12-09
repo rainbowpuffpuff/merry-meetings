@@ -1,0 +1,204 @@
+{
+ "lines": [
+  {
+   "speaker": "Lenka",
+   "text": "Oh good, you're here. The coffee machine ate my coin again, by the way. But that's not why I'm lurking."
+  },
+  {
+   "speaker": "Me",
+   "text": "It ate mine on Friday too. What's up?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Your order parameter plot you sent last week. The y-axis says minus S_CH. Why the minus sign?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Honestly? I copied it from an old script in the repo. I assumed whoever wrote it knew what they were doing."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Classic. Well, it's actually correct, but you should know why, in case Tomáš asks."
+  },
+  {
+   "speaker": "Me",
+   "text": "I was going to ask anyway — what is an order parameter, actually? I've been plotting them without really knowing."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It's the orientational order of a C-H bond relative to the membrane normal. Theta is the angle between the bond and the normal, and S_CH is the average of three cos squared theta minus one, over two."
+  },
+  {
+   "speaker": "Me",
+   "text": "So if the bonds are random, it averages to zero?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Exactly. Random orientation gives zero, perfectly aligned gives one, and perpendicular gives minus a half."
+  },
+  {
+   "speaker": "Me",
+   "text": "And the acyl chains give negative values because...?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Because the lipid tails are roughly along the membrane normal, so the C-H bonds stick out mostly perpendicular to it. That pushes the average negative, around minus 0.2 or so."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "So people plot minus S_CH to get nice positive numbers going up the axis. It's a convention from the NMR side."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, that makes sense. And it's the same quantity Tomáš wants to compare with your NMR?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, but with one caveat you should know: NMR quadrupolar splittings give the magnitude only, not the sign. The sign needs separate experiments."
+  },
+  {
+   "speaker": "Me",
+   "text": "Wait — so if the simulation gives negative values and the experiment gives magnitudes, how do you compare?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "You compare the absolute values, or you plot minus S_CH from simulation against the magnitude from experiment. As long as the axis label says what you did."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. So I'll keep the minus sign and just... understand it now. What units is it in, by the way? It looks dimensionless."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Dimensionless, yes. It's a pure orientational average, no units. If you ever see units on that axis, something's wrong."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, because the y-axis just says minus S_CH with nothing after it, and I was half expecting you to complain about that."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "[laughs] I do complain about axes, but that one's fine. What I do want: the experimental values on the plot, as grey bands."
+  },
+  {
+   "speaker": "Me",
+   "text": "Bands, not points?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Bands, plus or minus 0.02 around each value. That's roughly our experimental uncertainty, so a band is more honest than a line."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, I can do that in matplotlib. Do you have the numbers somewhere, or should I take them from the table you sent Tomáš?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Use that table, it's the same data — alpha and beta carbons for each titration point. Just make sure the carbon labels match, alpha and beta, not carbon numbers."
+  },
+  {
+   "speaker": "Me",
+   "text": "Got it. Is 0.02 the same for all the points, or does it vary?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Plus or minus 0.02 is fine across the board for this comparison. If we get picky later, I'll send you per-point errors."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. I'll add the grey bands and a note in the caption that the experimental values are magnitudes from deuterium NMR. New version of the plot by tomorrow morning."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Perfect. Send it to me and Tomáš, and we'll look before the group meeting on Tuesday."
+  },
+  {
+   "speaker": "Me",
+   "text": "Will do. I'll also fix the tick labels so alpha and beta are clearly separated per leaflet — sorry, per system, not leaflet."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "[laughs] Yes, per system. Thanks — and if the coffee machine takes your coin, kick it once, that usually works."
+  },
+  {
+   "speaker": "Me",
+   "text": "Noted. See you Tuesday."
+  }
+ ],
+ "sections": [
+  {
+   "title": "The minus sign question",
+   "at": 0,
+   "detail": "Lenka asks why the y-axis is labelled -S_CH and Me admits copying an old script."
+  },
+  {
+   "title": "What an order parameter is",
+   "at": 6,
+   "detail": "Lenka explains the C-H bond angle to the membrane normal, the formula, and why acyl-chain values are negative."
+  },
+  {
+   "title": "NMR comparison caveat",
+   "at": 11,
+   "detail": "NMR gives magnitudes, not signs, so simulation and experiment are compared via absolute values."
+  },
+  {
+   "title": "Experimental bands and promise",
+   "at": 18,
+   "detail": "Lenka asks for experimental values as grey bands of plus/minus 0.02, and Me promises a new plot by tomorrow."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Add grey experimental bands to the order parameter plot",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Bands of plus/minus 0.02 around experimental values from Lenka's table, using alpha and beta labels."
+  },
+  {
+   "title": "Clarify axis label and caption",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Keep the -S_CH label, note in the caption that experimental values are magnitudes from deuterium NMR."
+  },
+  {
+   "title": "Send revised plot before Tuesday's group meeting",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me promises a new version by tomorrow morning, to Lenka and Tomáš."
+  },
+  {
+   "title": "Per-point experimental errors if needed later",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 23,
+   "detail": "Lenka will send per-point errors only if the comparison becomes more demanding."
+  },
+  {
+   "title": "Whether the -S_CH convention confuses readers",
+   "kind": "open",
+   "owner": "",
+   "at": 1,
+   "detail": "The minus-sign convention is kept, but may need explanation for non-NMR readers in the paper."
+  }
+ ],
+ "summary": "Lenka stopped Me at the coffee machine about the -S_CH label on the order-parameter plot; Me admitted copying it from an old script. Lenka explained that S_CH is the orientational average of the C-H bond relative to the membrane normal, (3 cos^2(theta) - 1)/2, that acyl-chain values are negative because C-H bonds stick out roughly perpendicular to the tails, and that deuterium NMR gives only magnitudes, so comparison is via absolute values. The quantity is dimensionless, and Me's bare axis label was acceptable. Lenka asked for the experimental alpha and beta values to be shown as grey bands of plus/minus 0.02, taken from the table she sent Tomáš. Me promised a revised plot by tomorrow morning, sent to Lenka and Tomáš before Tuesday's group meeting, with a caption noting the experimental values are magnitudes from deuterium NMR.",
+ "id": "2026-09-14-1300",
+ "title": "Corridor chat: the minus sign on the order parameter plot",
+ "kind": "corridor",
+ "threads": [
+  "nmr",
+  "tools"
+ ],
+ "participants": [
+  "Lenka",
+  "Me"
+ ],
+ "related": [
+  "2026-09-10-1030"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:08:28"
+}

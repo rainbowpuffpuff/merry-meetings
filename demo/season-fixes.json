@@ -1,0 +1,149 @@
+{
+ "about": "Hand edits applied by season.py write to the generated meetings in demo/season/: GLM sometimes mentions season events before they happen (found with season_timecheck.py). Each fix replaces old with new in one line; a fix whose text is not found (the meeting was regenerated) is reported and skipped.",
+ "fixes": [
+  {
+   "id": "2026-09-01-1000",
+   "line": 2,
+   "old": "Ugly sweater levels of pragmatism.",
+   "new": "Peak pragmatism."
+  },
+  {
+   "id": "2026-09-29-1000",
+   "line": 45,
+   "old": "four cards ordered this week",
+   "new": "Radek orders the four cards once the paperwork is through"
+  },
+  {
+   "id": "2026-10-01-1100",
+   "line": 29,
+   "old": "and I once labelled a contact peak as 2.7 nm when it was 0.27.",
+   "new": "so a contact peak at 0.27 nm shows up as 2.7 if you forget to convert."
+  },
+  {
+   "id": "2026-10-09-1130",
+   "line": 20,
+   "old": "Put the angstrom-versus-nanometre bug in as well, honestly.",
+   "new": "Put a units example in as well, honestly."
+  },
+  {
+   "id": "2026-10-09-1130",
+   "line": 21,
+   "old": "Ha, that's — I mean, it's embarrassing but it's a good story. MDAnalysis gives distances in angstroms, my plot said nanometres, Lenka caught a contact peak at 2.7 nanometres, which would be — way too far.",
+   "new": "Ha, yes — MDAnalysis gives distances in angstroms and GROMACS in nanometres. Mix them up and your contact peak sits ten times too far out, which would be — way too far."
+  },
+  {
+   "id": "2026-10-12-1000",
+   "line": 21,
+   "old": "I still have nightmares about your 2.7 nanometre contact peak.",
+   "new": "I have reviewed too many plots where the axis lies."
+  },
+  {
+   "id": "2026-10-13-1000",
+   "line": 12,
+   "old": "Copy-paste is how the angstrom bug was born, kind of.",
+   "new": "Copy-paste is how unit bugs are born, kind of."
+  },
+  {
+   "id": "2026-10-13-1000",
+   "line": 25,
+   "old": "since the new GPUs went in, my DFT calculations are still sitting in the queue.",
+   "new": "until the new GPUs arrive, my DFT calculations just sit in the queue."
+  },
+  {
+   "id": "2026-10-13-1000",
+   "line": 31,
+   "old": "I'll even wear the ugly sweater in your honour. Wait, no, that's December, forget I said that.",
+   "new": "I'll name a GPU after you when they arrive."
+  },
+  {
+   "id": "2026-10-13-1000",
+   "line": 49,
+   "old": "and with the new GPUs my benchmark bilayer runs about two and a half times faster, so the remaining replicas should be done well before the end of November target.",
+   "new": "and if the new GPUs really give us two and a half times the throughput, the remaining replicas should be done well before the end of November target."
+  },
+  {
+   "id": "2026-10-15-1400",
+   "line": 27,
+   "old": "Sigma was well constrained in the first try, epsilon barely at all.",
+   "new": "My worry is that the densities pin sigma but say very little about epsilon."
+  },
+  {
+   "id": "2026-10-16-1300",
+   "line": 28,
+   "old": "asked for six GPUs over Christmas",
+   "new": "asked for six GPUs for the whole weekend"
+  },
+  {
+   "id": "2026-10-20-1100",
+   "line": 25,
+   "old": "That's exactly the kind of thing that bit us with the angstrom bug, the plot looks plausible until you read it carefully.",
+   "new": "That's the worst kind of bug: the plot looks plausible until you read it carefully."
+  },
+  {
+   "id": "2026-10-20-1100",
+   "line": 33,
+   "old": "Yes, and I mean this sincerely after the angstrom bug, please check the contact peak lands near 0.27 nanometres, not 2.7.",
+   "new": "Yes, and please check the contact peak lands near 0.27 nanometres, not 2.7: MDAnalysis gives angstrom, so 2.7 means a missing factor of ten."
+  },
+  {
+   "id": "2026-10-27-1000",
+   "line": 28,
+   "old": "for your December plans, Ana.",
+   "new": "for the fitting, Ana."
+  },
+  {
+   "id": "2026-10-27-1000",
+   "line": 49,
+   "old": "By the way, the new GPUs are glorious. My training runs are noticeably faster since the installation, so, small public thank-you to whoever fought the delivery delay.",
+   "new": "By the way, any news on the new GPUs? I refresh the delivery tracking like it's a football score."
+  },
+  {
+   "id": "2026-10-27-1000",
+   "line": 50,
+   "old": "That was Radek's daily phone calls, I believe. And Tomáš, didn't you re-benchmark the membrane system?",
+   "new": "Delayed, Radek says another week; he calls the supplier every day, I believe. And Tomáš, you wanted to re-benchmark the membrane system once they're in?"
+  },
+  {
+   "id": "2026-10-27-1000",
+   "line": 51,
+   "old": "Yes, about two and a half times faster than before on the new hardware, so the equilibration repeats I still want to do are suddenly cheap.",
+   "new": "Yes, if they're really two and a half times faster, the equilibration repeats I still want to do become cheap."
+  },
+  {
+   "id": "2026-10-27-1000",
+   "line": 55,
+   "old": "I'll throttle it this time, twenty at a time with percent twenty in the array spec, so I don't flood the queue again.",
+   "new": "I'll throttle it, twenty at a time with percent twenty in the array spec, so I don't flood the queue."
+  },
+  {
+   "id": "2026-11-03-1000",
+   "line": 40,
+   "old": "so you don't submit six hundred jobs at once like last time and make Radek grumpy.",
+   "new": "so you don't flood the queue and make Radek grumpy."
+  },
+  {
+   "id": "2026-11-10-1000",
+   "line": 19,
+   "old": "don't submit six hundred jobs at once like — like we discussed.",
+   "new": "throttle your job arrays, like — like we discussed."
+  },
+  {
+   "id": "2026-11-19-1000",
+   "line": 44,
+   "old": "No, sorry, that was Ingrid last week.",
+   "new": "No, sorry, that's Ingrid next week."
+  },
+  {
+   "id": "2026-10-23-1530",
+   "line": 24,
+   "old": "That was the angstrom bug week, I remember. Don't worry, everything",
+   "new": "Don't worry, everything"
+  },
+  {
+   "id": "2026-12-08-1000",
+   "line": 43,
+   "old": "gave Tomas a",
+   "new": "gave Tomáš a"
+  }
+ ]
+}

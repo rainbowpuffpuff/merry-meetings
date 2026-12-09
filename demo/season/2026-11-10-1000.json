@@ -1,0 +1,344 @@
+{
+ "lines": [
+  {
+   "speaker": "Lenka",
+   "text": "Morning. Is it just me or is the heating finally working again in this room?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It's working. I almost fell asleep at my desk yesterday it was so warm."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That, or you were up late restarting your drifted replica. [laughs]"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Ha. No, Me restarted that one for me from the checkpoint, it's fine now, running the extra fifty nanoseconds."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Let's start, because Ana has something for us today, right?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes. So, the first posterior for the calcium Lennard-Jones parameters. I ran the MCMC over the weekend on the emulator, and, um, it converged this time."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And what came out?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Sigma is well constrained, around the value we expected, with a nice narrow posterior. But epsilon is basically flat — the likelihood barely moves when I change epsilon, so the posterior is almost the prior."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, can I check I understand — sigma is the size parameter, the distance where the potential crosses zero, and epsilon is the well depth?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Exactly. Sigma controls structure, basically where the first peak of the RDF sits, so densities and osmotic coefficients pin it down. Epsilon is an energy scale, and apparently those targets just don't care much about it."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "What was the effective sample size, if you don't mind me asking? Last week you were worried about the chains."
+  },
+  {
+   "speaker": "Ana",
+   "text": "A few thousand, so that's fine now. The problem isn't statistics, it's that the data contain almost no information about epsilon."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So we need targets that actually respond to epsilon. Densities and osmotic coefficients are mostly packing and activity — what else could we throw at it?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Options are the CaCl2 activity coefficients at higher concentration, maybe hydration free energies, or some structural quantity like the height of the contact ion pair peak in the RDF."
+  },
+  {
+   "speaker": "Me",
+   "text": "How many more simulations does that mean? Because each round was sixty, right?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Sixty per round, yes. If I add one or two new targets, I'd want a fresh design — another sixty points, maybe a hundred if we do two targets at once."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, so up to a hundred short runs. At ten hours each that's fine on the cluster if we throttle. I can give you a job array template with, say, twenty percent — I mean, twenty jobs running at a time, like we did before."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That would be great. And I'll need the emulator retrained once the new runs are in."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll adapt the analysis so the new targets drop straight into the same pipeline. I'll send you the array template tonight."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. But please, Ana, don't submit six hundred jobs at once like — like we discussed."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That was one time! And Radek forgave me. Sort of."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "He forgave nobody. He just stopped making eye contact with you in the corridor. [laughs]"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Jonas, since you're laughing — how is the training going on the new GPUs?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That's my news, actually. The overnight committee training on the new server is about three times faster than before. So a run that took a day and a half now finishes overnight, which changes everything about how I iterate."
+  },
+  {
+   "speaker": "Me",
+   "text": "Three times? I thought the benchmark on Tomáš's membranes was more like two and a half."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yeah, mine benefits more, I think because of the bigger memory — I can fit a much bigger batch before the GPU swaps out to the host."
+  },
+  {
+   "speaker": "Me",
+   "text": "Makes sense. Are you still running on the old nodes too, or just the new server now?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Just the new server for training, and I stay within two GPUs during the day, I promise. Validation runs I still push to the queue at night."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And the committee disagreement — still worst for calcium and chlorine?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yes, the configurations where calcium is close to chlorine. Which is annoying, because those are exactly the ones that would matter for Ana's ion pairing."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Interesting. If you ever get a small curated set of Ca–Cl configurations with DFT energies, I'd love to see it — that could actually discriminate epsilon."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Noted. I'll add some calcium–chlorine snapshots to the next training set and we'll see what the committee says."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Nice. Filip, you're up — MgCl2, first results?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, yes. So I ran the sixteen replicas of MgCl2, two hundred nanoseconds each, same setup as the CaCl2 ones. And the first radial distribution functions are, um, quite boring actually."
+  },
+  {
+   "speaker": "Me",
+   "text": "Boring how?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "There's basically no Mg–Cl contact peak at all. The g(r) is almost zero below about, um, zero point four five nanometres, then there's a small solvent-shared feature around half a nanometre."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Which axis is that on? Nanometres, not angstroms, like the bug we had?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It's nanometres — I fixed the conversion in the shared script after the ångström incident, so the axis label matches MDAnalysis output now. But thank you for checking, honestly, after October I'd double-check me too."
+  },
+  {
+   "speaker": "Filip",
+   "text": "No, it's really no contact pairs. I counted maybe a handful across all sixteen replicas, so the error bar on the contact fraction is basically the count itself."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's consistent with the magnesium hydration shell being very slow to exchange, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry — what exactly does 'water exchange' mean here? Exchange of what with what?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "The water molecules directly bound around the magnesium ion — the first hydration shell — swap with the bulk only every microsecond or so. So a chloride can only touch the magnesium if a water leaves first, and in two hundred nanoseconds that almost never happens."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, okay. So it's not that MgCl2 can't pair, it's that our window is too short to see it."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Exactly. But the solvent-shared pairs I do see, and the coordination number of water around magnesium is very stable — six waters, almost always six."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Six is the textbook octahedral coordination for Mg2+, so that's a good sanity check."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Could you run one or two replicas much longer, just to see whether contact pairs eventually appear? Like a microsecond?"
+  },
+  {
+   "speaker": "Me",
+   "text": "We could — a microsecond is fifty of the two-hundred-nanosecond runs in one go, so about ten days on one GPU if we don't get queue delays. I can set up two of those if the Supervisor agrees."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's do two, one at each concentration we care most about. Not more, we still need to behave on the queue."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Thank you. And, um, Me, could you help me put proper error bars on the RDF? I only have the sixteen replicas, and the contact peak is so tiny I'm not sure what the standard error even means."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, we'll do it together — standard error over the sixteen replicas for the g(r) itself, and for the contact fraction I'd just report a count with a confidence interval rather than a fake error bar. Come by my office after lunch."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Quick recap then: Ana designs the new targets, Me sends the array template, Jonas adds Ca–Cl to training, and Filip and Me set up the two long runs."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Oh, and I owe everyone a plot with epsilon on the x-axis so you can see how flat it is. I'll bring it next week."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "With proper units on the axes, please. [laughs]"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I have to run to the instrument room, but — see you all at the next one."
+  },
+  {
+   "speaker": "Me",
+   "text": "Wait, before you go — do you need the extra fifty nanoseconds on that replica extended further, or are we done?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Done if the block averages look stable. I'll check tonight and message you."
+  },
+  {
+   "speaker": "Me",
+   "text": "Perfect. I'll get the template and the MgCl2 long-run scripts out tonight too."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Ana's first posterior",
+   "at": 5,
+   "detail": "Ana presents the first MCMC posterior: sigma is well constrained while epsilon is nearly unconstrained because the current targets carry little information about it."
+  },
+  {
+   "title": "New targets and compute",
+   "at": 11,
+   "detail": "The Supervisor asks for targets that respond to epsilon, and Me and Ana work out that a fresh design of sixty to a hundred short simulations with a throttled Slurm array will be needed."
+  },
+  {
+   "title": "Jonas's training speed-up",
+   "at": 22,
+   "detail": "Jonas reports his committee training runs about three times faster on the new GPUs, and agrees to add calcium–chlorine configurations to the training set for Ana."
+  },
+  {
+   "title": "Filip's MgCl2 RDFs",
+   "at": 28,
+   "detail": "Filip's first MgCl2 RDFs show almost no contact pairs because Mg2+ water exchange is microsecond-slow, leading to a decision to run two long replicas."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send Slurm array template to Ana",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 17,
+   "detail": "Me promises to send Ana a throttled job array template (twenty jobs at a time) tonight for the new round of simulations."
+  },
+  {
+   "title": "Adapt pipeline for new targets",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me will adapt the analysis pipeline so Ana's new targets drop into the same workflow."
+  },
+  {
+   "title": "Design new targets for epsilon",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 11,
+   "detail": "Ana will design one or two additional targets (e.g. activity coefficients or contact-peak height) and a fresh sixty-to-hundred-point design."
+  },
+  {
+   "title": "Add Ca–Cl configurations to training set",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 27,
+   "detail": "Jonas will add calcium–chlorine snapshots to the next training set and check committee disagreement on them."
+  },
+  {
+   "title": "Set up two long MgCl2 runs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 40,
+   "detail": "Me will set up two one-microsecond MgCl2 replicas (about ten GPU-days each) at two concentrations, with the Supervisor's approval."
+  },
+  {
+   "title": "Help Filip with RDF error bars",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 43,
+   "detail": "Me will meet Filip after lunch to set standard errors over sixteen replicas and a count-based confidence interval for the contact fraction."
+  },
+  {
+   "title": "Check replica stability",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 48,
+   "detail": "Tomáš will check block averages tonight and tell Me whether the restarted replica needs further extension."
+  },
+  {
+   "title": "Plot of the flat epsilon posterior",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 46,
+   "detail": "Ana will bring a plot with epsilon on the x-axis, with proper units, to the next meeting."
+  },
+  {
+   "title": "Two long MgCl2 replicas approved",
+   "kind": "decided",
+   "owner": "",
+   "at": 40,
+   "detail": "The Supervisor approves exactly two long MgCl2 replicas, one per key concentration, to test whether contact pairs appear on longer timescales."
+  }
+ ],
+ "summary": "At the 10 November meeting Ana presented her first posterior from the MCMC on the GP emulator: sigma is well constrained while epsilon is almost flat, because densities and osmotic coefficients carry little information about the well depth. The Supervisor asked for more discriminating targets, and Ana and Me worked out a fresh design of sixty to a hundred short simulations, with Me promising a throttled Slurm array template tonight. Jonas reported his committee training is about three times faster on the new GPUs, and agreed to add calcium–chlorine configurations to his training set, which could serve as reference data for Ana's epsilon. Filip's first MgCl2 RDFs over sixteen 200 ns replicas show essentially no contact pairs, consistent with microsecond-slow water exchange around Mg2+ and a stable six-water coordination shell, so it was decided to run two one-microsecond replicas. Me also promised to help Filip with RDF error bars and to get the array template and long-run scripts out tonight, while Tomáš will report whether his restarted replica needs more time.",
+ "id": "2026-11-10-1000",
+ "title": "Group meeting: Ana's first posterior",
+ "kind": "group",
+ "threads": [
+  "bayes",
+  "ml",
+  "cacl2"
+ ],
+ "participants": [
+  "Ana",
+  "Filip",
+  "Jonas",
+  "Lenka",
+  "Me",
+  "Supervisor",
+  "Tomáš"
+ ],
+ "related": [
+  "2026-10-30-1000",
+  "2026-11-03-1000",
+  "2026-11-04-1500"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:45:08"
+}

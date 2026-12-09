@@ -1,0 +1,298 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Good morning everyone. Coffee machine still alive today, I see."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Miraculously, yes. It made a strange noise but the coffee came out."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That's the Prague standard for a working machine, I think. [laughs]"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So, the paper. Me, how many figures are actually final now?"
+  },
+  {
+   "speaker": "Me",
+   "text": "All four main figures are final, I re-exported them from the shared script after the sprint, so the axis labels are kJ/mol and nm everywhere. And yes, the error bars are now consistent, standard error over the four replicas in every panel."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And the error bars are the same everywhere, the same definition? Not standard error in one figure and standard deviation in another?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Same everywhere now. There was one leftover panel where I had the standard deviation from an early version, but I caught it when I unified the script, so it's standard error over replicas in all of them."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That matters for the NMR comparison, because the experimental uncertainty is about plus or minus 0.02 in S_CH, and if the reader sees error bars they should know what they mean."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and the supplement table also has the replica column now, so it's traceable. Tomáš, did the supplementary figures I sent you Thursday work for the discussion?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, those are in. The discussion draft is basically done, the full-charge overbinding versus ECC argument is all written out. We're on track for Monday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Monday the twenty-third, yes. Lenka, is the NMR comparison section finished?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Almost. Petra sent the raw splittings last week, I've fitted the alpha and beta order parameters, I just need to polish the paragraph on the titration range. Today or tomorrow."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. I'll do a final read over the weekend then. Now, Filip, you wanted to show something?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, um, so I ran the MgCl2 systems with the extended pipeline, same setup as the CaCl2 study, three concentrations, full charges and the scaled ones. And the radial distribution functions look really different from calcium."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Different how?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Almost no contact pairs. The Mg-Cl g(r) has basically no peak at contact, there's a small bump around, um, I think it was half a nanometre, but at contact it's nearly flat."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How long were the runs, and how many did you do?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "I did, um, I think twelve so far? Two hundred nanoseconds each, like the calcium ones. Me set up the pipeline so it's the same everything."
+  },
+  {
+   "speaker": "Me",
+   "text": "Twelve is right, three concentrations times four full-charge replicas. The scaled-charge MgCl2 batch is still in the queue, so that comparison isn't there yet."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Because if the runs were short, one could argue you just haven't sampled the pairs. Water around magnesium is famously slow."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, what exactly is slow about it? I mean, I know it's a water thing but not why."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The water molecules in the first shell around Mg2+ exchange very slowly, on microsecond timescales, so to actually lose one and let a chloride in takes much longer than your two hundred nanoseconds. It's a kinetic thing."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly. So two hundred nanoseconds may simply not be enough to see Mg-Cl contact pairs form, even if they're thermodynamically possible. Filip, how does the Ca-Cl g(r) from the same pipeline compare?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "The calcium one has the big contact peak at 0.27 nanometres, so it's really the same script, just different runs. That's why I thought it wasn't a bug this time."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, and I double-checked the units after the angstrom bug, the axis says nanometres and the peak really is at 0.27. For Mg I'd trust the absence of the peak, but the sampling question is real."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So the honest statement is a lower bound on pairing, not a claim that pairs don't exist."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I can, um, extend a couple of the Mg runs to a microsecond and see if a contact peak grows. If that's okay with the queue."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can set that up tonight, extend two or three replicas from the checkpoints with mdrun -cpi, and I'll check with Radek about the fair-use situation first. It's, what, ten hours per two hundred nanoseconds, so a microsecond is about two days per run on one GPU."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Do that, but maybe after the twenty-third, when the pressure is off. Ana, you had something to report?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, so, an apology first. On Friday I submitted my job array, and I submitted all six hundred jobs at once, and it basically blocked the queue for an hour. Radek found me by the coffee machine and was, let's say, very calm about it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Very calm. [laughs]"
+  },
+  {
+   "speaker": "Ana",
+   "text": "So the fix is the percent notation, --array=1-600%20, so only twenty run at the same time. Me already put it in the template with a comment about fair use."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Six hundred jobs? That's the next Bayesian round?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ten rounds of sixty, sort of, the MCMC proposes parameter sets and each one needs a short simulation. The first posterior from last week says sigma is well constrained but epsilon is basically flat, so I need more rounds anyway."
+  },
+  {
+   "speaker": "Me",
+   "text": "And I reviewed her submission script yesterday, it stages the input files to node-local scratch now and copies the results back once, so the shared storage won't see the heavy I/O."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, thank you for that. And for the sacct command, I've been checking my GPU hours with it. It's humbling. [laughs]"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, that's settled then. Twenty concurrent jobs is the rule from now on, for everyone. Jonas, you had the memory crashes?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yes! So my training was dying with out-of-memory errors on the big GPU node, like every few hundred epochs. It was, uh, embarrassing, because it always happened overnight."
+  },
+  {
+   "speaker": "Me",
+   "text": "Was that the DFT dataset with the ions, or just the pure water frames?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "The one with ions. The batches with more solvated ions in them just needed more memory than the average batch, so a fixed batch size was gambling."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Anyway, fixed. I dropped the batch size and added checkpointing, so if it still dies, it resumes from the last epoch instead of starting over. I lost three nights of compute to that lesson."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Is the training converged now, or do you need more time on the GPUs?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It's running, maybe another week. The committee of three models is the expensive part, every configuration gets trained three times for the uncertainty. But the force errors are coming down nicely."
+  },
+  {
+   "speaker": "Me",
+   "text": "If you send me the job script I can sanity-check the memory request, sometimes it helps to ask for a bit more and not let the batch size drift. And I still want to hear how you handle the long-range electrostatics with that cutoff."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That's exactly the problem I'm not solving. [laughs] Maybe in the new year. Henrik's talk last month gave me some ideas."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Okay. So, to summarise: figures final, Lenka finishes the NMR paragraph by tomorrow, I read the whole thing on the weekend, submission Monday the twenty-third. Filip extends two or three MgCl2 replicas after that, Me sets it up. Ana uses the throttled arrays, Jonas keeps training."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Sounds right. And no reviews expected on the other thing anytime soon, so December is for the CaCl2 short paper."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, exactly, that's the December plan. Alright, I have to run to another meeting at eleven. Thanks everyone."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll send the MgCl2 extension script to Filip once I've checked with Radek, and Jonas, ping me about your job script."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Meeting opening and paper figure status",
+   "at": 0,
+   "detail": "Small talk about the coffee machine, then Me reports all four paper figures are final with consistent standard-error error bars and a traceable supplement table."
+  },
+  {
+   "title": "Filip's MgCl2 contact pairs",
+   "at": 12,
+   "detail": "Filip's twelve full-charge MgCl2 runs of 200 ns show almost no Mg-Cl contact pairs; Lenka explains slow water exchange around Mg2+ makes microsecond sampling needed."
+  },
+  {
+   "title": "Ana's 600-job incident and fix",
+   "at": 26,
+   "detail": "Ana apologises for submitting 600 jobs at once, and reports the %20 throttled job arrays and scratch staging now in place."
+  },
+  {
+   "title": "Jonas's OOM crashes fixed and wrap-up",
+   "at": 37,
+   "detail": "Jonas fixed out-of-memory crashes with smaller batches and epoch checkpointing, and the Supervisor recaps tasks ahead of Monday's submission."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Finish NMR comparison paragraph",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 10,
+   "detail": "Lenka will finish the paragraph on the NMR titration range today or tomorrow from Petra's raw splittings."
+  },
+  {
+   "title": "Final paper read by Supervisor",
+   "kind": "others",
+   "owner": "Supervisor",
+   "at": 40,
+   "detail": "The Supervisor will read the full manuscript over the weekend before submission on Monday 23 November."
+  },
+  {
+   "title": "Set up microsecond MgCl2 extensions",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 23,
+   "detail": "Me will extend two or three MgCl2 replicas from checkpoints after checking GPU fair use with Radek, after the 23rd."
+  },
+  {
+   "title": "Check Jonas's training job script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 39,
+   "detail": "Me asked Jonas to send his job script so Me can sanity-check the memory request."
+  },
+  {
+   "title": "Use throttled job arrays",
+   "kind": "decided",
+   "owner": "",
+   "at": 30,
+   "detail": "Twenty concurrent jobs (--array=...%20) is now the group rule for job arrays."
+  },
+  {
+   "title": "Mg-Cl contact pairs as lower bound",
+   "kind": "open",
+   "owner": "",
+   "at": 22,
+   "detail": "Whether Mg-Cl contact pairs truly do not form or the 200 ns runs are simply too short remains open pending microsecond extensions."
+  },
+  {
+   "title": "Jonas's training continuation",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 36,
+   "detail": "Jonas continues the three-model committee training for about another week with checkpointing in place."
+  }
+ ],
+ "summary": "At the weekly meeting on 17 November, Me confirmed all four paper figures are final with standard-error error bars over the four replicas everywhere and axis units of kJ/mol and nm, with the supplement table including the replica column; Lenka will finish the NMR comparison paragraph from Petra's splittings by tomorrow and the Supervisor will read the manuscript over the weekend for submission on Monday 23 November. Filip's twelve full-charge MgCl2 runs of 200 ns each show almost no Mg-Cl contact pairs; Lenka explained that water exchange around Mg2+ occurs on microsecond timescales, so the result is only a lower bound on pairing, and Me will extend two or three replicas from checkpoints after checking fair use with Radek. Ana apologised for Friday's 600-job queue incident and reported the %20 throttled arrays and node-local scratch staging now in place. Jonas fixed his out-of-memory training crashes with smaller batches and epoch checkpointing and will continue the three-model committee training for about another week; Me offered to sanity-check his job script's memory request.",
+ "id": "2026-11-17-1000",
+ "title": "Group meeting: paper figures and missing contact pairs",
+ "kind": "group",
+ "threads": [
+  "paper",
+  "cacl2",
+  "bayes"
+ ],
+ "participants": [
+  "Ana",
+  "Filip",
+  "Jonas",
+  "Lenka",
+  "Me",
+  "Supervisor",
+  "Tomáš"
+ ],
+ "related": [
+  "2026-11-09-1000",
+  "2026-11-12-1530",
+  "2026-11-13-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:55:07"
+}

@@ -1,0 +1,194 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Oh hey Tomáš. Guess what — run 48 just finished. The last CaCl2 trajectory is on the storage as of about ten minutes ago."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Finally! Congratulations. So the full grid, all three concentrations, four charge scalings, four replicas each?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yep, 48 runs of 200 nanoseconds each, so 9.6 microseconds in total. I keep having to double-check that number because it still feels enormous for small boxes."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It is enormous. Do you know how many GPU hours the whole thing ate? I'm asking because for my membrane runs I want a rough comparison for the paper, you know, methods section."
+  },
+  {
+   "speaker": "Me",
+   "text": "Roughly ten hours per run on one GPU, so about 480 GPU-hours total. I can pull the exact number from sacct if you want it precise — Slurm logs everything."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Please, if it's easy. And in calendar time? Because I remember you submitted the first batch back in September."
+  },
+  {
+   "speaker": "Me",
+   "text": "The 0.5 mol/kg batch, sixteen runs, went in on the eighth of September. Then the storage outage on the twenty-fourth crashed twelve of them, and I restarted those from the GROMACS checkpoints with mdrun -cpi, so we lost maybe a day of sampling in total."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Ah yes, that outage. Radek was not happy that week. So from the eighth of September to today, about six and a half weeks for everything, including the queue waits and the restarts."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, and honestly the queue was the bigger enemy. Early September the GPU queue was like two days deep, and Ana's job arrays did not help. [laughs]"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Fair. And the analysis is all rerun on the complete set now? The radial distribution functions, the PMFs?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I reran everything on the full 48 last night, so the error bars are now the standard error over all four replicas for every condition. The PMF is minus kT times the log of g(r), so with kT around 2.48 kJ/mol at 298 K the contact-pair minimum comes out sensible."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good. Um, one chemistry thing while you're here — you've seen me mention hydration free energies in the literature, right? People fit ion Lennard-Jones parameters against them. I never actually explained it to you."
+  },
+  {
+   "speaker": "Me",
+   "text": "No, and I've been quietly wondering. What is a hydration free energy, and why is it the thing people fit against?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It's the free energy of taking one ion from vacuum and putting it into water. You can compute it in simulation with, say, thermodynamic integration, and it's measurable experimentally, so it's a clean number connecting the two."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK, and why does it constrain the ion parameters specifically? I assume the size and the well depth of the Lennard-Jones term move it around?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly. The electrostatics is fixed by the charge, so the hydration free energy mostly probes how much the ion dislikes or likes touching water, which is your sigma and epsilon. It's a single-ion quantity, though — there's a subtlety with the absolute values, but as a relative measure it's very useful."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, that makes sense. Ana's doing something related, isn't she? She's fitting sigma and epsilon against densities and osmotic coefficients instead."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, solution properties rather than single-ion ones. Different targets, same parameters. It'll be interesting if they agree or disagree at the end."
+  },
+  {
+   "speaker": "Me",
+   "text": "Anyway — was there something you needed, or just admiring my finished grid? [laughs]"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Actually yes, a small but important thing. The paper — my membrane paper — the figures. Your plotting style, the one from the CaCl2 analysis."
+  },
+  {
+   "speaker": "Me",
+   "text": "What about it? I mean the order-parameter figure you showed me looked fine to me."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It looked fine because you made it. What I need is that all my figures use exactly the same style — same fonts, same line colours for full-charge versus scaled-charge calcium, same axis conventions — as the ones you've been making. The reviewers and Petra will compare them side by side."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's fair. So you want the matplotlib style file I use, not just the exported PDFs?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The style file and the little helper that draws the panels, yes. Then when I regenerate something for a revision it won't suddenly look different. Especially the axis labels — I got confused once because one plot had r in angstrom and another in nanometres."
+  },
+  {
+   "speaker": "Me",
+   "text": "That was the angstrom bug week, I remember. Don't worry, everything in the style file is in nanometres on the x-axis and kJ/mol on the y, and MDAnalysis distances get divided by ten before plotting. I'll send you the style file and the plotting helpers tonight — it's in the group repository anyway, I'll just point you to it and tag the version."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Perfect. And for the order parameters themselves, plots of minus S_CH against the carbon number, with the NMR comparison — I'll send you Petra's numbers as a table so the experimental points are exact."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, send them with uncertainties too, the plus-minus 0.02, so I can draw the error band instead of pretending the experiment is exact. I'll match the colours to Petra's earlier figure so it's obviously the same data."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I'll email them this afternoon. Thanks — and seriously, nice work finishing the whole CaCl2 set. That's a lot of queue-wrangling nobody sees."
+  },
+  {
+   "speaker": "Me",
+   "text": "Invisible infrastructure, the story of my life. [laughs] OK, I need to go check the last trajectory actually closed cleanly — I'll ping you when the style file is in."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Go, go. I'll look for your email tonight."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and the finished CaCl2 grid",
+   "at": 0,
+   "detail": "Me announces the 48th and final CaCl2 run finished on Friday afternoon, completing 48 runs of 200 ns each."
+  },
+  {
+   "title": "GPU hours and calendar time",
+   "at": 4,
+   "detail": "Me reports about 480 GPU hours total, six and a half weeks of calendar time including the storage outage and queue waits, and offers exact numbers from sacct."
+  },
+  {
+   "title": "Hydration free energies explained",
+   "at": 10,
+   "detail": "Tomáš explains hydration free energies and why they are used to fit ion Lennard-Jones parameters, and Me connects it to Ana's Bayesian fitting."
+  },
+  {
+   "title": "Figure style consistency for the paper",
+   "at": 17,
+   "detail": "Tomáš asks for identical plotting style across his paper figures; Me promises to send the matplotlib style file and plotting helpers with nanometre and kJ/mol conventions."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Pull exact GPU hours from sacct",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 5,
+   "detail": "Me will extract the exact GPU-hours used by the 48 CaCl2 runs from sacct for Tomáš's methods section."
+  },
+  {
+   "title": "Send the plotting style file and helpers",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 23,
+   "detail": "Me promises to send the matplotlib style file and panel-drawing helpers tonight, pointing to the tagged version in the group repository."
+  },
+  {
+   "title": "Send Petra's NMR order parameters as a table",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 24,
+   "detail": "Tomáš will email Petra's experimental order-parameter values as a table, and Me asks that uncertainties be included."
+  },
+  {
+   "title": "Verify the final trajectory closed cleanly",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me goes to check that the 48th trajectory finished and closed properly before archiving."
+  }
+ ],
+ "summary": "Friday afternoon corridor chat by the coffee machine: the 48th and final CaCl2 run has just finished, completing the full grid of 48 runs of 200 ns each (9.6 microseconds total, about 480 GPU hours). Me explains the calendar timeline: the first 16 runs were submitted on 8 September, the 24 September storage outage crashed 12 runs that were restarted from checkpoints, and the whole set took about six and a half weeks including queue waits. Me asks Tomáš what a hydration free energy is; Tomáš explains it as the free energy of moving an ion from vacuum into water and why it constrains sigma and epsilon, and Me connects this to Ana's Bayesian fitting against solution properties. Tomáš asks that his paper figures use exactly Me's plotting style; Me promises to send the matplotlib style file and plotting helpers tonight, with axes in nanometres and kJ/mol, and asks Tomáš to send Petra's NMR order parameters including their uncertainties.",
+ "id": "2026-10-23-1530",
+ "title": "Corridor chat: the last CaCl2 run finishes",
+ "kind": "corridor",
+ "threads": [
+  "cacl2",
+  "ecc"
+ ],
+ "participants": [
+  "Me",
+  "Tomáš"
+ ],
+ "related": [
+  "2026-10-14-1000",
+  "2026-10-20-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:52:53"
+}

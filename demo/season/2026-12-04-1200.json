@@ -1,0 +1,234 @@
+{
+ "lines": [
+  {
+   "speaker": "Lenka",
+   "text": "Oh good, you're both here. The coffee machine ate my coin again, by the way, so this is a machine-free conversation."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It's been broken since Monday, I think. Radek put a sticky note on it that just says 'soon'."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "[laughs] Very reassuring. Anyway, quick party committee before we scatter. The restaurant is booked for fourteen, Thursday the seventeenth, six pm, the one near the tram stop."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good. Do they have vegetarian options? I don't eat meat and I never remember to ask."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, I checked the menu, they have two vegetarian main courses and one vegan one, and they said they can do a vegetarian version of the roast if we tell them in advance."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Nice. Filip is vegetarian, I think, so that covers him too."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I'll confirm the final number with the restaurant early next week. Now, music. Do we want someone to bring a speaker, or is the restaurant's playlist enough?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The restaurant's playlist is, um, let's say we shouldn't risk it. I can bring my speaker, it's charged, I use it in the office when Radek can't hear me."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Perfect. Just nothing too loud, we still want to talk."
+  },
+  {
+   "speaker": "Me",
+   "text": "So while we're at it, the ugly sweater day is Thursday the tenth, and Jonas wanted a scientific rubric with one-to-five scores per category. I built the anonymous voting form, it's ready."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Oh, great. What are the categories again? I have to announce them so people can, you know, prepare strategically."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right now it's overall ugliness, craftsmanship, chemistry theme, and commitment to the bit. I can edit the list if you want different ones."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "No, those are good. Maybe add 'wearer's dignity' as a category? [laughs] No, keep it simple, four is fine."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Commitment to the bit is going to be very competitive. Jonas will wear three sweaters at once or something."
+  },
+  {
+   "speaker": "Me",
+   "text": "Actually, I had an idea. I could put together a slideshow for the party, 'the year in plots'. All the figures that defined our year."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Oh, that would be lovely. Please tell me the angstrom bug is in there."
+  },
+  {
+   "speaker": "Me",
+   "text": "Oh, it's the centrepiece. The g(r) with the contact peak proudly labelled 2.7 nm, next to the corrected one at 0.27. I kept the original PNG exactly as it was."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "You kept it? That's, um, that's very honest of you."
+  },
+  {
+   "speaker": "Me",
+   "text": "Lenka, you're the one who spotted it. Question, though: for the audience, should I plot the g(r) with r in nanometres like GROMACS people expect, or angstrom? You NMR folks live in angstrom, right?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "We do, but for this crowd I'd stay in nanometres and just say the peak is at 0.27 nm. Mixing units at a party is how you get a second angstrom bug."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Wait, what's a solvent-shared pair? I saw that in one of your figure captions and I never asked."
+  },
+  {
+   "speaker": "Me",
+   "text": "That one I know. It's a calcium and a chloride with exactly one water molecule sitting in between, so the peak shows up around 0.5 nm in the g(r). Direct contact is the 0.27 nm one."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Ah, so my calcium bridging two serines is basically the membrane version of that. Makes sense."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Can the slideshow also include that plot you made of the GPU queue waits from September? The one with the two-day waits at the start of the month?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The squeue-wait histogram? Sure, I have the data, I logged it every morning. I'll add a slide with the wait in days on the y-axis and the date on the x-axis, and mark the day the four new GPUs went in."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That'll be a nice before-and-after with Tomáš's benchmark, the membrane system running two and a half times faster."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Please put that slide early, I want people in a good mood before the angstrom bug slide. Which reminds me, I still haven't bought a Secret Santa present and it's in, what, ten days?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Thirteen days, party's the seventeenth."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thirteen. And what can you even get for three hundred crowns? Something that isn't, um, a coffee mug, because I already owe Me one from last year."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "There's decent tea, chocolate, a small plant, silly socks. Honestly the best ones are slightly absurd things from the second-hand shop near my flat."
+  },
+  {
+   "speaker": "Me",
+   "text": "Or a small bottle of something, a nice Czech gin is right around three hundred. I'll send you the link to the shop I mean tonight, I have it bookmarked."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks. Okay, so speaker: me, slideshow: Me, voting form: Me, everything else: Lenka. I feel supervised."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "[laughs] That's the spirit. Right, I have a call at half past, so, to summarize: I confirm numbers with the restaurant, Tomáš brings the speaker and a present, and the slideshow gets the angstrom bug and the queue plot. See you both Thursday for sweaters."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thursday. If I don't find a sweater by then I'm drawing a periodic table on a normal one, does that count as craftsmanship?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's exactly what the rubric will decide. Go take your call, I'll send you both the link to the voting form tonight."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Party logistics",
+   "at": 0,
+   "detail": "Small talk about the broken coffee machine leads into confirming the restaurant booking for fourteen with vegetarian options."
+  },
+  {
+   "title": "Music and ugly sweaters",
+   "at": 5,
+   "detail": "Tomáš brings a speaker, and Me presents the anonymous one-to-five voting form for the ugly sweater rubric with four categories."
+  },
+  {
+   "title": "The year in plots",
+   "at": 11,
+   "detail": "Me volunteers a party slideshow of the year's figures, featuring the angstrom bug and a units question about the g(r) axis."
+  },
+  {
+   "title": "Queue plot and Secret Santa",
+   "at": 21,
+   "detail": "Lenka requests the September GPU queue-wait plot, and Tomáš admits he still needs a 300-crown Secret Santa present."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Confirm final guest number and vegetarian meals with restaurant",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 6,
+   "detail": "Lenka will confirm the final headcount for the party on 17 December and the vegetarian dishes early next week."
+  },
+  {
+   "title": "Bring a speaker to the party",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 6,
+   "detail": "Tomáš will bring his portable speaker for music at the party."
+  },
+  {
+   "title": "Finalise and share the ugly sweater voting form",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 15,
+   "detail": "Me has built the anonymous voting form with one-to-five scores across four categories and will send the link to everyone tonight."
+  },
+  {
+   "title": "Build 'the year in plots' slideshow",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 12,
+   "detail": "Me will assemble a party slideshow including the original angstrom-bug g(r) plot with the 2.7 nm label next to the corrected 0.27 nm one."
+  },
+  {
+   "title": "Add GPU queue-wait plot to slideshow",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me will add a slide showing the September GPU queue waits in days versus date, marking the installation of the four new GPUs."
+  },
+  {
+   "title": "Buy a Secret Santa present",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 24,
+   "detail": "Tomáš still needs a Secret Santa present within the 300 crown limit before the party on the seventeenth."
+  },
+  {
+   "title": "Send Tomáš the shop link",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 27,
+   "detail": "Me promised to send Tomáš a link tonight to a shop with a suitable present around three hundred crowns."
+  }
+ ],
+ "summary": "A short corridor chat by the broken coffee machine on Friday 4 December: Lenka confirmed the Christmas party on Thursday 17 December at 6 pm at the restaurant near the tram stop, booked for fourteen, with vegetarian options including one dish that can be adapted in advance. Tomáš will bring a speaker, and Me showed the anonymous voting form for Jonas's scientific ugly-sweater rubric with one-to-five scores in four categories: overall ugliness, craftsmanship, chemistry theme, and commitment to the bit, with ugly sweater day on Thursday 10 December. Me volunteered a party slideshow of 'the year in plots', centred on the angstrom bug where Lenka caught a Ca-Cl contact peak labelled 2.7 nm instead of 0.27 nm, and agreed to keep the g(r) axis in nanometres. Lenka asked for the September GPU queue-wait plot to be included, which Me will prepare with wait in days versus date and a marker for the day the four new 48 GB GPUs were installed, alongside Tomáš's 2.5x membrane benchmark speed-up. Tomáš admitted he still has no Secret Santa present and asked what 300 crowns can buy; Lenka suggested tea, chocolate or second-hand oddities, and Me promised to send him a shop link tonight.",
+ "id": "2026-12-04-1200",
+ "title": "Corridor chat: the party committee",
+ "kind": "corridor",
+ "threads": [
+  "xmas"
+ ],
+ "participants": [
+  "Lenka",
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-12-01-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:34:35"
+}

@@ -1,0 +1,93 @@
+60 meetings to generate with glm, 4 at a time
+ok 2026-11-20-1100 37 lines, 7 tasks (84 s) Lenka and Me: reviewing the order-parameter script
+ok 2026-09-01-1000 48 lines, 8 tasks (85 s) Group meeting: back from summer, plans for the semester
+ok 2026-09-03-1100 39 lines, 6 tasks (176 s) 1:1 with supervisor: designing the CaCl2 ion-pairing runs
+ok 2026-09-02-1400 48 lines, 7 tasks (192 s) Onboarding Filip: cluster account, Slurm and the group repository
+ok 2026-09-04-1230 32 lines, 6 tasks (265 s) Corridor chat: broken coffee machine and GPU hours
+ok 2026-09-07-0930 40 lines, 8 tasks (340 s) Cluster meeting with Radek: GPU queue waits and scratch space
+  2026-09-09-1500: attempt 1 failed: no summary or no tasks
+ok 2026-09-08-1000 53 lines, 7 tasks (430 s) Group meeting: first systems and the replica question
+ok 2026-09-09-1500 45 lines, 7 tasks (445 s) Journal club: equivariant neural network potentials for water
+ok 2026-09-10-1030 40 lines, 6 tasks (502 s) Tomáš and Me: setting up the POPS bilayer analysis
+ok 2026-09-14-1300 31 lines, 5 tasks (556 s) Corridor chat: the minus sign on the order parameter plot
+ok 2026-09-15-1000 56 lines, 7 tasks (593 s) Group meeting: first CaCl2 runs and calcium sticking to POPS
+  2026-09-18-1100: attempt 1 failed: no summary or no tasks
+ok 2026-09-17-1400 44 lines, 7 tasks (688 s) Collaboration call with Petra: NMR order parameters with calcium
+ok 2026-09-18-1100 39 lines, 6 tasks (744 s) Filip and Me: Python, MDAnalysis and units
+ok 2026-09-23-1600 37 lines, 6 tasks (761 s) Seminar Q&A: polarizable Drude models for ions
+ok 2026-09-21-1100 47 lines, 6 tasks (824 s) Ana and Me: plumbing for the Bayesian fit
+ok 2026-10-05-1330 42 lines, 6 tasks (848 s) Journal club: calcium and phosphatidylserine membranes
+ok 2026-09-24-0930 30 lines, 6 tasks (876 s) Corridor chat with Radek: the storage outage
+  2026-10-06-1000: attempt 1 failed: unknown speaker 'Radek'
+ok 2026-09-25-1000 42 lines, 5 tasks (947 s) Journal club: ion pairing in CaCl2 from dielectric spectroscopy
+42 meetings to generate with glm, 4 at a time
+ok 2026-10-01-1100 36 lines, 6 tasks (66 s) Filip and Me: LINCS warnings and a blown-up box
+ok 2026-10-26-1600 37 lines, 5 tasks (72 s) Seminar Q&A: machine-learned potentials for salty water
+ok 2026-09-29-1000 51 lines, 8 tasks (107 s) Group meeting: deciding on the GPU purchase
+ok 2026-10-06-1000 48 lines, 9 tasks (107 s) Group meeting: calcium at POPS with scaled charges
+ok 2026-10-02-1500 33 lines, 6 tasks (160 s) Corridor chat: is 200 ns enough?
+ok 2026-10-20-1100 47 lines, 6 tasks (182 s) Filip and Me: from CaCl2 to MgCl2
+ok 2026-09-30-1400 38 lines, 5 tasks (185 s) 1:1 with supervisor: first RDFs and potentials of mean force
+ok 2026-10-08-1500 41 lines, 6 tasks (195 s) Collaboration call with Marta: planning ITC on POPS vesicles
+ok 2026-10-09-1130 30 lines, 5 tasks (213 s) Corridor chat: a poster abstract for the spring conference
+ok 2026-10-19-0930 39 lines, 7 tasks (254 s) Cluster meeting: GPU order and container images
+  2026-10-27-1000: attempt 1 failed: unknown speaker 'Radek'
+ok 2026-10-29-1400 37 lines, 7 tasks (278 s) Tomáš and Me: counting bound calcium per lipid
+ok 2026-10-12-1000 47 lines, 8 tasks (303 s) Paper planning: scaled-charge calcium at membranes
+ok 2026-10-22-1100 30 lines, 5 tasks (333 s) Corridor chat: eV per angstrom to kJ per mol per nm
+  2026-10-13-1000: attempt 1 failed: unknown speaker 'Radek'
+  2026-10-27-1000: attempt 2 failed: no summary or no tasks
+ok 2026-11-05-1300 42 lines, 8 tasks (383 s) Collaboration call with Petra: order parameters versus simulations
+ok 2026-11-30-1500 41 lines, 6 tasks (410 s) Collaboration call with Marta: binding constants and a joint paper
+ok 2026-10-13-1000 55 lines, 8 tasks (428 s) Group meeting: one script per figure
+ok 2026-11-06-1130 30 lines, 6 tasks (435 s) Corridor chat: error bars and a broken axis
+  2026-10-27-1000: attempt 3 failed: unknown speaker 'Radek'
+ok 2026-10-15-1400 38 lines, 7 tasks (494 s) Ana and Me: osmotic coefficients and the job array
+ok 2026-12-03-1400 44 lines, 8 tasks (498 s) Ana and Me: adding the order-parameter target
+ok 2026-11-09-1000 51 lines, 8 tasks (523 s) Paper sprint: figures and the supplement
+ok 2026-10-16-1300 31 lines, 7 tasks (558 s) Corridor chat with Radek: quota exceeded
+ok 2026-11-12-1530 38 lines, 8 tasks (580 s) 1:1 with supervisor: packaging the tools and what's next
+  2026-10-27-1000: attempt 4 failed: 99 lines (wanted about 44)
+ok 2026-11-23-1300 48 lines, 8 tasks (618 s) Paper submission: last checks
+FAILED 2026-10-27-1000: 2026-10-27-1000: gave up (99 lines (wanted about 44))
+  2026-11-17-1400: attempt 1 failed: no summary or no tasks
+  2026-12-03-1630: attempt 1 failed: no summary or no tasks
+  2026-11-17-1400: attempt 2 failed: no summary or no tasks
+ok 2026-11-24-1000 52 lines, 9 tasks (721 s) Group meeting: paper submitted, Christmas on the horizon
+ok 2026-12-03-1630 39 lines, 4 tasks (735 s) Seminar Q&A: neutron scattering of concentrated electrolytes
+ok 2026-11-17-1400 32 lines, 5 tasks (779 s) Corridor chat: why Filip's RDF is noisy
+ok 2026-11-26-1100 38 lines, 9 tasks (810 s) Cluster meeting: December maintenance and archiving
+ok 2026-11-27-1400 30 lines, 5 tasks (875 s) Friday corridor chat: Secret Santa and the holiday queue
+ok 2026-12-01-1000 53 lines, 9 tasks (998 s) Group meeting: Christmas party, ugly sweaters and reviews
+ok 2026-12-07-1000 41 lines, 7 tasks (1000 s) Co-reviewing a manuscript on machine-learned potentials
+ok 2026-12-04-1200 35 lines, 7 tasks (1096 s) Corridor chat: the party committee
+ok 2026-12-07-1400 42 lines, 7 tasks (1190 s) End-of-year review with the supervisor
+ok 2026-12-08-1000 48 lines, 7 tasks (1278 s) Last group meeting before the holidays
+ok 2026-12-08-1500 58 lines, 7 tasks (1298 s) Tools retrospective: what to build next year
+failed: 2026-10-27-1000 2026-10-30-1000 2026-11-02-1000 2026-11-03-1000 2026-11-10-1000 2026-11-13-1000 2026-11-16-1100 2026-11-19-1000
+8 meetings to generate with glm, 4 at a time
+ok 2026-10-27-1000 59 lines, 9 tasks (104 s) Group meeting: CaCl2 results and the angstrom bug
+ok 2026-10-30-1000 32 lines, 6 tasks (160 s) Corridor chat: numbers for the grant report
+ok 2026-11-02-1000 38 lines, 7 tasks (227 s) Cluster meeting: the new GPUs are in
+ok 2026-11-13-1000 30 lines, 6 tasks (292 s) Corridor chat with Radek and Ana: 600 jobs at once
+ok 2026-11-03-1000 51 lines, 7 tasks (327 s) Group meeting: GPUs, MgCl2 and the paper deadline
+ok 2026-11-19-1000 45 lines, 7 tasks (381 s) Journal club: Bayesian calibration of force fields
+ok 2026-11-10-1000 57 lines, 9 tasks (423 s) Group meeting: Ana's first posterior
+  2026-11-16-1100: attempt 1 failed: banned words ['adam']
+  2026-11-16-1100: attempt 2 failed: no summary or no tasks
+  2026-11-16-1100: attempt 3 failed: banned words ['nvidia']
+ok 2026-11-16-1100 42 lines, 6 tasks (785 s) Jonas and Me: out of memory on the new GPUs
+9 meetings to generate with glm, 4 at a time
+ok 2026-09-16-1500 32 lines, 5 tasks (93 s) Corridor chat: molal, molar and Ana's parameter table
+ok 2026-10-23-1530 30 lines, 4 tasks (98 s) Corridor chat: the last CaCl2 run finishes
+ok 2026-11-04-1100 39 lines, 7 tasks (137 s) Tomáš and Me: rerunning the drifting system
+ok 2026-09-22-1000 52 lines, 7 tasks (145 s) Group meeting: Filip's first RDF and the parameter table
+  2026-11-25-1100: attempt 1 failed: no summary or no tasks
+  2026-12-02-1600: attempt 1 failed: no summary or no tasks
+ok 2026-11-17-1000 49 lines, 7 tasks (233 s) Group meeting: paper figures and missing contact pairs
+  2026-12-04-1500: attempt 1 failed: no summary or no tasks
+ok 2026-12-02-1600 32 lines, 5 tasks (289 s) Corridor chat: the ugly sweater voting form
+ok 2026-11-25-1100 30 lines, 5 tasks (290 s) Corridor chat: Marta's data arrive
+ok 2026-12-08-1300 30 lines, 5 tasks (297 s) Corridor chat: cake, sweaters and the last jobs before maintenance
+  2026-12-04-1500: attempt 2 failed: no summary or no tasks
+ok 2026-12-04-1500 44 lines, 8 tasks (487 s) Filip and Me: plans for the master's thesis

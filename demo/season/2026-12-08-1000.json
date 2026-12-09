@@ -1,0 +1,294 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Good morning, everyone. Coffee machine still working after Friday's repair?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "For now, yes. I checked it twice already, no leaks, no error lights."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It's like a snow simulation outside, minus the snow. Trams were crawling this morning."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "At least the heating in the seminar room works. Okay, last meeting before the holidays, let's make it count."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So, I thought we'd start with a round of highlights of the year, then sort out the cluster plan over Christmas. Who wants to begin?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "I can. The Bayesian pipeline actually working end to end is my highlight. From nothing to a posterior in two months."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And the four new GPUs, obviously. My training runs stopped being painful in November."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Submitting my first paper, the scaled-charge calcium at membranes one. Nothing back from the journal yet, but at least it's out."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's the right attitude. Filip, how was your first semester with us?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, good. I did my first journal club in November, that was scary but okay. And the MgCl2 pipeline is almost ready."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "You did well at the journal club. My highlight was the NMR comparison with Tomáš's simulations, the order parameters matching within error bars."
+  },
+  {
+   "speaker": "Me",
+   "text": "For me it's the 48 CaCl2 runs, the full 9.6 microseconds. Including the angstrom bug, honestly — Lenka catching that peak at 2.7 nanometres saved the whole paper."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It was 27 October, I still remember staring at the figure thinking, that's not physically possible."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, MDAnalysis gives distances in angstrom and my axis said nanometres. Now there are explicit unit conversions and a regression test, so it can't come back."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Can I ask, for the paper figures, will the error bars be the standard error over the four replicas again?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, same as the analysis we did before. Four replicas per condition, standard error on the mean. I'll make sure the axes say kJ/mol for the PMF and nm for the distances."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Now, the cluster over Christmas. Maintenance is the 14th to 18th, and Radek drains the queue from the 13th, so everything has to be either done or self-resubmitting."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I want to run training over the holidays. How many GPU hours can I actually use? I was thinking about four jobs queued from the 19th or 20th."
+  },
+  {
+   "speaker": "Me",
+   "text": "Radek said holiday jobs can go in from 19 to 20 December, after maintenance. With almost nobody else submitting, you can honestly run all four of the new GPUs, but let me check the fair-use wording with him."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Four would be amazing. Each training run is, um, about two days on one GPU anyway."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll set up the self-resubmitting Slurm template for you, the one with the stop file and checkpoint restart via mdrun -cpi — well, yours won't be GROMACS, but the Slurm part works the same. I still owe you and Filip that template from Friday."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes please. And, um, the GPU-hour table for my MgCl2 runs? You said something like 150 hours per 3-microsecond replica."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, I owe you that table. About 150 GPU hours per replica, and you'd need three or four replicas if we want error bars like the CaCl2 ones, so realistically 450 to 600 hours total. I'll send the full table tonight."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's a lot. But Mg needs it, right? Because the hydration shells exchange so slowly."
+  },
+  {
+   "speaker": "Me",
+   "text": "So I keep hearing — what exactly is a hydration shell? Is it just the water molecules sitting around the ion?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Exactly that. The first shell is the water directly coordinated to the ion, and for magnesium those waters basically don't leave on the timescale of your simulations. That's why Mg-Cl contact pairs hardly form in three microseconds."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that makes sense. So we're mostly sampling solvent-shared pairs and the water structure around them, not direct contact."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Which is a perfectly fine result if you frame it that way. Contact pairs are just not the story for magnesium."
+  },
+  {
+   "speaker": "Ana",
+   "text": "What about me over Christmas? I could run the next round of short simulations for the model-discrepancy test."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Please do, but submit as an array with a throttle, not like November's 600 jobs at once. Radek's heart."
+  },
+  {
+   "speaker": "Ana",
+   "text": "[laughs] Fair. Sixty at a time, twenty running at once, like the normal rounds."
+  },
+  {
+   "speaker": "Me",
+   "text": "If you send me the round definition I'll stage everything to node-local scratch before the 13th, so it doesn't sit on the shared storage during maintenance."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Tomáš, anything over the holidays?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "No, I'll leave the GPUs to these two. I'll write the revision responses in case reviews come back, and finish the ITC comparison with Marta's data."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Which reminds me — two things for Thursday. Ugly sweater day, 10 December, Jonas's idea, and there is a prize for the ugliest one."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I have mine ready. Blinking reindeer. It was already tested on Friday, ask Filip."
+  },
+  {
+   "speaker": "Filip",
+   "text": "It's very... bright. Um, I don't actually own a sweater. Do I need one?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes! There are second-hand shops near the tram stop, you'll find something horrible for fifty crowns. And the party is Thursday the 17th, 6 pm, restaurant by the tram stop, booked for fourteen."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And Secret Santa — remember the limit is 300 crowns. Who still needs a sweater or hasn't drawn a name?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "I drew a name. I still don't fully understand how it works but, um, I have a name."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "You just buy something small and wrap it. If it's vaguely chemistry-themed, even better."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Before we close — I want to thank all of you. Honestly, this was a strong year. The CaCl2 dataset, Tomáš's submission, Ana's pipeline, Filip up and running, Lenka holding the NMR side together, and our software engineer turning all of it into figures we can trust."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And surviving the storage outage in September without losing a single run. Restarting twelve runs from checkpoints was not fun."
+  },
+  {
+   "speaker": "Me",
+   "text": "That was a team effort. And the new GPUs gave Tomas a 2.5 times speed-up on his membrane benchmark, so the year ended better than it started."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "It did. In January we start the CaCl2 short paper, first author sitting right there, and Filip's MgCl2 runs go in after maintenance. Enjoy the party, be kind to the cluster, and happy holidays."
+  },
+  {
+   "speaker": "Me",
+   "text": "Quick recap from my side: self-resubmitting template to Jonas and Filip tonight, the GPU-hour table to Filip tonight, and the array staging for Ana once she sends the round definition. And I'll confirm the holiday GPU limits with Radek."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Perfect. I need to run — literally, my job is still in the queue and I want to check it before the drain."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "See you all Thursday in something ugly. No excuses."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Year highlights",
+   "at": 4,
+   "detail": "Everyone names their highlight of the year, from the submitted paper to the 48-run CaCl2 dataset and the angstrom bug."
+  },
+  {
+   "title": "Holiday cluster plan",
+   "at": 14,
+   "detail": "Maintenance 14-18 December, queue drained from the 13th, and Jonas, Ana and Filip plan their holiday GPU jobs."
+  },
+  {
+   "title": "Sweater day and party",
+   "at": 31,
+   "detail": "Lenka organises ugly sweater day on 10 December, the party on the 17th, and the 300-crown Secret Santa."
+  },
+  {
+   "title": "Thanks and wrap-up",
+   "at": 38,
+   "detail": "The Supervisor thanks the group and Me recaps the outstanding promises."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send self-resubmitting Slurm template to Jonas and Filip",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 17,
+   "detail": "The stop-file plus checkpoint-restart template promised on Friday, to be sent tonight."
+  },
+  {
+   "title": "Send GPU-hour table for MgCl2 runs to Filip",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "About 150 GPU hours per 3-microsecond replica, full table with replica counts tonight."
+  },
+  {
+   "title": "Confirm holiday GPU limits with Radek",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 15,
+   "detail": "Me will check the fair-use wording for Jonas's four holiday jobs."
+  },
+  {
+   "title": "Stage Ana's next simulation round to node-local scratch",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Once Ana sends the round definition, before the 13 December queue drain."
+  },
+  {
+   "title": "Ana submits next round as throttled job array",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 23,
+   "detail": "Sixty jobs with a 20-at-a-time throttle, not a repeat of the 600-job incident."
+  },
+  {
+   "title": "How many GPU hours Jonas may use over the holidays",
+   "kind": "open",
+   "owner": "",
+   "at": 15,
+   "detail": "Likely all four new GPUs, pending Me's confirmation with Radek."
+  },
+  {
+   "title": "Jonas queues four training jobs from 19-20 December",
+   "kind": "decided",
+   "owner": "",
+   "at": 14,
+   "detail": "Holiday jobs submitted after maintenance ends, with self-resubmitting scripts."
+  }
+ ],
+ "summary": "At the last group meeting before the holidays on 8 December, the group rounds off the year: Tomáš's submitted scaled-charge membrane paper, Ana's first Bayesian posterior, Jonas's four new 48 GB GPUs with a 2.5x speed-up, Lenka's NMR comparison, Filip's first journal club, and Me's 48-run, 9.6-microsecond CaCl2 project including the angstrom bug Lenka caught on 27 October. With maintenance from 14-18 December and the queue drained from the 13th, Jonas plans four holiday GPU jobs from the 19th, Ana will run her next round as a throttled job array, and Filip needs roughly 450-600 GPU hours for MgCl2 replicas that sample solvent-shared rather than contact pairs because magnesium hydration shells exchange on microsecond timescales. Me promises the self-resubmitting Slurm template, Filip's GPU-hour table, staging for Ana's round, and confirmation of holiday GPU limits with Radek. Lenka reminds everyone about ugly sweater day on 10 December, the party on 17 December for fourteen, and the 300-crown Secret Santa, and the Supervisor closes with thanks and the January plan for the CaCl2 short paper with Me as first author.",
+ "id": "2026-12-08-1000",
+ "title": "Last group meeting before the holidays",
+ "kind": "group",
+ "threads": [
+  "xmas",
+  "cluster",
+  "paper"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-11-27-1400",
+  "2026-12-07-1000",
+  "2026-12-07-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:37:37"
+}

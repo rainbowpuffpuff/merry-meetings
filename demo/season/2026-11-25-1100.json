@@ -1,0 +1,201 @@
+{
+ "lines": [
+  {
+   "speaker": "Tomáš",
+   "text": "Oh, perfect timing — did you see? Marta actually sent the stuff last night."
+  },
+  {
+   "speaker": "Me",
+   "text": "I saw an e-mail with attachments, yeah. Raw spectra and the ITC fits?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yeah, raw NMR spectra and the fitted binding curves, everything. She was supposed to send it by end of November and she's early."
+  },
+  {
+   "speaker": "Me",
+   "text": "Nice. And the coffee machine is even working today, so we're doing well."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] Two miracles in one morning. No, seriously, this is exactly what we needed for the comparison with the membranes."
+  },
+  {
+   "speaker": "Me",
+   "text": "So what exactly is in there? I only glanced at the files."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Deuterium NMR titrations of POPC and the POPC-POPS mixture, and the ITC fits — the binding constant, enthalpy, all of it. And the calcium concentrations, of course."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and here's where I need to ask. Her concentrations — what units are they in?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Millimolar. Total calcium in the cell, so what she pipetted in, basically."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah. Because our simulations are in mol/kg, and we have what, maybe a hundred-ish ions in a five-nanometre box?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly the problem. In our bulk runs we know exactly how many calciums we put in, but in the membrane runs, a lot of them bind to the bilayer, so the free concentration is much lower than the total."
+  },
+  {
+   "speaker": "Me",
+   "text": "Like Marta said on the call — we have to read the bulk concentration from the density far away from the membrane."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right. So the plan is to compute the calcium number density in the middle of the water slab, away from both leaflets, and convert that to mol per kilogram of water there. Then we can put Marta's points and ours on one binding curve."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, but explain to me like I'm five — what is a binding isotherm actually? I hear you say it and I nod."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] Fair. It's just the amount of calcium bound to the membrane as a function of the free calcium concentration in solution. You titrate calcium in, and at each concentration you measure how much sticks."
+  },
+  {
+   "speaker": "Me",
+   "text": "And it saturates at some point? Like all the binding sites get full?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, exactly — it rises and levels off, and the shape of the curve gives you the binding constant. From NMR it's indirect: the headgroup order parameters change in proportion to the bound charge, that's the electrometer idea, so the titration curve of the order parameter traces binding."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so her alpha and beta splittings versus concentration are basically the binding curve."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly. And for the ITC, Marta injects calcium into the vesicle suspension and measures the heat per injection — that's binding, endothermic in this case — and the fit gives the binding constant directly."
+  },
+  {
+   "speaker": "Me",
+   "text": "So for the comparison plot — what should go on the x-axis? Millimolar? Our stuff is mol/kg, and I don't want another axis-unit disaster like the angstrom thing."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Ha, no, never again. Millimolar is standard for this — can you convert mol/kg to millimolar? We'd need the density, or just assume something like one kilogram per litre, it's dilute."
+  },
+  {
+   "speaker": "Me",
+   "text": "At these concentrations that approximation is fine, but I'll do it properly — I can compute the local water density from the trajectory itself when I'm computing the ion density anyway, so the conversion is self-consistent."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would be great. And we have, what, three salt concentrations from the runs you set up after the call?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, POPC-POPS four to one at three salt concentrations, four replicas each, so twelve trajectories. Plus the pure POPC ones from the paper if we want them on the same curve."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Perfect. So free concentration on the x-axis in millimolar, and bound calcium per lipid — or the order-parameter change — on the y-axis."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. I'll write a small script tonight, you know, bin the z-axis, take the middle slab, count calciums, convert, and give you both Marta's fitted curve and our simulation points on the same axes. One figure, millimolar everywhere."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would be amazing. Send it to me whenever, I'll stare at it before the group meeting next Tuesday."
+  },
+  {
+   "speaker": "Me",
+   "text": "Will do. And then we can argue about whether the full-charge calcium overbinds compared to her ITC constant."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's exactly the argument I want to have. [laughs] Okay, I have to run to the lab — thanks!"
+  },
+  {
+   "speaker": "Me",
+   "text": "No problem. Script tonight, plot in your inbox by tomorrow."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Marta's data arrive",
+   "at": 0,
+   "detail": "Tomáš reports that Marta sent her raw NMR spectra and ITC fits ahead of the end-of-November deadline."
+  },
+  {
+   "title": "Units mismatch",
+   "at": 8,
+   "detail": "Marta's concentrations are in mM of total calcium while the simulations use mol/kg in a finite box where many ions bind the membrane."
+  },
+  {
+   "title": "Binding isotherm explained",
+   "at": 12,
+   "detail": "Me asks what a binding isotherm is and Tomáš explains bound amount versus free concentration, including the NMR electrometer principle and ITC."
+  },
+  {
+   "title": "Conversion script and joint plot",
+   "at": 19,
+   "detail": "They agree on millimolar on the x-axis and Me promises a script converting simulation densities to mM and a combined figure."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Write concentration conversion script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Me will compute free calcium concentration from the ion and water density in the mid-plane slab and convert mol/kg to mM self-consistently."
+  },
+  {
+   "title": "Joint binding-curve figure",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 24,
+   "detail": "Me promises a figure with Marta's NMR/ITC curves and the simulation points on the same millimolar axes, sent to Tomáš by tomorrow."
+  },
+  {
+   "title": "Review the comparison plot",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 25,
+   "detail": "Tomáš will study the plot before next Tuesday's group meeting."
+  },
+  {
+   "title": "How to treat bound calcium on the y-axis",
+   "kind": "open",
+   "owner": "",
+   "at": 23,
+   "detail": "They have not settled whether the y-axis should show bound calcium per lipid or the order-parameter change."
+  },
+  {
+   "title": "x-axis unit decided as millimolar",
+   "kind": "decided",
+   "owner": "",
+   "at": 20,
+   "detail": "The comparison plot will use millimolar for the free calcium concentration."
+  }
+ ],
+ "summary": "In a corridor chat by the coffee machine on 25 November, Tomáš reports that Marta has sent her raw NMR spectra and ITC fits of calcium binding to POPC and POPC/POPS vesicles early. Her concentrations are in mM of total calcium, while the simulations are in mol/kg in a finite box where many ions bind the membrane, so the free concentration must be read from the calcium density in the middle water slab. Me asks what a binding isotherm is, and Tomáš explains bound amount versus free concentration, the headgroup electrometer principle behind the NMR titration, and ITC. They agree on millimolar on the x-axis for the comparison, and Me promises a self-consistent conversion script using the local water density and a joint figure with Marta's curves and the twelve POPC/POPS trajectories (three salt concentrations, four replicas) plus the pure POPC runs, to be sent by the next day.",
+ "id": "2026-11-25-1100",
+ "title": "Corridor chat: Marta's data arrive",
+ "kind": "corridor",
+ "threads": [
+  "itc",
+  "ecc"
+ ],
+ "participants": [
+  "Me",
+  "Tomáš"
+ ],
+ "related": [
+  "2026-11-11-1300",
+  "2026-11-23-1300"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:56:04"
+}

@@ -1,0 +1,333 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Morning, everyone. The coffee machine survived the weekend, I hear."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "For now. It made a strange noise this morning but the coffee came out, so."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the usual odds. It was minus three at the tram stop, by the way, so winter is officially here."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It was the heating in my office that decided winter was here, about a week early. I worked in a jacket on Friday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Right, let's start with the fun part before the work. Lenka, the party?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes. So, the Christmas party is Thursday the seventeenth, six pm, the restaurant near the tram stop. Booked for fourteen."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Fourteen? That includes Petra and Marta, or is it just us?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Just the group plus Petra, and I have a couple of spare seats in case. If more people come I'll call the restaurant."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And the Secret Santa, the same rules as always?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, Secret Santa with a three hundred crown limit. I'll do the drawing this week, names in the box by the coffee machine."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, is three hundred crowns enough for, like, anything decent?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That's the whole sport of it, Filip. Three hundred crowns and some dignity."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And ugly sweater day is the Thursday before, the tenth of December. Prize for the ugliest one."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Which I will win. I already have mine. It has a reindeer with a LED nose, and it blinks."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] Of course it blinks."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "You warned us on Friday, yes. It's honestly a safety hazard for the rest of us."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Then the serious bit: end-of-year reviews, the seventh to the eleventh of December. I'd like everyone to bring a short list of what they did this year."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "One page is plenty. Papers, submitted, running, planned, plus what you want to do next year. It makes the discussion easier."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Should the list include conference abstracts, or only papers?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Everything you produced, abstracts included. And talks you gave, even here at the institute."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, sorry, what exactly is an end-of-year review? And do I, as a master's student, need one?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "It's a one-on-one meeting with me, about an hour, where we look back at the year and set goals for the next one. And yes, you get one too."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yours will be shorter since you started in September. Just bring what you've done so far, the pipeline extension and so on, and what you want out of the thesis."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay, that's, that's good actually. I wasn't sure if it's only for PhD students."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Slots go on my door on Wednesday morning, as usual. Pick one before they're gone, Jonas."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I always pick one, I just pick it after the PhD committee meeting, it's called scheduling."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Right. Now work. Ana, where are we with the calibration?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "So, I'm adding the order-parameter response as a target, next to densities and osmotic coefficients. That means one extra observable per simulation in the pipeline."
+  },
+  {
+   "speaker": "Me",
+   "text": "I saw your branch. The tricky part is that the order parameter needs the membrane normal, so you have to define the axis per frame, right?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, and it's flat enough that the box z-axis works, but I want to check drift over the run before trusting it."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll add the block-average check to your analysis script tonight, with the per-frame normal as an option, so you can see how much it moves."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Thanks. And after that I want the model-discrepancy term and the prior sensitivity check, like the paper from the journal club."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, the discrepancy term matters here, the force field is never exactly right. Me, the CaCl2 archiving?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Done, as of yesterday. The 48 runs are in per-concentration tar files, compressed trajectories plus inputs, about 700 GB total, on the archive storage."
+  },
+  {
+   "speaker": "Me",
+   "text": "Checksums and a manifest, like Radek suggested. I still owe everyone the verification script, it's half written."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Does the manifest include the parameter files? The charge-scaling ones, in case someone asks exactly how we got the 0.75 set."
+  },
+  {
+   "speaker": "Me",
+   "text": "Everything is in there, .top, .mdp and the run scripts, per run. So the whole thing is reproducible from the archive alone."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That helps me too, I'm basically cloning that setup for MgCl2. Um, in the MgCl2 runs, what counts as a contact pair, is it the same cutoff as calcium?"
+  },
+  {
+   "speaker": "Me",
+   "text": "We take the first minimum of the Mg-Cl g(r) as the cutoff, same as we did for Ca-Cl, rather than a fixed number. I'll show you how it's read off the plot."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. Because with magnesium the water just doesn't come off, right, so the peak might barely be there?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly, water around Mg2+ exchanges on microsecond timescales, so within 200 ns you may see almost nothing. That's the whole point of your longer runs."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, dumb question, when you say water exchanges, you mean a water molecule leaves the coordination shell of the magnesium, yes?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, exactly. And it happens so rarely that you need the multi-microsecond runs Filip has in the GPU-hour table."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Which, speaking of, I'm queueing four jobs over the holidays, from the nineteenth or twentieth, like Radek said. I checked with Me on Friday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, get them in before the queue refills. Jonas, one more thing, you said something about judging the sweaters?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yes! I propose to judge the ugly sweaters scientifically. A rubric: colour clash, structural ambition, number of moving parts, commitment to theme."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Moving parts, meaning your blinking reindeer gets a bonus for electronics. This is rigged."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It is peer-reviewed rigging. Blinded evaluation, I promise, I will not know whose sweater is whose."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Me, could you make a voting form? Something simple, anonymous, where people score each category from one to five?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, I'll set up a little web form for it, one to five per rubric category, anonymous. I'll send the link around on the tenth."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Perfect. Rubric scores summed, highest total wins. I'll bring a small prize from my own three hundred crowns."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Alright. So: reviews next week, sweaters on the tenth, party on the seventeenth, jobs from the nineteenth. Ana and Me on the order-parameter target, Me sends the verification script. Good meeting."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I have the seminar at eleven, so I'm off. See everyone on Thursday in your worst wool."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Party and Secret Santa",
+   "at": 4,
+   "detail": "Lenka confirms the Christmas party on Thursday 17 December at 6 pm at the restaurant near the tram stop, booked for fourteen, plus Secret Santa with a 300 crown limit."
+  },
+  {
+   "title": "Ugly sweater day",
+   "at": 11,
+   "detail": "Ugly sweater day is Thursday 10 December with a prize; Jonas shows off his blinking-reindeer sweater."
+  },
+  {
+   "title": "End-of-year reviews",
+   "at": 15,
+   "detail": "Reviews run 7-11 December with a one-page list of the year's output; Filip learns he gets one too as a master's student."
+  },
+  {
+   "title": "Work updates",
+   "at": 25,
+   "detail": "Ana is adding the order-parameter target to her Bayesian calibration, and Me has finished archiving the 48-run CaCl2 data set as verified per-concentration tar files."
+  },
+  {
+   "title": "Sweater judging and wrap-up",
+   "at": 49,
+   "detail": "Jonas proposes a scientific rubric for judging the ugly sweaters and Lenka asks Me to build an anonymous voting form; the meeting closes with a recap."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Make sweater voting form",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 51,
+   "detail": "Me will build an anonymous web form scoring each rubric category one to five and send the link on 10 December."
+  },
+  {
+   "title": "Add order-parameter analysis checks",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 29,
+   "detail": "Me will add a block-average check with per-frame membrane normal to Ana's analysis script tonight."
+  },
+  {
+   "title": "Send archive verification script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 35,
+   "detail": "Me still owes the checksum-and-manifest verification script for the archived CaCl2 data."
+  },
+  {
+   "title": "Show Mg-Cl cutoff determination",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 38,
+   "detail": "Me will show Filip how the contact-pair cutoff is read from the first minimum of the Mg-Cl g(r)."
+  },
+  {
+   "title": "Organise reviews and party logistics",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 23,
+   "detail": "Lenka will run the Secret Santa drawing, post review slots on her door Wednesday, and manage the restaurant booking."
+  },
+  {
+   "title": "Prepare year summary lists",
+   "kind": "others",
+   "owner": "Supervisor",
+   "at": 15,
+   "detail": "Everyone brings a one-page list of the year's papers, abstracts, talks and next-year goals to their review, 7-11 December."
+  },
+  {
+   "title": "Define sweater rubric",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 49,
+   "detail": "Jonas will judge ugly sweaters with a rubric of colour clash, structural ambition, moving parts and theme commitment, and brings a small prize."
+  },
+  {
+   "title": "Queue holiday GPU jobs",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 45,
+   "detail": "Jonas plans to submit about four holiday GPU jobs from 19-20 December after maintenance."
+  },
+  {
+   "title": "Extra guests at restaurant",
+   "kind": "open",
+   "owner": "",
+   "at": 7,
+   "detail": "Whether more than fourteen people attend the party, so the restaurant can be called, is unresolved."
+  }
+ ],
+ "summary": "At the weekly meeting on Tuesday 1 December, Lenka confirmed the Christmas party for Thursday 17 December at 6 pm at the restaurant near the tram stop, booked for fourteen, with Secret Santa at a 300 crown limit, and ugly sweater day on Thursday 10 December. The Supervisor announced end-of-year reviews for 7-11 December with a short one-page list from everyone, including Filip, who learned as a master's student he gets a review too. On work, Ana is adding the order-parameter response as a target in her Bayesian calibration and will follow with a model-discrepancy term and prior sensitivity check; Me has finished archiving the 48-run CaCl2 data set as per-concentration tar files of compressed trajectories plus inputs, about 700 GB with checksums and a manifest, and still owes the verification script. Me promised to add a block-average membrane-normal check to Ana's analysis tonight, to show Filip how the Mg-Cl contact-pair cutoff comes from the first minimum of the g(r), and to build an anonymous voting form with one-to-five scores per category for Jonas's 'scientific' ugly-sweater rubric. Jonas will queue about four GPU jobs from 19-20 December after the maintenance.",
+ "id": "2026-12-01-1000",
+ "title": "Group meeting: Christmas party, ugly sweaters and reviews",
+ "kind": "group",
+ "threads": [
+  "xmas",
+  "bayes",
+  "cacl2"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-11-19-1000",
+  "2026-11-26-1100",
+  "2026-11-27-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:32:57"
+}

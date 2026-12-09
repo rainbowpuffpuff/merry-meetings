@@ -1,0 +1,209 @@
+{
+ "lines": [
+  {
+   "speaker": "Ana",
+   "text": "Oh good, you're here. The coffee machine ate my coin again, by the way. Do you have five minutes? I'm drafting the parameter table for the first round."
+  },
+  {
+   "speaker": "Me",
+   "text": "The machine and I have an understanding — I lose. Yes, five minutes, I have a job in the queue anyway."
+  },
+  {
+   "speaker": "Ana",
+   "text": "So, the table with sigma and epsilon for each simulation. First question: how many digits do I actually need? I was writing, um, like six decimal places because it felt safe."
+  },
+  {
+   "speaker": "Me",
+   "text": "Six is overkill. Sigma in nm with four decimals is a hundredth of an angstrom, nobody resolves finer than that. Epsilon I'd write with maybe four significant figures, in kJ/mol."
+  },
+  {
+   "speaker": "Ana",
+   "text": "kJ/mol, yes — GROMACS wants kJ/mol anyway, so I'll keep the column in that and not eV."
+  },
+  {
+   "speaker": "Me",
+   "text": "Please. And nm for sigma, not angstrom. We had enough fun with the angstrom thing already."
+  },
+  {
+   "speaker": "Ana",
+   "text": "[laughs] I saw that plot. Okay, so columns: id, sigma in nm, epsilon in kJ/mol, and then the solution data."
+  },
+  {
+   "speaker": "Me",
+   "text": "What are you putting in for the salt content? I keep seeing both mol per something and millimolar in your notes and I never know which is which."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ah — molal versus molar. Molal is moles of salt per kilogram of water, molar is moles per litre of solution."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and why do the simulations use molality? Is it just tradition?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "No, it's practical. In the box you count the number of waters and the number of ions, so moles per kg of water is what you directly control. Molarity you'd have to compute from the final density, which changes with pressure coupling and with the salt itself."
+  },
+  {
+   "speaker": "Me",
+   "text": "That makes sense — the box volume drifts, but the water count is fixed. So when Petra or Marta say millimolar, that's a different number than my mol per kg."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, and you convert with the solution density. For dilute solutions they're close, but at two mol per kg they really aren't."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. So in the table I'd have a molality column, mol per kg of water, and a note about the density used if you ever convert."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Good. And how many rows will this be — you said sixty per round?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, roughly sixty short runs per round, that's what the job array template is sized for, throttled to twenty at a time. So one row per simulation, each with a unique id."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Like round one, run seventeen, something like that?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly — and make the id the folder name on the cluster. If the id is r01-s17, the folder is r01-s17, the input file is the same, and the log too. Then nothing can get orphaned."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That would have saved me an afternoon last week, honestly. I had two folders called 'test' and 'test_final'."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] The classic. So: id, sigma in nm, epsilon in kJ/mol, molality in mol per kg, temperature, and maybe the water and ion counts so the row fully defines the system."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ion counts, yes — that's the actual thing I set in the script, the molality is derived from it. Should I put the random seed too?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Definitely, the seed, and the replica index if you ever repeat a point. Reproducibility is cheap now and impossible later."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Okay. What format — CSV? I'd like something I can also read from Python directly."
+  },
+  {
+   "speaker": "Me",
+   "text": "CSV with a header line, that's easiest — pandas reads it in one line, and it diffs nicely in Git. I'll check the table into the repository once you have a draft."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Could you? That would be great. I'll send you the draft this afternoon."
+  },
+  {
+   "speaker": "Me",
+   "text": "Send it and I'll commit it tonight, next to the job template. And I'll write a little validator, a script that refuses the table if the units are wrong — like a header check that sigma is in nm and epsilon in kJ/mol, plus sane ranges."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Sane ranges like what? So I know what it will shout at me about."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sigma for calcium maybe zero point two to zero point four nm, epsilon zero to ten kJ/mol, molality positive, seed an integer. If the validator fails, the job array never gets submitted, so a typo can't cost you a GPU day."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Perfect. And the validator can check that every id has exactly one folder when we stage to scratch?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll make it check the row count against the array size too — sixty rows, sixty array tasks, one to one. I'll add that this week."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Thank you. Okay, back to my coffee before the machine claims another coin."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good luck. Send the draft, I'll ping you when it's in the repo."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Parameter table digits and units",
+   "at": 2,
+   "detail": "Ana asks how many digits and which units the sigma and epsilon columns need; Me recommends four decimals in nm and four significant figures in kJ/mol."
+  },
+  {
+   "title": "Molal versus molar",
+   "at": 7,
+   "detail": "Me asks about the difference and Ana explains mol per kg of water versus mol per litre of solution, and why simulations use molality."
+  },
+  {
+   "title": "Row per simulation with id as folder name",
+   "at": 14,
+   "detail": "Me proposes one row per simulation with a unique id that doubles as the cluster folder name, plus counts, seed and replica index."
+  },
+  {
+   "title": "Repository and validator",
+   "at": 20,
+   "detail": "Me promises to commit the CSV table to the repository and to write a validator that rejects wrong units, bad ranges and row/array mismatches."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Check parameter table into the repository",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Me commits Ana's draft CSV parameter table to the Git repository next to the job-array template."
+  },
+  {
+   "title": "Write table validator script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me writes a validator that refuses the table on wrong units, out-of-range values and a row count not matching the Slurm array size."
+  },
+  {
+   "title": "Send draft parameter table",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 21,
+   "detail": "Ana sends Me the draft parameter table that afternoon."
+  },
+  {
+   "title": "Define conversion density for molarity",
+   "kind": "open",
+   "owner": "",
+   "at": 11,
+   "detail": "If molar values are ever needed for comparison, which solution density to use for the molal-to-molar conversion is unresolved."
+  },
+  {
+   "title": "Parameter table format",
+   "kind": "decided",
+   "owner": "",
+   "at": 19,
+   "detail": "The table will be a CSV with a header, one row per simulation, columns for id, sigma (nm), epsilon (kJ/mol), molality (mol/kg), counts, seed and replica index, with the id matching the cluster folder name."
+  }
+ ],
+ "summary": "Ana drafts the parameter table for her first round of about sixty short simulations and asks Me about digits and units: sigma gets four decimals in nm, epsilon four significant figures in kJ/mol. Me asks what molal versus molar means; Ana explains mol per kg of water versus mol per litre of solution and why simulations use molality, since ion and water counts are fixed while volume drifts. Me proposes one row per simulation in a CSV, with a unique id such as r01-s17 that also names the folder on the cluster, plus water and ion counts, temperature, seed and replica index. Me promises to check the table into the repository once Ana sends the draft that afternoon, and to write a validator that refuses wrong units, out-of-range values (sigma roughly 0.2-0.4 nm, epsilon 0-10 kJ/mol) and a row count not matching the sixty-task job array.",
+ "id": "2026-09-16-1500",
+ "title": "Corridor chat: molal, molar and Ana's parameter table",
+ "kind": "corridor",
+ "threads": [
+  "bayes",
+  "tools"
+ ],
+ "participants": [
+  "Ana",
+  "Me"
+ ],
+ "related": [
+  "2026-09-14-1300",
+  "2026-09-15-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:52:47"
+}

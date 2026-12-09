@@ -1,0 +1,217 @@
+{
+ "lines": [
+  {
+   "speaker": "Jonas",
+   "text": "Oh no, not again. Third time this month?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yup. It gave up halfway through my espresso, so I got half a cup of hot water and disappointment."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I'm thinking of just running on tea from now on. Tea and DFT, the two reliable things in my life."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] I didn't know DFT was that reliable for you."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It's reliable at being expensive, that counts for something. Hey, actually, can I ask you something work-related?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Go ahead."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Radek was grumbling yesterday that we used a huge number of GPU hours in August. Do you know how many exactly? Like, per person?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I actually ran sacct over the whole month before the meeting on Tuesday, so I have numbers."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And? Am I the villain of this story?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Um, kind of. The group used about 4,100 GPU hours in August, and something like 2,900 of them were under your name."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Ouch. Okay. That's, wow."
+  },
+  {
+   "speaker": "Me",
+   "text": "But here's the thing. I looked at the utilization, and a big chunk of your jobs requested a GPU and then barely touched it. Your training script only uses maybe 8 gigabytes of memory, right?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yeah, roughly. The model's not that big, it's the data loading that's heavy. So the GPU sits there idle a lot of the time?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. sacct shows allocated versus used, and your average was somewhere around 30 percent. The queue waits two days and then half the card is wasted."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That's embarrassing. Could I run the training on a smaller GPU? Like, does the cluster even have mixed sizes?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It does, the older partition has cards with less memory. Question is what the model really needs at peak. Do you know your peak memory, or should we measure it?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I honestly don't know. I've never looked, I just always copied the same Slurm template."
+  },
+  {
+   "speaker": "Me",
+   "text": "No shame, everyone does that. Easiest fix: run one epoch with memory logging on, or just watch it with, um, the monitoring tool while it trains. Then we request a smaller card or only one card."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Could I even batch more training into the same job? The data loading is CPU-side anyway."
+  },
+  {
+   "speaker": "Me",
+   "text": "If the GPU is idle waiting on the CPUs, the honest fix is more loader workers, not more GPUs. You could also throttle with a job array, like %2 at a time, so you don't block the queue."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Right, Radek would like that. He keeps sending me those passive-aggressive emails about the queue."
+  },
+  {
+   "speaker": "Me",
+   "text": "He sent one to the whole group last week, I think you were on it twice. [laughs]"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "He has a talent. By the way, quick question since you're the units person — when I plot training curves, forces in eV per angstrom, that's the same as what GROMACS uses, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "No, GROMACS is kJ/mol/nm. One eV per angstrom is 964.85 kJ/mol/nm, so be careful if you compare your network's force errors to force-field stuff."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Ah. Good to know, my last figure would have been off by a factor of a thousand. Silently."
+  },
+  {
+   "speaker": "Me",
+   "text": "Classic. Actually, since we're talking about it — I'll write a little script tonight that reports GPU hours per person per week from sacct, with allocated versus used."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That would be great. Then I can watch my own shame accumulate in a nice matplotlib plot."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll make it a weekly cron job and post it in the chat, and you can fix your template before your next big run."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Deal. And you'll help me measure the memory thing?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, send me your training script and I'll add the logging and set up a test run on the smaller partition. I'll get back to you Monday at the latest."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Perfect. Now let's see if the machine will at least give us hot water for tea."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's all it's been good for since Tuesday."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Broken coffee machine and small talk",
+   "at": 0,
+   "detail": "The corridor chat starts with the coffee machine broken again; Jonas jokes about running on tea and DFT."
+  },
+  {
+   "title": "August GPU hours from sacct",
+   "at": 6,
+   "detail": "Me reports the group used about 4,100 GPU hours in August, roughly 2,900 under Jonas, much of it wasted by idle requested GPUs."
+  },
+  {
+   "title": "Smaller GPUs and memory needs",
+   "at": 12,
+   "detail": "Jonas asks about running training on smaller GPUs; Me asks what the model's real peak memory is and proposes measuring it and improving CPU-side data loading."
+  },
+  {
+   "title": "Units and the usage-reporting script",
+   "at": 20,
+   "detail": "Me corrects Jonas on force units (eV/angstrom vs kJ/mol/nm) and promises a script reporting GPU hours per person per week."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Write weekly GPU usage script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me promises to write a script tonight that reports GPU hours per person per week from sacct, including allocated versus used."
+  },
+  {
+   "title": "Measure Jonas's training memory usage",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me will add memory logging to Jonas's training script and set up a test run on the smaller-GPU partition by Monday."
+  },
+  {
+   "title": "Fix Jonas's Slurm template",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 18,
+   "detail": "Jonas will adjust his Slurm template to request appropriate GPU resources and throttle with a job array."
+  },
+  {
+   "title": "Jonas to send training script",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 25,
+   "detail": "Jonas will send Me his training script so logging and a test run can be set up."
+  },
+  {
+   "title": "Correct force units on Jonas's figures",
+   "kind": "open",
+   "owner": "Jonas",
+   "at": 21,
+   "detail": "Jonas's training curves plot forces in eV/angstrom; conversions to kJ/mol/nm (1 eV/angstrom = 964.85 kJ/mol/nm) may need fixing."
+  },
+  {
+   "title": "GPU usage report as weekly cron job",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 23,
+   "detail": "Me will set up the GPU usage report as a weekly cron job posted to the group chat."
+  }
+ ],
+ "summary": "A short corridor chat on Friday 4 September by the broken coffee machine. Jonas asks how many GPU hours the group used in August; Me has sacct numbers: about 4,100 group hours, of which roughly 2,900 were Jonas's, with much of the allocated GPU time idle because his training is bottlenecked on CPU-side data loading. Jonas asks whether his training could run on a smaller GPU; Me asks what the model's real peak memory is, proposes measuring it, and suggests more loader workers and job-array throttling instead of more cards. Me corrects Jonas on force units (1 eV/angstrom is 964.85 kJ/mol/nm, not the GROMACS default). Me promises to write a weekly per-person GPU usage script tonight, run it as a cron job, and add memory logging to Jonas's training script with a test run by Monday.",
+ "id": "2026-09-04-1230",
+ "title": "Corridor chat: broken coffee machine and GPU hours",
+ "kind": "corridor",
+ "threads": [
+  "gpu",
+  "ml",
+  "tools"
+ ],
+ "participants": [
+  "Jonas",
+  "Me"
+ ],
+ "related": [
+  "2026-09-01-1000",
+  "2026-09-02-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:03:37"
+}

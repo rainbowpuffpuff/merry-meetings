@@ -1,0 +1,208 @@
+{
+ "lines": [
+  {
+   "speaker": "Tomáš",
+   "text": "Oh good, you're here. The coffee machine ate my coin again, by the way."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, it's been doing that since Monday. I just hold the button down and pray."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] So, um, I wanted to catch you about the density profile figure — for the paper. You know, calcium density along z near the membrane."
+  },
+  {
+   "speaker": "Me",
+   "text": "The one with the huge peak at the headgroups and then basically nothing in the bulk?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly. The peak is, what, ten times the bulk value, so the bulk looks flat zero. I'd like a broken y-axis so you can see both."
+  },
+  {
+   "speaker": "Me",
+   "text": "Mm, I'd rather not. Broken axes are a bit frowned upon, people read them wrong. What about an inset with a zoom on the bulk region?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Like a small panel inside the main one?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, a little axes in the corner, same x, but the y range only covers the bulk. Or a log scale on y, if the values are all positive."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "They are, it's a density. Log might actually be nice, you'd see the depletion zone too. What would the units be?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd do number density in nm^-3, or mol per litre if you want it comparable to the bulk concentration. Just tell me which, and I'll set the axis label properly."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Let's say nm^-3 for the paper. And the z axis — I keep mixing units."
+  },
+  {
+   "speaker": "Me",
+   "text": "nm, distance from the bilayer centre, so zero is the middle of the membrane. The script already does that, we just have to say it in the caption."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good. Um, one more thing — the error bars. I showed the figure to Lenka yesterday and she asked what they actually are, and I, embarrassingly, wasn't a hundred percent sure."
+  },
+  {
+   "speaker": "Me",
+   "text": "For your membrane runs it's the standard error over the replicas. So for each condition you have, what, two or three independent trajectories?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Two for most, four for a couple of the salt concentrations."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK, so the shaded band is the standard deviation across those runs divided by the square root of the number of runs. It's the uncertainty of the mean, not the spread of the data itself."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Ah, that's the difference. So with two runs the error bar is basically the spread times, um, 0.7?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Divided by sqrt(2), so about 0.71, yeah. With two runs it's honestly a rough estimate, so don't over-interpret it."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Fair. And is that what Petra's ±0.02 in the NMR data is too?"
+  },
+  {
+   "speaker": "Me",
+   "text": "No — hers is an experimental uncertainty on the order parameter, per point, not an error over repeats. Different thing, we plot it as a band. Wait, actually, the alpha and beta carbons — are those carbons in the headgroup, or in the tails?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "In the headgroup, on the phosphate choline part. The glycerol backbone carries them, sort of — the alpha is the carbon next to the phosphate, beta next to the choline."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, thanks. OK so the plan for that figure is: log y or inset, nm^-3, error band as standard error over replicas, and Petra's ±0.02 where we overlay her numbers."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes. And, I mean, the deadline. Submission Monday the 23rd, and I still have the four supplementary figures to finish and my teaching is eating my week."
+  },
+  {
+   "speaker": "Me",
+   "text": "Tell you what — send me the data and which panels you want, and I'll take the supplementary figures off your hands. I can reuse the plotting script from the bulk set, it's mostly the same code."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Seriously? That would save me a day, maybe two."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's my job. Send me the trajectories' locations, or just the pickled data if the analysis is already done, and I'll start tonight."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I'll copy the analysis outputs to the shared folder this afternoon. And I'll rerun the binding counting on all trajectories like we said on the call with Petra."
+  },
+  {
+   "speaker": "Me",
+   "text": "Perfect. I'll ping you when the drafts are on Git, and you can just check axis labels and captions."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks, really. OK, I have to run to the lab. Coffee still owes me a coffee, though."
+  },
+  {
+   "speaker": "Me",
+   "text": "Add it to the list. Good luck with the teaching!"
+  }
+ ],
+ "sections": [
+  {
+   "title": "Broken axis request",
+   "at": 2,
+   "detail": "Tomáš asks for a broken y-axis on the calcium density profile; Me proposes an inset or a log scale instead."
+  },
+  {
+   "title": "Units and axis labels",
+   "at": 7,
+   "detail": "They settle on number density in nm^-3 and z in nm from the bilayer centre, with a clear caption."
+  },
+  {
+   "title": "Error bars explained",
+   "at": 10,
+   "detail": "Me explains the error bars are standard errors over replicas, distinct from Petra's experimental ±0.02."
+  },
+  {
+   "title": "Deadline help",
+   "at": 22,
+   "detail": "With the 23 November deadline looming, Me offers to take over the supplementary figures."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Rework density profile figure",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 6,
+   "detail": "Me will redo the density profile with an inset or log y-axis instead of a broken axis, in nm^-3 with z in nm from the bilayer centre."
+  },
+  {
+   "title": "Take over supplementary figures",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 23,
+   "detail": "Me offers to build the four supplementary figures for the paper, starting tonight from the existing plotting script."
+  },
+  {
+   "title": "Copy analysis outputs to shared folder",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 25,
+   "detail": "Tomáš will place the analysis outputs on the shared folder this afternoon."
+  },
+  {
+   "title": "Rerun binding counting on all trajectories",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 25,
+   "detail": "Tomáš will rerun the binding counting on all membrane trajectories, as agreed with Petra."
+  },
+  {
+   "title": "Log scale vs inset choice",
+   "kind": "open",
+   "owner": "",
+   "at": 8,
+   "detail": "It is not finally settled whether the density profile uses a log y-axis or an inset for the bulk region."
+  },
+  {
+   "title": "Overlay Petra's NMR uncertainty band",
+   "kind": "decided",
+   "owner": "",
+   "at": 20,
+   "detail": "Petra's ±0.02 experimental uncertainty will be shown as a band where the NMR order parameters are overlaid."
+  }
+ ],
+ "summary": "A short corridor chat by the broken coffee machine on 6 November about figure details for the paper targeted for 23 November. Tomáš wanted a broken y-axis on the calcium density profile because the headgroup peak dwarfs the bulk; Me argued against it and proposed a log y-axis or an inset zooming on the bulk, with number density in nm^-3 and z in nm from the bilayer centre. Me explained that the error bars are standard errors over replicas (two runs for most conditions, four for some salt concentrations), distinct from Petra's experimental ±0.02. Me asked what the headgroup alpha and beta carbons are, and Tomáš explained they sit on the choline phosphate part of the headgroup. With the Monday 23 November deadline stressing him, Tomáš got Me to take over the four supplementary figures; Tomáš will copy the analysis outputs to the shared folder this afternoon and rerun the binding counting on all trajectories.",
+ "id": "2026-11-06-1130",
+ "title": "Corridor chat: error bars and a broken axis",
+ "kind": "corridor",
+ "threads": [
+  "paper",
+  "tools"
+ ],
+ "participants": [
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-10-30-1000",
+  "2026-11-05-1300"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:23:33"
+}

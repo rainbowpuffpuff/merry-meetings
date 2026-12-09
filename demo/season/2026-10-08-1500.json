@@ -1,0 +1,253 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Hi Marta! Can you hear us okay?"
+  },
+  {
+   "speaker": "Marta",
+   "text": "Loud and clear. Sorry, we had a fire drill in the building ten minutes ago, so I'm in the corridor with my laptop."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "As long as you can talk, we're happy. Thanks for making the time."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Hello from Prague. It's been grey all week here, so nothing to report on the weather."
+  },
+  {
+   "speaker": "Me",
+   "text": "Same, and the coffee machine on our corridor broke again this morning, so I'm running on tea."
+  },
+  {
+   "speaker": "Marta",
+   "text": "[laughs] The essential infrastructure. Okay, so, the plan for today is the ITC experiments on the POPS vesicles, right?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes. We wanted to align the calcium titrations you're planning with Tomáš's simulation work before you start."
+  },
+  {
+   "speaker": "Me",
+   "text": "Can I ask a basic question first? What does ITC actually measure? I keep seeing the abbreviation and I only know it's some calorimetry thing."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Isothermal titration calorimetry. You have the vesicles in the cell, and you inject small aliquots of calcium solution, and the instrument measures the heat absorbed or released per injection."
+  },
+  {
+   "speaker": "Me",
+   "text": "Directly in, um, joules per injection? Or is it a rate?"
+  },
+  {
+   "speaker": "Marta",
+   "text": "It gives you the heat per injection in microjoules, or actually the power it has to supply to keep the temperature constant. Integrating over each peak gives the heat of that injection."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And then you fit those heats to a binding model?"
+  },
+  {
+   "speaker": "Marta",
+   "text": "Exactly. The peaks get smaller as the binding sites saturate, and fitting the whole titration curve gives you a binding constant, an enthalpy and a stoichiometry. That's the part that would be nice to compare with your simulations."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "One thing to keep in mind: calcium binding to PS-containing vesicles can be endothermic, so it's entropy driven, dehydration of the headgroups."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Yes, that's what we expect, and honestly it's part of why I want the simulation side — interpreting an endothermic binding is not trivial."
+  },
+  {
+   "speaker": "Me",
+   "text": "What vesicles exactly? Same composition as Tomáš's membranes?"
+  },
+  {
+   "speaker": "Marta",
+   "text": "That's the plan, POPC with 20 percent POPS, extruded to about 100 nanometres. And I'd like to match the calcium concentrations to yours. What do you have in the simulations, in millimolar?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "So we have 128 lipids, 64 per leaflet, in a box with water and calcium chloride. I'd have to look up the exact ion counts... Me, do you remember the mM numbers?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I can compute it exactly, but roughly it's in the tens to low hundreds of millimolar range depending on the run. I'll pull the exact numbers from the topology files tonight and send them."
+  },
+  {
+   "speaker": "Marta",
+   "text": "That would help. I usually work with, say, 0.2 to 5 millimolar lipid and titrate calcium up to maybe 1 millimolar, so if you're far above that we should talk about ranges."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "This is the classic finite-box problem, though. In the simulation, a big fraction of the calcium binds to the membrane, so the bulk concentration is much lower than the total."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, that's the readout I built into the pipeline — I take the ion density far from the membrane and integrate it to get the bulk concentration instead of using the total."
+  },
+  {
+   "speaker": "Marta",
+   "text": "How far is 'far from the membrane' in your box?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The box is about ten nanometres tall with water in the middle, so I average over the central couple of nanometres, away from the headgroups. I'll show you a density profile plot, axes are position in nanometres and number density per cubic nanometre."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Okay. So if I understand, the number I should compare to my titration concentrations is that bulk number, not the total salt you put in."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly. And there's the other direction of the comparison: from your fit you get bound calcium per lipid as a function of free concentration, and that's what Tomáš computes directly from the trajectories."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, I count bound calcium per lipid by distance to the headgroups. We have full-charge and scaled-charge calcium, and the scaled charges bind much less, so I'd expect those two to bracket your experiment."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Interesting. If the experiment lands between the two models, that would be a nice result for both of us."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, quick terminology question — when you say vesicles, is that just, like, small balls of the membrane floating in solution?"
+  },
+  {
+   "speaker": "Marta",
+   "text": "[laughs] Yes, basically. Spherical lipid bilayers, so a closed membrane, same two leaflets as Tomáš's flat slab, just curved. We make them by extrusion through a membrane filter."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, good, then the comparison makes sense to me. One thing though — how many of those heating peaks do you get per experiment, and how repeatable is it? I'd want error bars on the plot."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Typically twenty to thirty injections per titration, and I'd do at least three repeats. The scatter between repeats is small if the vesicle preparation is the same batch."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "On our side we have two 200-nanosecond replicas per condition so far. I know that's not much, but we can extend if we agree it's worth it."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's see what the first comparison looks like. If the binding curves are close, two replicas with block-averaged error bars will do for now."
+  },
+  {
+   "speaker": "Marta",
+   "text": "So the plan from my side: I prepare the vesicles and run the calcium titrations over October, POPC with 20 percent POPS, and send you the raw heats and the fits when it's done."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And we send you binding curves from the simulations — bound calcium per lipid versus bulk concentration, with the full-charge and scaled-charge versions."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll put those together as binding-isotherm plots, millimolar on the x-axis and calcium per lipid on the y-axis, with the min-to-max band over the two replicas. I'll get you the bulk concentrations this week so you can sanity-check your ranges before you start."
+  },
+  {
+   "speaker": "Marta",
+   "text": "That would be great. If your bulk concentrations are all way above 1 millimolar, I can extend the titration range, but I'd rather know now."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Then let's reconvene in early November, once you have the first titrations and we have the curves. Thank you all, and Marta, good luck with the vesicle prep."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Thanks everyone. And Me — don't forget the numbers, otherwise I'm titrating blind."
+  },
+  {
+   "speaker": "Me",
+   "text": "Tonight, I promise. I'll email the millimolar values and the density-profile plot so we agree on how the bulk concentration is defined."
+  }
+ ],
+ "sections": [
+  {
+   "title": "What ITC measures",
+   "at": 6,
+   "detail": "Me asks a plain question about ITC and Marta explains heats per injection and the fitted binding constant, enthalpy and stoichiometry."
+  },
+  {
+   "title": "Matching concentrations",
+   "at": 14,
+   "detail": "Marta asks for the simulation calcium concentrations in mM to plan her titration range."
+  },
+  {
+   "title": "Total versus bulk concentration",
+   "at": 20,
+   "detail": "The Supervisor raises the finite-box problem and Me explains the bulk concentration readout from the ion density profile."
+  },
+  {
+   "title": "Plan and division of work",
+   "at": 34,
+   "detail": "Marta runs titrations in October, Me and Tomáš provide simulated binding curves, next call in early November."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send exact simulated calcium concentrations in mM",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me promises to compute the exact millimolar concentrations from the topology files and email them tonight."
+  },
+  {
+   "title": "Provide density-profile plot with bulk concentration definition",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me will send the ion density profile plot with position in nm and number density per nm3 on the axes."
+  },
+  {
+   "title": "Send simulated binding curves",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 37,
+   "detail": "Me will produce binding-isotherm plots of bound calcium per lipid versus bulk concentration in mM with replica min-to-max bands, full-charge and scaled-charge."
+  },
+  {
+   "title": "Run ITC calcium titrations in October",
+   "kind": "others",
+   "owner": "Marta",
+   "at": 34,
+   "detail": "Marta prepares POPC/20% POPS vesicles of about 100 nm and runs calcium titrations with at least three repeats, then sends raw heats and fits."
+  },
+  {
+   "title": "Decide on extending simulation replicas",
+   "kind": "open",
+   "owner": "",
+   "at": 33,
+   "detail": "Whether two 200 ns replicas per condition suffice or need extending is deferred until the first comparison of binding curves."
+  },
+  {
+   "title": "Reconvene in early November",
+   "kind": "decided",
+   "owner": "Supervisor",
+   "at": 39,
+   "detail": "The next call is set for early November after the first titrations and simulated curves are ready."
+  }
+ ],
+ "summary": "In a video call on 8 October, Marta explained ITC to Me: heats per microinjection of calcium into vesicles, fitted for a binding constant, enthalpy and stoichiometry, with binding to PS-containing vesicles expected to be endothermic. The vesicles are POPC with 20 percent POPS, extruded to about 100 nm, matching Tomáš's 128-lipid membrane simulations with full-charge and scaled-charge calcium. The Supervisor raised the finite-box problem of total versus bulk concentration, and Me described the pipeline readout that derives bulk concentration from the ion density far from the membrane. Marta asked for the simulation calcium concentrations in mM since her titrations go up to about 1 mM; Me promised the exact numbers and the density-profile plot tonight, and will later deliver simulated binding curves of bound calcium per lipid versus bulk concentration with replica bands. Marta will run the titrations during October with at least three repeats, and the group will reconvene in early November.",
+ "id": "2026-10-08-1500",
+ "title": "Collaboration call with Marta: planning ITC on POPS vesicles",
+ "kind": "collaboration",
+ "threads": [
+  "ecc",
+  "itc"
+ ],
+ "participants": [
+  "Marta",
+  "Supervisor",
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-10-06-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:19:33"
+}

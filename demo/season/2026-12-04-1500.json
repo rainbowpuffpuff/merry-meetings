@@ -1,0 +1,278 @@
+{
+ "lines": [
+  {
+   "speaker": "Filip",
+   "text": "So, thanks for making time on a Friday afternoon. I know the thesis registration deadline is coming and I still don't have a proper outline."
+  },
+  {
+   "speaker": "Me",
+   "text": "No problem, this is exactly the right moment. You've got the CaCl2 reanalysis more or less done and the first MgCl2 runs, so let's shape the whole thing. Walk me through what you're thinking."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, so the working title is 'Ion pairing in CaCl2 and MgCl2 solutions with scaled charges'. Chapter one, intro with the charge-scaling idea, the ECC stuff."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. And how do you split the results? Like, is it one chapter per salt, or one chapter per method?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Per salt, I think. So chapter three is the CaCl2 part, which is basically your 48 runs, the g(r), the PMF, the contact-pair fractions — showing full charges over-pair and cluster at 2 mol/kg and scaled charges reduce it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and that part is basically done, we just need to re-run the figures with the fixed axis labels. Then chapter four is MgCl2."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, with the caveat we talked about — water exchange around magnesium is so slow that in 200 nanoseconds you mostly see the solvent-shared structure, not contact pairs forming by actual exchange. So the chapter has to say timescale-limited somewhere prominent."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, the supervisor will ask about that anyway. One thing I keep running into in the membrane literature — what's an inner-sphere versus outer-sphere complex? Is that the same as contact pair and solvent-shared?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, exactly, it's the chemistry wording for the same thing. Inner-sphere means the ion and the magnesium are in direct contact, no water between them. Outer-sphere means at least one water molecule sits in between, so the coordination shells touch but the ions don't."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so a solvent-shared pair is an outer-sphere complex. And which one is MgCl2 forming, or not forming?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "With magnesium, almost nothing inner-sphere on our timescales. The water around Mg2+ exchanges on microsecond times, so the chloride has to wait for a water to leave first — it basically never happens in 200 nanoseconds. What we do see is outer-sphere, solvent-shared and then fully separated."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that's a nice sentence for the intro, actually. Should I use the chemistry terms in the figure labels, or the MD shorthand?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um — maybe both? Like 'contact ion pair (inner-sphere)' once in the text and then pick one for the figures. Lenka will hunt me down if the units aren't clean, so whatever we do, the axes have to be consistent."
+  },
+  {
+   "speaker": "Me",
+   "text": "Agreed. All the MgCl2 radial distribution functions will be r in nanometres, PMF in kJ per mole, same as the CaCl2 ones. I'll put the bin width and frame count in the legend like we did after your noisy-RDF thing."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That helped a lot, by the way. With 0.005 nanometre bins and every saved frame the curves are much smoother. Still almost flat Mg-Cl contact peak, but that's real."
+  },
+  {
+   "speaker": "Me",
+   "text": "So that brings up the big question for the thesis. How many MgCl2 runs do we actually need, and how long, so that contact pairs ever form in a defensible way?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "From our corridor estimate — you said about 50 GPU hours per microsecond — to see real water exchange around magnesium we'd need microsecond runs, right? For at least one concentration."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah. My rough plan: keep the 200-nanosecond production set at all concentrations and scalings for the statistics chapter, and then add a smaller set of long runs — maybe just 0.5 mol/kg, full and 0.75 scaled, two replicas each, one microsecond apiece."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's four microseconds, so about 200 GPU hours on top?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Something like that, yes, plus a safety margin for restarts, so budget 250. The boxes are small, the new GPUs do one 200-nanosecond run in about four hours, so a microsecond is roughly twenty hours per replica."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Can I actually use that much? Like, how many GPU hours am I allowed — is there still the two-GPUs-per-person rule during the day?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The fair-use rule says at most two GPUs per person during working hours, but overnight and on weekends the nodes are mostly empty, so a self-resubmitting job can grab whatever's free then. Realistically you'd get the four long runs done in about a week of wall time."
+  },
+  {
+   "speaker": "Filip",
+   "text": "What about the maintenance? Radek said something about mid-December, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, the fourteenth to the eighteenth, and they drain the queue from the thirteenth. So anything we submit before that has to be able to stop and come back. I'll set up the long runs so they checkpoint every fifteen minutes and resubmit themselves with a Slurm dependency when they hit the time limit."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So they'd survive a node reboot?"
+  },
+  {
+   "speaker": "Me",
+   "text": "As long as the checkpoint file lands on the project space and not only on node-local scratch, yes — that's the bit I'll be careful about. GROMACS restarts from the .cpt with minus-cpi and just carries on. We learned that the hard way with the September storage outage."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. So the plan would be: I finish the 200-nanosecond MgCl2 set for all concentrations first, then the microsecond runs go in over Christmas when nobody else is queueing?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. Submit the long ones maybe the tenth or eleventh of December, let them checkpoint through the maintenance, and by early January you have four microseconds of MgCl2."
+  },
+  {
+   "speaker": "Filip",
+   "text": "And the analysis pipeline handles the longer trajectories fine? Reading every frame of a microsecond — that's, what, ten thousand frames if we write every 100 picoseconds?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Five thousand frames per run at 100 picosecond output, and MDAnalysis will chew through that in a few minutes per replica. We'll stage to local scratch and only copy the compressed xtc back, or Radek will have words with us about the quota again."
+  },
+  {
+   "speaker": "Filip",
+   "text": "[laughs] Fair. Okay, so structure: chapter one intro, chapter two methods — the models, the scaling, the simulation details and the pipeline?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, and put the pipeline description in chapter two properly, the Git repo, the Slurm templates, the analysis package. Examiners like seeing that a master's student built on real infrastructure, and you did extend it yourself for magnesium."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I did, mostly. [laughs] You wrote the ugly parts. So chapter three CaCl2 results, chapter four MgCl2 results with the long runs, and a short chapter five comparing the two — why calcium pairs and magnesium doesn't."
+  },
+  {
+   "speaker": "Me",
+   "text": "That comparison is actually the heart of the thesis, so give it room. Same water model, same scaling factors, same analysis — the only difference is the cation, so the comparison is clean."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Should I also include the structure-factor thing, like Yusuf talked about? Computing S(q) from the g(r)?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Maybe as an outlook paragraph rather than a chapter — I'm computing the CaCl2 ones for him anyway, and if it works cleanly you can borrow the script. Don't promise it in the table of contents before we know the transform is stable at low q."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay, good. Um — timeline-wise, when do I need to give you a first draft chapter?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Get me chapter one and the methods skeleton by mid-January and I'll review them — I'm not your examiner, but I can check the technical details, units, run counts, all of that. The supervisor should see the same draft a week later."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That would really help. And the MgCl2 figures for the 200-nanosecond set — should those be final before Christmas?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Aim for drafts, yes. RDFs with error bars over replicas, PMFs, coordination numbers, and the contact-pair fraction table with the caveat about the timescale. I'll send you the updated plotting script tonight so the legend and units are automatic."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Perfect. And I'll write down the inner-sphere, outer-sphere definitions properly for the intro so we use the terms consistently."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good. So, to recap: you finish the short-run analysis and draft figures by Christmas, I set up the self-resubmitting long runs before the maintenance and review your first chapter in January, and the microsecond data lands in the new year."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's it. Thanks — this made it much less scary. I'll send you the outline document by Monday."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sounds good, send it and I'll comment before the Tuesday meeting. Now let's go before the coffee machine eats another of my coins."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Thesis outline",
+   "at": 2,
+   "detail": "Filip presents the CaCl2 versus MgCl2 thesis structure, one results chapter per salt plus a comparison chapter."
+  },
+  {
+   "title": "Chemistry terms and units",
+   "at": 6,
+   "detail": "Me asks about inner- and outer-sphere complexes; Filip explains them and the pair agree on consistent figure units and labels."
+  },
+  {
+   "title": "Long runs and GPU budget",
+   "at": 15,
+   "detail": "They plan four one-microsecond MgCl2 runs at 0.5 mol/kg, about 250 GPU hours, running over Christmas on the new GPUs."
+  },
+  {
+   "title": "Maintenance-proof jobs and January review",
+   "at": 20,
+   "detail": "Me promises checkpointing self-resubmitting Slurm jobs that survive the December maintenance, plus a January review of Filip's first chapter."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Set up self-resubmitting long MgCl2 runs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Me will configure the microsecond MgCl2 runs to checkpoint every fifteen minutes and resubmit through Slurm so they survive the 14-18 December maintenance."
+  },
+  {
+   "title": "Send updated plotting script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 31,
+   "detail": "Me promises to send the plotting script tonight with automatic legend bin width, frame count and correct units."
+  },
+  {
+   "title": "Review chapter one and methods skeleton",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 29,
+   "detail": "Me will review Filip's first chapter and methods skeleton by mid-January, checking units, run counts and technical details."
+  },
+  {
+   "title": "Send thesis outline document",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 33,
+   "detail": "Filip will send the outline document by Monday so Me can comment before the Tuesday meeting."
+  },
+  {
+   "title": "Finish 200 ns MgCl2 figures as drafts",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 31,
+   "detail": "Filip will produce draft RDFs, PMFs, coordination numbers and contact-pair fraction tables with replica error bars before Christmas."
+  },
+  {
+   "title": "GPU hour allowance for Filip",
+   "kind": "open",
+   "owner": "",
+   "at": 17,
+   "detail": "Exact GPU-hour allocation for Filip's long runs is informal: two GPUs during working hours, with overnight and weekend idle capacity absorbing the rest."
+  },
+  {
+   "title": "Decided long-run design",
+   "kind": "decided",
+   "owner": "",
+   "at": 16,
+   "detail": "Four one-microsecond runs at 0.5 mol/kg MgCl2, full charges and 0.75 scaling, two replicas each, roughly 250 GPU hours."
+  },
+  {
+   "title": "Structure factor section",
+   "kind": "open",
+   "owner": "",
+   "at": 27,
+   "detail": "Whether to include computed S(q) in the thesis stays an outlook paragraph pending a stable Fourier transform at low q."
+  }
+ ],
+ "summary": "In a Friday afternoon one-to-one, Filip and Me sketched the master's thesis 'Ion pairing in CaCl2 and MgCl2 solutions with scaled charges': an intro, a methods chapter covering the pipeline Filip extended, one results chapter per salt, and a comparison chapter on why calcium forms contact pairs while magnesium does not. Me asked what inner- and outer-sphere complexes are; Filip explained they map onto contact and solvent-shared pairs, and magnesium stays outer-sphere on their timescales. They decided on four one-microsecond MgCl2 runs at 0.5 mol/kg (full and 0.75 scaled charges, two replicas each, about 250 GPU hours) on the new GPUs, respecting the two-GPU fair-use rule but exploiting idle nights and weekends. Me promised self-resubmitting, checkpointing Slurm jobs that survive the 14-18 December maintenance with checkpoints on project space, an updated plotting script tonight, and a January review of chapter one and the methods skeleton; Filip will send the outline by Monday and draft figures before Christmas. The structure-factor idea stays an outlook paragraph until Me confirms the low-q transform is stable.",
+ "id": "2026-12-04-1500",
+ "title": "Filip and Me: plans for the master's thesis",
+ "kind": "student",
+ "threads": [
+  "onboard",
+  "cacl2"
+ ],
+ "participants": [
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-11-17-1400",
+  "2026-12-03-1630"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:59:21"
+}

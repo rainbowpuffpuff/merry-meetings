@@ -1,0 +1,247 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "So, before we start — is that machine behaving today, or did it flood the corridor again?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "It made something that was half coffee, half steam. I gave up and used the kettle."
+  },
+  {
+   "speaker": "Me",
+   "text": "Classic. Okay, I wanted to go through your osmotic coefficient setup, because I'm going to be running the next round and I should actually understand what we're computing."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ask away."
+  },
+  {
+   "speaker": "Me",
+   "text": "First, the basic question: what actually is an osmotic coefficient? I keep nodding along when you say it."
+  },
+  {
+   "speaker": "Ana",
+   "text": "So, for an ideal solution the osmotic pressure is just proportional to the number of solute particles. Real solutions deviate, and the osmotic coefficient, usually called phi, measures how far off you are — phi of one is ideal."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so it's like an activity correction for the solvent side?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Exactly, it's tied to the solvent activity. Experimentally people get it from vapour pressure or isopiestic measurements. In the simulation we build a box where ions are confined to one region by semipermeable walls."
+  },
+  {
+   "speaker": "Me",
+   "text": "Semipermeable meaning water passes but ions don't?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes — flat-bottom potentials that push ions back but let water through. Then the water flows until the pressure balances, and the pressure difference across the wall gives you the osmotic pressure, and from that phi."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that I can picture. And this is one of your fit targets alongside the densities?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, densities and osmotic coefficients at several concentrations. Now, the practical question — the first round. How many of the sixty simulations actually finished?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Fifty-eight. Two of them died on that node with the faulty GPU — sacct shows them failing after about three nanoseconds, same node both times."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ugh. So I'm missing two points in the training set?"
+  },
+  {
+   "speaker": "Me",
+   "text": "You don't have to be. I'll add an automatic retry to the array script — if a run exits nonzero, it resubmits itself once with a different node excluded. I can have that done tonight."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That would be great. And you're still staging everything to node-local scratch and copying back at the end?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, that's in the template since the storage outage, and the checkpoints sync hourly. Both failed runs had clean checkpoints, actually, so a straight restart with -cpi should work."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Perfect. So then we're at fifty-eight plus two reruns. Next thing I wanted to discuss is the likelihood, because I'm not sure how to put the simulation error in."
+  },
+  {
+   "speaker": "Me",
+   "text": "What's the error on one of these osmotic coefficients anyway? Is it just the standard deviation over some blocks?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's what I wanted to ask you, actually — are the errors you're putting in the tables block averages? Because if the noise is correlated in time, a naive standard error would be way too small."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good question. Right now the tables have the raw time series, so we can do block averaging properly — I'd estimate the correlation time from the ion-count time series near the wall and pick the block length from that."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's what we need. If sigma blocks, then the likelihood should be, um, the emulator prediction minus the data, over the combined uncertainty — emulator noise plus simulation noise."
+  },
+  {
+   "speaker": "Me",
+   "text": "And your emulator was off by about eight per cent on the osmotic coefficient in the leave-one-out check, right? That's bigger than the simulation noise probably."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Probably, yes. So the emulator error dominates and that's actually fine for now — I'll use the leave-one-out error as the emulator uncertainty term in the likelihood, at least for this round."
+  },
+  {
+   "speaker": "Me",
+   "text": "Makes sense. Do you want the errors in the same units as phi, so dimensionless, or —"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Dimensionless for phi, grams per cubic centimetre for density. And please make sure the table has a units column — I got bitten by a unit mismatch already once this month."
+  },
+  {
+   "speaker": "Me",
+   "text": "You and Lenka both. Yes, the new tables have a units column and the scripts assert the units when they read them."
+  },
+  {
+   "speaker": "Ana",
+   "text": "So for round two: I want to pick the new parameter points where the emulator is most uncertain and where the posterior says the data is most informative. Sigma was well constrained in the first try, epsilon barely at all."
+  },
+  {
+   "speaker": "Me",
+   "text": "How many runs are we talking? Because last time you were throttled at twenty concurrent jobs, and Radek was already a bit grumpy about the queue."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Sixty to seventy, same as before, maybe sixty-five. All in one job array with the twenty-percent throttle."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's fine with the retry logic. Each run is what, five nanoseconds again?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ten, actually, for the osmotic ones — the wall equilibration eats a few nanoseconds. Density ones stay at five."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, so roughly the same GPU budget. I'll also build you a status page — a little HTML page regenerated every hour from sacct, so you can see at a glance which of the sixty-five are running, done, or failed."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Oh, that would save me so much squinting at squeue. Can it link to the output tables for the finished ones?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I can link the per-run directories at least. I'll send you the retry-modified array script and the template tonight, and the status page by, let's say, early next week."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Deal. I'll prepare the round-two parameter points by then, so as soon as your script is ready we can launch. And thanks for the block-averaging offer — that's the bit I couldn't have done myself."
+  },
+  {
+   "speaker": "Me",
+   "text": "No problem. Send me the list of concentrations you want in round two and I'll fix the box sizes accordingly. Good time to stop? I have to catch Radek before he disappears."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, go. Thanks — this unblocked basically everything for the week."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Osmotic coefficient explained",
+   "at": 2,
+   "detail": "Ana explains phi as the deviation from ideal-solution osmotic pressure, measured in simulation with semipermeable flat-bottom walls confining ions while water passes."
+  },
+  {
+   "title": "Round one status and retries",
+   "at": 10,
+   "detail": "58 of 60 simulations finished, two failed on a faulty GPU node after ~3 ns; Me promises automatic retry logic in the array script."
+  },
+  {
+   "title": "Noise and the likelihood",
+   "at": 18,
+   "detail": "Discussion of block averaging for correlated simulation errors and how emulator and simulation uncertainty enter the Gaussian likelihood."
+  },
+  {
+   "title": "Round two planning and status page",
+   "at": 28,
+   "detail": "Plan for 60-65 new runs chosen where the emulator is uncertain, throttled at 20 concurrent, plus an Me-built HTML status page from sacct."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Add automatic retry to job array script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 13,
+   "detail": "Resubmit failed runs once, excluding the faulty node, and restart from checkpoints with -cpi."
+  },
+  {
+   "title": "Implement block averaging for simulation errors",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Estimate correlation time and produce block-average standard errors for the density and osmotic coefficient tables with a units column."
+  },
+  {
+   "title": "Build a run status page",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Hourly-regenerated HTML page from sacct showing running, done and failed jobs, linking to per-run directories."
+  },
+  {
+   "title": "Send updated array script and template tonight",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 36,
+   "detail": "Me promises the retry-modified Slurm array script and job template to Ana tonight."
+  },
+  {
+   "title": "Prepare round-two parameter points",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 36,
+   "detail": "Ana selects 60-65 new LJ parameter points where the emulator is most uncertain, epsilon being the poorly constrained one."
+  },
+  {
+   "title": "Emulator uncertainty in the likelihood",
+   "kind": "decided",
+   "owner": "Ana",
+   "at": 26,
+   "detail": "Ana will use the leave-one-out emulator error (about 8% on osmotic coefficient) as the emulator uncertainty term in the likelihood for this round."
+  },
+  {
+   "title": "Block length choice",
+   "kind": "open",
+   "owner": "",
+   "at": 22,
+   "detail": "The exact block length for averaging still needs the correlation-time estimate from the wall ion-count time series."
+  }
+ ],
+ "summary": "In this 1:1, Ana explained osmotic coefficients as deviations from ideal osmotic pressure measured with semipermeable flat-bottom walls, and Me confirmed 58 of 60 first-round simulations finished, with two failures on a faulty GPU node. Me promised to add automatic retry logic to the Slurm array script, keeping node-local scratch staging and hourly checkpoint syncs, and to implement proper block averaging with units-checked tables for the likelihood. Ana decided to use the leave-one-out emulator error (about 8% on the osmotic coefficient) as the emulator uncertainty term, with sigma already well constrained and epsilon the target of round two. They planned 60-65 new runs of 5-10 ns each, throttled at 20 concurrent jobs, and Me promised a sacct-based HTML status page by early next week plus the updated script tonight.",
+ "id": "2026-10-15-1400",
+ "title": "Ana and Me: osmotic coefficients and the job array",
+ "kind": "student",
+ "threads": [
+  "bayes",
+  "cluster"
+ ],
+ "participants": [
+  "Ana",
+  "Me"
+ ],
+ "related": [
+  "2026-09-24-0930",
+  "2026-10-13-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:24:32"
+}

@@ -1,0 +1,276 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Good morning everyone. So today is journal club, and Ana will present a paper on Bayesian calibration of force-field parameters. Please grab your coffee first if you need it."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Thanks. Um, so the paper is about calibrating Lennard-Jones parameters against experimental data using a Bayesian framework, which is, well, exactly what I'm trying to do with calcium. I'll keep it about thirty minutes and then discussion."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Thirty minutes, that's ambitious. [laughs]"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Okay, so the setup: they have a classical force field with a few parameters to tune, and reference data — densities, dielectric constants, things like that. They run simulations at parameter points, train a Gaussian-process emulator on those points, and then do MCMC on the emulator instead of the simulations themselves."
+  },
+  {
+   "speaker": "Ana",
+   "text": "The part I want to focus on is the model-discrepancy term. Because the emulator is only approximate, and the force field itself is wrong, they add a discrepancy function to the model output, so the likelihood becomes data equals emulator plus discrepancy plus noise."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, quick question — when you say the likelihood, the discrepancy is a function of the parameters too, or is it a fixed bias?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Good question. In the paper it's a Gaussian process with its own hyperparameters, so it's flexible, it can vary across parameter space. They regularise it so it doesn't just absorb all the misfit."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, okay. Because otherwise it could explain everything and the posterior would be garbage, right?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Exactly, that's the danger they discuss. If the discrepancy is too flexible, the parameters become unidentifiable."
+  },
+  {
+   "speaker": "Ana",
+   "text": "So the headline result: they calibrate, um, I think it was a two-component system, LJ sigma and epsilon for one species, and they show that with the discrepancy term the posterior is wider but more honest — the credible intervals actually cover held-out data."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Without it, the posterior is overconfident and it fails on validation points. Which is a bit scary for me, because my first posterior from two weeks ago has no discrepancy term at all."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Can I ask something basic? Sigma and epsilon — sigma is the size and epsilon the well depth, yes? I always mix them up."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, sigma is where the potential crosses zero, so effectively the size, and epsilon is the well depth, in kJ/mol in GROMACS."
+  },
+  {
+   "speaker": "Me",
+   "text": "So, MCMC diagnostics. What did they report? I mean, did they show effective sample size, R-hat, that kind of thing, or just trace plots?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "They report effective sample size per parameter and the rank plots. The ESS was a few thousand, I think, which for them was fine because the emulator is cheap."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, that's the nice part — once you have the emulator, sampling costs basically nothing. My question was going to be whether we should check that for my run of your posterior. How many samples did we have in the end, do you remember?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Um, four chains times twenty thousand after burn-in, I think. You ran it on the login node overnight."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, I'll compute the effective sample size and the R-hat this week and send you the numbers — it's a five-line script with the standard diagnostics library, I'll add it to the repo tonight."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That would be great, thanks."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Can I step in on the priors? What struck me in this paper — and it's true in general — is that the prior is where a lot of hidden choices live. They used uniform priors on sigma and epsilon over ranges chosen, I suspect, by looking at existing parameter sets. That's prior information pretending to be ignorance."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "How much does that matter in practice?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "A lot when the data barely constrain a parameter. If epsilon is only weakly identified, the posterior shape near the edges of the prior is just the prior reflected back at you. Ana, this is exactly your situation, no?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, unfortunately. Sigma came out well constrained, epsilon barely moved from the prior. So a prior sensitivity check is on my list for December, together with the discrepancy term."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Can I ask about the likelihood side? I'm thinking about the NMR order parameters. Could those enter the likelihood directly, or is the mapping too indirect?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "In principle yes — you'd need a forward model from parameters to simulated order parameters, and an experimental uncertainty. The paper only used thermodynamic data, but the framework doesn't care what the observable is."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Because for the headgroup alpha and beta carbons we have the experimental uncertainties, and they respond to bound charge, so they're really an indirect readout of the same ion parameters. It would be a way to tie your calcium parameters to what we measure."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's actually the plan for December — adding order-parameter response as a target. But, um, I have to admit I don't fully understand what the alpha and beta carbons are. Are those on the headgroup?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes — the alpha and beta carbons are the two carbons right next to the phosphate in the choline headgroup. When calcium binds, their order parameters change roughly in proportion to the bound charge, so people call the headgroup an electrometer."
+  },
+  {
+   "speaker": "Ana",
+   "text": "An electrometer, that's a nice word. Okay."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So, sorry, my question — could this same machinery tune machine-learned potentials? Instead of LJ sigma and epsilon you'd have, what, thousands of weights?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's the obvious problem — the parameter space is way too big for a GP emulator. You'd need dimension reduction first, or a different kind of surrogate."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "But people do hyperparameter tuning on the training setup, right? Learning rates, cutoff radius, the loss weights. That's maybe ten knobs, not thousands. Would a GP emulator handle ten dimensions?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ten dimensions, yeah, a GP can cope with that if the training points are well spread. The catch is each training point is a full training run of the network, which is, what, a day on a GPU?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "More like two days with my current patience settings. [laughs] And the committee idea — I use committees of models for uncertainty, so in a way I already have a poor man's discrepancy estimate."
+  },
+  {
+   "speaker": "Me",
+   "text": "If you ever want to try it, the practical bottleneck will be GPU hours, not the statistics. The new nodes are fast but the fair-use rule still caps you at two GPUs during working hours, so a sixty-point design in ten dimensions would take a while."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Fair point. Maybe start with the cutoff and the loss weights, that's four knobs. A little grid."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "It's a nice thought experiment, and there are groups doing Bayesian tuning of training hyperparameters — but for the force field itself, I agree with Ana, you need the dimension reduction first."
+  },
+  {
+   "speaker": "Ana",
+   "text": "So, to wrap up, what I take from the paper is: the discrepancy term is essential, my epsilon posterior is probably overconfident, and I should do the prior sensitivity check before trusting anything. Questions?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "One last small thing — when you plot the posteriors, please label the axes in kJ/mol for epsilon and nm for sigma, not the raw GROMACS numbers. After the angstrom bug we're all sensitive about that."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Fair. I'll double-check the units in the plotting script."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can add a units assertion to the plotting script so it fails loudly if the axis says the wrong thing — same check I promised for my own plots after the angstrom bug. I'll push it tonight."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Thanks. So my December plan: discrepancy term, order parameters as a target, prior sensitivity."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And Ana, for the next round of simulations, remember the array throttling — twenty concurrent jobs, as agreed with Radek."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, with the percent-twenty in the template now, it's fine. Me added it, it works."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. Then let's stop here — Jonas, you have a visitor talk next Thursday? No, sorry, that was Ingrid last week. We'll sort the schedule by email. Thanks, Ana, that was a good pick."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Presentation of the paper",
+   "at": 1,
+   "detail": "Ana presents a paper on Bayesian calibration of force-field parameters using a Gaussian-process emulator and a model-discrepancy term in the likelihood."
+  },
+  {
+   "title": "MCMC diagnostics",
+   "at": 8,
+   "detail": "Me asks about MCMC diagnostics and effective sample size and offers to compute ESS and R-hat for Ana's first posterior."
+  },
+  {
+   "title": "Priors and NMR data",
+   "at": 18,
+   "detail": "The Supervisor warns about hidden choices in priors given Ana's weakly constrained epsilon, and Lenka asks whether NMR order parameters can enter the likelihood."
+  },
+  {
+   "title": "ML potentials and wrap-up",
+   "at": 27,
+   "detail": "Jonas asks whether the machinery could tune machine-learned potentials; discussion of parameter-space size, GPU cost and December plans."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Compute MCMC diagnostics for Ana's posterior",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 11,
+   "detail": "Me will compute effective sample size and R-hat for Ana's first posterior and add the diagnostic script to the repo tonight."
+  },
+  {
+   "title": "Add units assertion to plotting script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 36,
+   "detail": "Me will add a units check to the plotting script so wrong axis units fail loudly, as promised after the angstrom bug."
+  },
+  {
+   "title": "Ana's December work plan",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 38,
+   "detail": "Ana will add a model-discrepancy term, the order-parameter response as a target, and a prior sensitivity check in December."
+  },
+  {
+   "title": "Prior sensitivity for weakly constrained epsilon",
+   "kind": "open",
+   "owner": "Ana",
+   "at": 21,
+   "detail": "How much the epsilon posterior is driven by the prior remains unresolved until the sensitivity check is done."
+  },
+  {
+   "title": "Bayesian tuning of ML potentials",
+   "kind": "open",
+   "owner": "Jonas",
+   "at": 29,
+   "detail": "Whether the Bayesian machinery can be applied to ML-potential training knobs is left as an open idea, limited by GPU cost."
+  },
+  {
+   "title": "Array throttling for simulation rounds",
+   "kind": "decided",
+   "owner": "Ana",
+   "at": 39,
+   "detail": "Ana's future Slurm arrays will keep the percent-twenty throttle in the template, as agreed with Radek."
+  },
+  {
+   "title": "Label posterior plots in physical units",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 35,
+   "detail": "Ana will label epsilon axes in kJ/mol and sigma axes in nm in her posterior plots."
+  }
+ ],
+ "summary": "At the journal club on 19 November, Ana presented a paper on Bayesian calibration of force-field parameters with a Gaussian-process emulator and a model-discrepancy term, noting that her own first posterior (from 10 November, sigma well constrained, epsilon barely) lacks such a term and may be overconfident. Me asked about MCMC diagnostics and effective sample size and promised to compute ESS and R-hat for Ana's four-chain, twenty-thousand-sample posterior and add the diagnostics script to the repo tonight, plus a units assertion in the plotting script following the angstrom bug. The Supervisor stressed that priors are hidden choices that dominate weakly identified parameters like epsilon, and Lenka proposed NMR headgroup order parameters as an additional likelihood target, which Ana plans to add in December along with a discrepancy term and a prior sensitivity check. Jonas asked whether the same machinery could tune machine-learned potentials; the group concluded thousands of weights are infeasible for a GP emulator, though a handful of training hyperparameters might work if GPU cost under the fair-use two-GPU limit allowed it. The Supervisor reminded Ana to keep the twenty-concurrent-job throttle in her Slurm arrays, which Me had already added to the template after the 13 November queue incident.",
+ "id": "2026-11-19-1000",
+ "title": "Journal club: Bayesian calibration of force fields",
+ "kind": "journal_club",
+ "threads": [
+  "bayes"
+ ],
+ "participants": [
+  "Ana",
+  "Jonas",
+  "Lenka",
+  "Me",
+  "Supervisor"
+ ],
+ "related": [
+  "2026-11-13-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:44:26"
+}

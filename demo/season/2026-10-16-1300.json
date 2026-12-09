@@ -1,0 +1,219 @@
+{
+ "lines": [
+  {
+   "speaker": "Radek",
+   "text": "Oh, it's you. I was going to email you this morning anyway."
+  },
+  {
+   "speaker": "Me",
+   "text": "Uh oh. Is it the coffee machine or the cluster? Please don't say both."
+  },
+  {
+   "speaker": "Radek",
+   "text": "The cluster. Your project space hit the disk quota last night. Jobs started failing around eleven because they couldn't write."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah. Yeah, that's me. The CaCl2 trajectories — I've got 32 of the 48 runs done now, 200 nanoseconds each, and I kept the raw output as well."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Raw output. You mean the full-precision files with velocities and a frame every... what was it?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Every 1 ps in some of them, the earlier ones. The first 16 runs from September, I wrote frames way too often because I was being paranoid."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Right. Two terabytes of paranoia. Look, for radial distribution functions you don't need any of that."
+  },
+  {
+   "speaker": "Me",
+   "text": "So, trjconv to compressed xtc, dump the velocities, and write, what, a frame every 10 ps?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Exactly. Compressed xtc, no velocities, a frame every 10 picoseconds is plenty for RDFs. The disk usage drops by orders of magnitude."
+  },
+  {
+   "speaker": "Me",
+   "text": "Makes sense — I mostly look at ion positions, and the ions barely move in a picosecond. But how many frames does an RDF actually need? I never really worked that out."
+  },
+  {
+   "speaker": "Radek",
+   "text": "You're the scientist, I just clean up after you. But surely it's a statistics thing — more independent frames, smoother g(r), right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, I mean it's just pair counting in distance bins. With four replicas, 200 nanoseconds, a frame every 10 picoseconds — that's 20,000 frames per run. That's already overkill for a curve with, say, 200 bins."
+  },
+  {
+   "speaker": "Radek",
+   "text": "So the 1-picosecond output was pure waste?"
+  },
+  {
+   "speaker": "Me",
+   "text": "For the RDFs, yes. The PMF comes straight from the same g(r), so that's covered too. I keep the full-resolution files only for a couple of runs, to check the coordination numbers and any water-exchange stuff."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. Keep a couple, delete the rest. And this is exactly why the shared project space is not a backup — you know we have no backups on project space, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I know, I know. You tell everyone at every opportunity."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Because every year someone learns it the hard way. Anyway — long term, once the runs are archived: tar them up."
+  },
+  {
+   "speaker": "Me",
+   "text": "Tar? Not just leave the directories?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Few big files instead of millions of small ones. The NFS metadata server hates you when you have 40,000 tiny files in a directory, and tar with gzip on top usually buys another factor of two or three."
+  },
+  {
+   "speaker": "Me",
+   "text": "How many files are we talking in my case?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Your project space currently has about 340,000 files. Mostly checkpoint files, per-frame logs, energy files from all the restarts after the storage outage in September."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ugh. The restarts. Twelve crashed runs, so I kept the old checkpoints and logs 'just in case'."
+  },
+  {
+   "speaker": "Radek",
+   "text": "'Just in case' is how we got here. Tar per run — one archive per simulation, named clearly, plus a small index file with the parameters. Then I can migrate you without the metadata server having a heart attack."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. So the plan: re-trajconv everything to compressed xtc, a frame every 10 ps, no velocities, keep two raw runs, delete the redundant checkpoints and logs, and tar the rest per run?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yes. And do the trjconv conversions on a compute node with local scratch, not on the login node over NFS — or I will hear about it from everyone else whose jobs slow down."
+  },
+  {
+   "speaker": "Me",
+   "text": "Fair. I'll write a small Slurm array job tonight that stages each trajectory to node-local scratch, converts, and copies only the xtc back. Can you bump my quota temporarily so I have room to work in?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "I'll give you a 500-gigabyte grace bump until the end of next week. After that, the quota goes back to normal and you'd better be under it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Deal. Cleanup done by Monday evening — I'll send you a list of the tar archives when it's finished."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. And, um, one more thing — is it true Jonas asked for six GPUs over Christmas 'because nobody else is using them'? The fair-use rule is two per person."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] I heard something like that. Tell him the queue answers to you, not to him."
+  },
+  {
+   "speaker": "Radek",
+   "text": "It always does. Okay — I've got a ticket about the coffee machine waiting. Again."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Quota exceeded",
+   "at": 0,
+   "detail": "Radek tells Me that the CaCl2 project space hit the disk quota overnight, causing jobs to fail."
+  },
+  {
+   "title": "Trajectory compression",
+   "at": 7,
+   "detail": "Radek recommends compressed xtc without velocities, a frame every 10 ps, which Me works out gives 20,000 frames per 200 ns run — plenty for RDFs."
+  },
+  {
+   "title": "Long-term storage",
+   "at": 17,
+   "detail": "Radek wants tar archives of few big files instead of ~340,000 small files, to spare the NFS metadata server."
+  },
+  {
+   "title": "Cleanup plan and promise",
+   "at": 22,
+   "detail": "Me promises a Slurm array job for the conversions and cleanup by Monday, and gets a temporary 500 GB quota bump."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Convert trajectories to compressed xtc",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Re-trajconv all CaCl2 trajectories to compressed xtc with a frame every 10 ps and no velocities, keeping two raw runs."
+  },
+  {
+   "title": "Write Slurm array job for conversions",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 24,
+   "detail": "Me promises a Slurm array job tonight that stages trajectories to node-local scratch, converts, and copies only the xtc back."
+  },
+  {
+   "title": "Delete redundant checkpoints and logs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Remove old checkpoints and logs from the September restarts, keeping only what is needed."
+  },
+  {
+   "title": "Tar archives per run with index file",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 19,
+   "detail": "One clearly named tar archive per simulation plus a small index file with the parameters."
+  },
+  {
+   "title": "Temporary quota bump",
+   "kind": "others",
+   "owner": "Radek",
+   "at": 25,
+   "detail": "Radek grants a 500 GB grace bump on the quota until the end of next week."
+  },
+  {
+   "title": "Cleanup finished by Monday",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me promises the cleanup done by Monday evening and will send Radek the list of tar archives."
+  },
+  {
+   "title": "RDF frame count",
+   "kind": "open",
+   "owner": "",
+   "at": 9,
+   "detail": "The exact number of frames an RDF needs was only roughly settled by Me's own estimate of bin statistics."
+  }
+ ],
+ "summary": "Friday 16 October, at the coffee machine: Radek tells Me that the CaCl2 project space hit the disk quota overnight, after 32 of the 48 runs finished. They agree to re-trajconv everything to compressed xtc with no velocities and a frame every 10 ps, which Me estimates gives about 20,000 frames per 200 ns run — plenty for g(r), the PMF and coordination numbers. Radek reveals the space holds about 340,000 files and asks for tar archives, few big files instead of millions of small ones, to spare the NFS metadata server, with no backups on project space. Me promises a Slurm array job staging to node-local scratch for the conversions, cleanup and tarring done by Monday evening, and gets a temporary 500 GB quota bump until the end of next week. Radek closes with a dry remark about Jonas requesting six GPUs against the two-GPU fair-use rule.",
+ "id": "2026-10-16-1300",
+ "title": "Corridor chat with Radek: quota exceeded",
+ "kind": "corridor",
+ "threads": [
+  "cluster",
+  "cacl2"
+ ],
+ "participants": [
+  "Radek",
+  "Me"
+ ],
+ "related": [
+  "2026-10-09-1130",
+  "2026-10-15-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:25:36"
+}

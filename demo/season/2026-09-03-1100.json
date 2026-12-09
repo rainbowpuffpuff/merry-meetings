@@ -1,0 +1,242 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "So, I thought we'd use this hour to go through your CaCl2 plan properly, before you submit anything. The plan you showed on Tuesday looked solid."
+  },
+  {
+   "speaker": "Me",
+   "text": "Thanks. Yeah, I mostly wanted to ask about the physics this time, because there's one thing I keep pretending I understand, and I don't."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Go on."
+  },
+  {
+   "speaker": "Me",
+   "text": "The electronic continuum correction. Everyone writes 'we scale the charges by 0.75', and I can run that, but what does it actually mean, physically?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "It's a mean-field way of adding electronic polarization. Water's electrons respond essentially instantly to any ion, they screen the ion's field, so the effective charge the other atoms feel is smaller than the formal one."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, and that's why the factor isn't arbitrary?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly. The screening is roughly one over the square root of the electronic dielectric constant of water, which is about 1.78 at optical frequencies. Square root of 1.78 is about 1.33, and one over that is about 0.75."
+  },
+  {
+   "speaker": "Me",
+   "text": "So 0.75 is not a fudge factor, it's basically one over root 1.78. That's, um, that's actually much cleaner than I thought."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, and it's why we like it as a comparison for the full-charge models. A fixed-charge model has no electronic polarization at all, so it tends to overbind everything."
+  },
+  {
+   "speaker": "Me",
+   "text": "Which brings me to the design question Ana raised on Tuesday, why four scalings instead of two."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "With full charges at 1.0 and, say, only 0.75, you get two points, and you can't tell whether anything in between behaves linearly. With 1.0, 0.85, 0.80 and 0.75 you get a trend."
+  },
+  {
+   "speaker": "Me",
+   "text": "So it's about seeing a response to the charge, not just endpoints."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Right. If contact pairing drops smoothly as you scale down, that's a physical statement. If it jumps between 0.85 and 0.80, that's also a statement, just a stranger one."
+  },
+  {
+   "speaker": "Me",
+   "text": "And the three concentrations, 0.5, 1.0 and 2.0 mol/kg, same logic?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Same logic. Ion pairing is concentration dependent, and at high concentration you may see crowding effects, small clusters, that are absent when the solution is dilute. Three concentrations x four scalings is a small grid, but it tells a story."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. The other thing I wanted to defend properly is the replicas. Ana also hinted at this, why four times 200 instead of one long run."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Because one trajectory gives you no honest error bar. Four independent runs with different starting configurations, different velocities, and you can put standard errors on everything, the RDF, the pair fractions."
+  },
+  {
+   "speaker": "Me",
+   "text": "And 200 ns is enough, for the things we measure?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Ion-pair lifetimes are short, nanoseconds to tens of nanoseconds at most, so 200 ns samples many association and dissociation events. The risk is slow collective things like clustering at 2 mol/kg, so keep an eye on block averaging there."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can do block averaging on the contact-pair fraction per replica, that's cheap. Um, one chemistry thing, when you say solvent-shared pair, that literally means one water molecule sitting between the calcium and the chloride?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Literally that. Contact pair, calcium and chloride touch. Solvent-shared, one water in between. Solvent-separated, two or more. In the RDF you see them as peaks, contact near 0.27 nm and the shared one around 0.5 nm."
+  },
+  {
+   "speaker": "Me",
+   "text": "So I classify each pair by distance cutoffs, using those minima between the peaks as the boundaries. That I can automate."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Please do, and the fractions over time, plus coordination numbers. What exactly are you integrating for a coordination number, do you remember?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Four pi r squared times rho times g(r), integrated up to the first minimum. Number of chlorides, or waters, in the first shell around a calcium."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And the potential of mean force, minus kT ln g(r). At room temperature kT is about 2.48 kJ/mol, so a factor of e in g(r) is about 2.5 kJ/mol in the well depth."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's a nice sanity check, I'll write it in the analysis notebook. Units, that's actually the thing I wanted to flag for you."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes?"
+  },
+  {
+   "speaker": "Me",
+   "text": "MDAnalysis returns distances in angstrom, so I have to divide by ten everywhere to get nanometres. I'll put the conversion in one place in the package, not scattered through scripts, so it can't go wrong twice."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, and be strict about it: r in nm, PMF in kJ/mol, every axis labelled, error bars as standard error over the four replicas. I want to be able to read any figure without asking you what's on it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Understood. I'll add a check in the plotting functions that fails if the axis limits look like angstroms, contact peak at 2.7 instead of 0.27 is the kind of thing I want the script to catch, not a reader."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's slightly paranoid and completely correct. Now, cost. How many GPU hours are we actually talking?"
+  },
+  {
+   "speaker": "Me",
+   "text": "About 10 hours per 200 ns run on one GPU, 48 runs, so 480 GPU hours. Small boxes, about 5 nm, roughly 4,000 waters, so it's cheap per run, it's just the number of them."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the queue situation Jonas complained about?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Two-day waits right now. I'm meeting Radek tomorrow to talk fair use and the GPU quotes, so I'll ask about submitting these as job arrays with a cap, maybe 12 running at a time, to be polite."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Do that. So, before you submit: send me a table of all 48 runs, concentration, scaling, replica, with a status column you keep updated."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll send you the table tonight, all 48 rows, and I'll add it to the Git repo so the status column stays live. Anything else before the first batch?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Just one thing, start with the 0.5 mol/kg batch, sixteen runs, and look at those before flooding the queue with the rest. If something in the setup is wrong, better to find out on a third of the budget."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the plan then. Table tonight, submit the first sixteen tomorrow after I've talked to Radek."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. And, um, if the coffee machine is still dead when you pass it, give it a thump, that usually buys us a week."
+  }
+ ],
+ "sections": [
+  {
+   "title": "ECC and charge scaling grid",
+   "at": 2,
+   "detail": "Me asks what the electronic continuum correction means and the Supervisor explains electronic screening and the 1/sqrt(1.78) = 0.75 factor."
+  },
+  {
+   "title": "Replicas and analysis plan",
+   "at": 12,
+   "detail": "Four independent 200 ns replicas justify honest error bars, and the analysis covers RDF, pair fractions, coordination numbers and PMF with block averaging."
+  },
+  {
+   "title": "Units and plotting discipline",
+   "at": 23,
+   "detail": "Me explains the angstrom-to-nm conversion pitfall and promises a single conversion point plus axis checks; the Supervisor insists on nm, kJ/mol and labelled axes."
+  },
+  {
+   "title": "Cost, queue and status table",
+   "at": 28,
+   "detail": "Me estimates 480 GPU hours, plans Slurm arrays capped politely, and promises a status table of all 48 runs, starting with the 0.5 mol/kg batch."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send table of all 48 runs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Me promises a table of all 48 runs with concentration, scaling, replica and a live status column, tonight, tracked in Git."
+  },
+  {
+   "title": "Meet Radek about fair use and GPU quotes",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 30,
+   "detail": "Me confirms tomorrow's meeting with Radek about fair use, GPU quotes and submitting the runs as throttled job arrays."
+  },
+  {
+   "title": "Submit first 16 runs at 0.5 mol/kg",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me will submit the sixteen 0.5 mol/kg runs first and check them before submitting the rest."
+  },
+  {
+   "title": "Centralise unit conversion and axis checks",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me will put the angstrom-to-nm conversion in one place in the package and add a plotting check that fails on angstrom-scale axes."
+  },
+  {
+   "title": "Block averaging on contact-pair fractions",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 11,
+   "detail": "Me will add block averaging of contact-pair fractions per replica, especially at 2.0 mol/kg where clustering may be slow."
+  },
+  {
+   "title": "Choice of four scalings and three concentrations",
+   "kind": "decided",
+   "owner": "",
+   "at": 8,
+   "detail": "The grid of 1.0/0.85/0.80/0.75 scalings and 0.5/1.0/2.0 mol/kg concentrations stands, to resolve trends rather than endpoints."
+  }
+ ],
+ "summary": "In this 1:1 on 3 September, Me and the Supervisor went through the CaCl2 design before submission. The Supervisor explained the electronic continuum correction as mean-field electronic screening, with the 0.75 scaling coming from one over the square root of water's electronic dielectric constant of about 1.78. They confirmed the grid of four charge scalings and three concentrations to resolve trends, and four 200 ns replicas per condition for honest standard-error bars, with lifetimes short compared to 200 ns. The analysis will cover Ca-Cl RDFs (contact peak near 0.27 nm), contact versus solvent-shared pair fractions, coordination numbers and PMFs with kT about 2.48 kJ/mol at 298 K. Me flagged the angstrom-versus-nm pitfall and will centralise the conversion and add plotting checks; the cost is about 480 GPU hours (48 runs at about 10 hours each). Me promised a status table of all 48 runs tonight, will meet Radek tomorrow about fair use and GPU quotes, and will submit the sixteen 0.5 mol/kg runs first before committing the full budget.",
+ "id": "2026-09-03-1100",
+ "title": "1:1 with supervisor: designing the CaCl2 ion-pairing runs",
+ "kind": "one_on_one",
+ "threads": [
+  "cacl2"
+ ],
+ "participants": [
+  "Supervisor",
+  "Me"
+ ],
+ "related": [
+  "2026-09-01-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:02:07"
+}

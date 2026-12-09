@@ -1,0 +1,296 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Okay, let's do the final pass. We submit at four, so we have about three hours of buffer."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I brought a cake for after, so nobody panic — sugar first, typos second."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] I've been finding typos since breakfast, so I'm already deep in the panic phase."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Figure one first. Me, you exported these from the shared script last night, yes?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, all four figures re-exported from the one matplotlib script in the repo, so they're consistent. Axes are in kJ/mol for the PMFs and nm for the distances."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good. I'm going through every distance axis anyway — after the angstrom bug in October I don't trust anything that says nm without checking."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Figure two is the headgroup order parameters versus calcium concentration. Alpha and beta carbons, compared with Petra's splittings."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "The error bars there — what are they, exactly? We should say it in the caption."
+  },
+  {
+   "speaker": "Me",
+   "text": "Standard error over the four replicas for the simulations, and for the NMR I propagated Petra's uncertainty — she quoted about plus or minus 0.02 on the splittings. I can spell that out in the caption."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Please do, reviewers always ask. And note that NMR gives magnitudes, so we plot the comparison with the sign convention stated once, clearly."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It's in the methods, but I'll add one sentence in the caption too, so nobody has to hunt for it."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Now, the methods. Me, one more time, because I want these numbers exactly right in the text: how many simulations and how much total simulated time are we stating?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sixteen membrane trajectories — that's two bilayer compositions, POPC and the four-to-one POPC-POPS mixture, full-charge and ECC calcium, four replicas each — five hundred nanoseconds each, so eight microseconds. Plus the forty-eight bulk CaCl2 runs, two hundred nanoseconds each, another nine point six microseconds. Sixty-four simulations, seventeen point six microseconds total."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Seventeen point six. Good, that matches the supplementary table. And the boxes?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Membrane systems are a hundred twenty-eight lipids, sixty-four per leaflet, with water and salt. The bulk ones are the small cubic boxes, around five nanometres, roughly four thousand waters."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Perfect. I'll put those numbers in the methods paragraph verbatim, no improvising."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Next: the data repository and the code availability statement. Where do we stand?"
+  },
+  {
+   "speaker": "Me",
+   "text": "There's a repository — I'll paste the DOI link into the manuscript once the files are final. The code statement points to the analysis pipeline and the plotting scripts, all under version control."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Does the repository actually have everything? Not just the figures — the input files too?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Let me check right now, I have the terminal open. The mdp files, the topology and the run scripts for all sixty-four simulations… yes, they're in there, plus the MDAnalysis scripts and the SQLite run database the table was generated from."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "What about the starting structures? The bilayer coordinates."
+  },
+  {
+   "speaker": "Me",
+   "text": "Included — the equilibrated starting gro files for each composition. I'll do one last listing before we submit to make sure nothing is missing, tonight if needed, but before four."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Trajectories themselves stay out, that's fine, the inputs plus scripts are what matters for reproducibility."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "One thing — in the caption for figure three, sorry to interrupt — 'serine-phosphate bridge'. Can you add half a sentence saying calcium coordinates the carboxylate of one POPS and a phosphate of another lipid? Reviewers from the NMR side won't guess."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, dumb question — carboxylate, that's the negatively charged COO end of the serine headgroup, right?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, exactly, the negatively charged carbon-oxygen-oxygen group. The thing calcium actually grabs."
+  },
+  {
+   "speaker": "Me",
+   "text": "Got it. I'll add that to the caption and the glossary sentence in the methods tonight — sorry, before four."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Um, I found another typo. Discussion, second paragraph, 'memebrane'. With two e's, like a membrane that went viral."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "[laughs] Better than the one I found this morning — 'clacium'. Twice."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Tomáš, you need to stop re-reading at some point, or you'll find typos in the reference list until midnight. One clean pass, then freeze it."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I know, I know. It's my first paper, I want it to be perfect."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "It is good. Genuinely. Now, suggested reviewers — we need, what, four or five names?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Important rule: only people none of us have co-authored with, including Petra, otherwise it looks cosy."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Agreed. Let's not discuss names out loud here — I'll e-mail you three a shortlist today, you reply with yes or no by two, and I'll fill in the form."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sounds good. And the cover letter — one page, summarising why scaled-charge calcium at membranes matters, and that the bulk and membrane data plus code are all available?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly that. I'll draft it after lunch and you all glance at it before four."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Distance axes… figure one nm, figure two is dimensionless order parameters, figure three nm, figure four nm and kJ/mol. All correct. I checked the supplement figures too."
+  },
+  {
+   "speaker": "Me",
+   "text": "The supplementary table — charge scaling and replica columns are in there, and the run times. I regenerated it from the database yesterday, so it matches what I said earlier."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Wait — one more thing, the abstract says 'sixteen membrane simulations'. Should it say sixteen trajectories or sixteen simulations?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Trajectories, since each is one continuous run. Change it in the abstract and anywhere else it appears."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can grep the LaTeX source for 'simulations' and flag every occurrence for Tomáš, I'll send you the list in half an hour."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks, that helps. I'll go through them one by one."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the acknowledgement — Petra's NMR data, Marta's discussions, the cluster team. I wrote that, just confirm I didn't forget anyone."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Add the funding numbers, I sent them to you Friday. Okay — remaining checklist: Me verifies the repository contents and sends the DOI link, Tomáš does the final typo pass and the wording fix, Lenka and I handle reviewers and the cover letter. Cake at four, or after the submission button?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "After. Reward, not consolation. It's a cheese cake, it can wait an hour in the fridge."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "If the portal eats the PDF like it ate my formatting last time, we might need the cake as consolation."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] It won't. Alright, I have to make a call before we finalize — everyone reconvene here at three thirty for the final upload, and we press submit together at four."
+  },
+  {
+   "speaker": "Me",
+   "text": "Works for me. I'll have the repository listing and the link ready by then."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Final pass through the figures",
+   "at": 4,
+   "detail": "The group checks all four re-exported figures, axis units and error bar definitions."
+  },
+  {
+   "title": "Methods numbers and repository",
+   "at": 10,
+   "detail": "Me states 64 simulations, 17.6 microseconds total, and confirms repository contents."
+  },
+  {
+   "title": "Typo hunt and wording",
+   "at": 28,
+   "detail": "Tomáš keeps finding typos; wording of 'simulations' versus 'trajectories' is fixed."
+  },
+  {
+   "title": "Reviewers, cover letter and submission plan",
+   "at": 33,
+   "detail": "Reviewer names are settled by e-mail only; the cover letter is drafted and submission is set for 4 pm with cake."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Add caption details on error bars and NMR sign convention",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 8,
+   "detail": "Me will spell out standard errors over four replicas and the NMR uncertainty in the figure two caption."
+  },
+  {
+   "title": "Verify repository contents before submission",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 19,
+   "detail": "Me double-checks that mdp files, topologies, run scripts, starting structures, analysis scripts and the SQLite run database are all in the repository, and pastes the DOI link into the manuscript."
+  },
+  {
+   "title": "Add carboxylate explanation to caption and methods",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 23,
+   "detail": "Me will add a half-sentence explaining the calcium–carboxylate–phosphate bridge before 4 pm."
+  },
+  {
+   "title": "Grep LaTeX for 'simulations' wording",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 38,
+   "detail": "Me will send Tomáš a list of every occurrence so 'trajectories' can be used where appropriate."
+  },
+  {
+   "title": "Final typo pass",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 29,
+   "detail": "Tomáš does one clean final pass for typos and the wording fix, then freezes the text."
+  },
+  {
+   "title": "Reviewer shortlist",
+   "kind": "others",
+   "owner": "Supervisor",
+   "at": 33,
+   "detail": "The Supervisor e-mails a shortlist of non-collaborators, with replies due by 2 pm."
+  },
+  {
+   "title": "Cover letter draft",
+   "kind": "others",
+   "owner": "Supervisor",
+   "at": 36,
+   "detail": "The Supervisor drafts the one-page cover letter for everyone to check before submission."
+  },
+  {
+   "title": "Submit at 4 pm",
+   "kind": "decided",
+   "owner": "",
+   "at": 40,
+   "detail": "The group reconvenes at 3:30 and presses submit together at 4 pm, with Lenka's cake after."
+  }
+ ],
+ "summary": "At the final paper meeting on Monday 23 November, the group made last checks before submitting at 4 pm. The methods state sixty-four simulations totalling seventeen point six microseconds: sixteen membrane trajectories (POPC and 4:1 POPC/POPS, full-charge and ECC calcium, four replicas, 500 ns each) plus forty-eight bulk CaCl2 runs (200 ns each). Me confirmed the repository contains all input files, topologies, starting structures, analysis scripts and the SQLite run database, and promised to send the DOI link, fix the figure two caption on error bars, add a carboxylate explanation, and grep the LaTeX for 'simulations' wording for Tomáš. Reviewer suggestions are to be settled by e-mail, only from people none of them have co-authored with. Lenka verified every distance axis says nm after the earlier angstrom bug, Tomáš did a final typo pass, and the Supervisor will draft the cover letter before the group submits together at four, followed by Lenka's cheese cake.",
+ "id": "2026-11-23-1300",
+ "title": "Paper submission: last checks",
+ "kind": "paper",
+ "threads": [
+  "paper",
+  "ecc"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-11-09-1000",
+  "2026-11-11-1300"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:26:37"
+}

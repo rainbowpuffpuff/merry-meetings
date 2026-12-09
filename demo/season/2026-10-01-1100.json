@@ -1,0 +1,232 @@
+{
+ "lines": [
+  {
+   "speaker": "Filip",
+   "text": "Hi, sorry I'm two minutes late, the tram was stuck somewhere behind the museum."
+  },
+  {
+   "speaker": "Me",
+   "text": "No problem, I just made coffee before the machine could break. So, your run crashed last night?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yeah. I got LINCS warnings and then the whole thing just blew up. I saved the log, it's here."
+  },
+  {
+   "speaker": "Me",
+   "text": "Let's look. Okay, so, 'LINCS WARNING: relative constraint deviation' — there are like forty of these in a row."
+  },
+  {
+   "speaker": "Filip",
+   "text": "And then the atoms moved more than half the box length and it stopped. Is the box really too small?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That message usually means constraints failed, not that the box is wrong. Let me check the mdp file you used."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Here. I copied the settings from one of the CaCl2 runs, but I changed the time step to 4 fs because I wanted it faster."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, that's part of it. Four femtoseconds only works with hydrogen mass repartitioning — did you set that up?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, no. I didn't know it was needed. I thought 4 fs was just… allowed."
+  },
+  {
+   "speaker": "Me",
+   "text": "With plain hydrogens and flexible bonds, 4 fs is too much and the constraints blow up. That's the classic LINCS recipe."
+  },
+  {
+   "speaker": "Filip",
+   "text": "And there's something else. I was embarrassed about it, but I skipped the energy minimisation. I built the box in the evening and just started mdrun."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Okay, that's the second half of the recipe then. If you start from an unminimised structure, the first steps have huge forces and constraints fail immediately."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So it's my fault, not GROMACS being weird."
+  },
+  {
+   "speaker": "Me",
+   "text": "GROMACS is being perfectly reasonable. So, two fixes: either go back to 2 fs without repartitioning, or keep 4 fs and add the mass repartitioning in pdb2gmx or with the proper flag in your setup."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Which do you do for the CaCl2 runs? Those have been fine, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Those are 2 fs, no repartitioning. Thirty-two of the forty-eight are done now, so yes, that setup is stable."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Then I'll do 2 fs too. Fewer things to change at once."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good call for a first run. And before the production, you need minimisation first, then NVT with a thermostat, then NPT with the barostat, and only then the real run."
+  },
+  {
+   "speaker": "Filip",
+   "text": "How long should each equilibration bit be? Is there a rule?"
+  },
+  {
+   "speaker": "Me",
+   "text": "For these small boxes, a hundred or two hundred picoseconds each is plenty. The point is to let pressure and temperature settle before you collect anything."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. And this is the MgCl2 system you set up for me — I want to look at Mg-Cl pairing, like your calcium stuff but with magnesium."
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly, same pipeline. Though from what you told me, magnesium behaves differently."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Very differently. The water around Mg2+ exchanges extremely slowly, on microsecond timescales. So Mg-Cl contact pairs hardly form on the timescales we usually simulate."
+  },
+  {
+   "speaker": "Me",
+   "text": "Wait, can you explain that in plain terms? What's a hydration shell, actually?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "So, it's the layer of water molecules that sit around an ion and coordinate to it. For calcium the water around it swaps in and out quickly, nanoseconds or faster, so a chloride can get in and form a contact pair."
+  },
+  {
+   "speaker": "Me",
+   "text": "And for magnesium?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "The magnesium holds its waters so tightly that a chloride basically has to wait for a water to leave, and that almost never happens in a short simulation. That's why the RDF might show almost no contact peak even if pairs exist in reality, just very slowly."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that's a big deal for how long the runs need to be. How many runs are we thinking for the MgCl2 part?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "I don't know yet. Maybe start with one concentration and four replicas like yours, and see if anything happens at all?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That sounds sensible. We can decide about longer runs once we see whether the Mg-Cl g(r) has any structure at all. One more thing — when you make that plot, check the axis units. MDAnalysis gives distances in angstrom, and I once labelled a contact peak as 2.7 nm when it was 0.27."
+  },
+  {
+   "speaker": "Filip",
+   "text": "[laughs] That was you? Lenka mentioned that. Okay, I'll be careful — divide by ten before plotting."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, please. So the plan: you rerun minimisation, NVT, NPT, then production at 2 fs, and I'll write you a short checklist for bringing up a new system, so this doesn't happen again."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That would be great. Can you also check my mdp files once before I submit?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, send them over tonight and I'll look before tomorrow. I'll also add the MgCl2 setup to the pipeline repo so it's versioned."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Perfect. I'll start the minimisation as soon as we're done. Thanks for not making me feel too stupid about skipping it."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Everyone does it once. I once had a box of sixty thousand waters explode because I forgot NVT. Okay — checklist tonight, mdp review, then we regroup next week."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Crash diagnosis",
+   "at": 2,
+   "detail": "Filip's run crashed with LINCS warnings; Me reads the log and finds repeated constraint deviations."
+  },
+  {
+   "title": "Root cause",
+   "at": 8,
+   "detail": "The crash came from a 4 fs time step without hydrogen mass repartitioning plus a skipped energy minimisation."
+  },
+  {
+   "title": "Magnesium chemistry",
+   "at": 16,
+   "detail": "Filip explains slow water exchange around Mg2+ and why Mg-Cl contact pairs barely form on short timescales."
+  },
+  {
+   "title": "Fix and plan",
+   "at": 18,
+   "detail": "They agree on 2 fs with a proper equilibration protocol, and Me promises a checklist and mdp review."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Write new-system checklist",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 31,
+   "detail": "Me promises a written checklist for bringing up a new simulation system: minimisation, NVT, NPT, then production."
+  },
+  {
+   "title": "Review Filip's mdp files",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Me will check Filip's mdp files before submission, tonight if possible."
+  },
+  {
+   "title": "Add MgCl2 setup to pipeline repo",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Me will version the MgCl2 setup in the group's pipeline repository."
+  },
+  {
+   "title": "Rerun MgCl2 system with equilibration",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 30,
+   "detail": "Filip will rerun minimisation, NVT and NPT equilibration, then production at a 2 fs time step."
+  },
+  {
+   "title": "Decide MgCl2 run count and length",
+   "kind": "open",
+   "owner": "",
+   "at": 27,
+   "detail": "Whether to run longer MgCl2 simulations depends on whether any Mg-Cl RDF structure appears in an initial set of four replicas."
+  },
+  {
+   "title": "Use 2 fs time step",
+   "kind": "decided",
+   "owner": "",
+   "at": 16,
+   "detail": "Filip will use a 2 fs time step without hydrogen mass repartitioning, matching the stable CaCl2 setup."
+  }
+ ],
+ "summary": "In a 1:1 on Thursday 1 October, Filip and Me debugged his crashed MgCl2 simulation, which had failed with dozens of LINCS warnings. The cause was a 4 fs time step without hydrogen mass repartitioning combined with a skipped energy minimisation; Filip decided to rerun at 2 fs with a proper protocol of minimisation, NVT and NPT equilibration. Filip explained that Mg2+ has a very tight hydration shell with water exchange on microsecond timescales, so Mg-Cl contact pairs hardly form in short simulations, and they provisionally planned one concentration with four replicas to start. Me warned about the angstrom-versus-nm axis issue in MDAnalysis plots and promised to write a new-system checklist, review Filip's mdp files tonight, and add the MgCl2 setup to the versioned pipeline repository.",
+ "id": "2026-10-01-1100",
+ "title": "Filip and Me: LINCS warnings and a blown-up box",
+ "kind": "student",
+ "threads": [
+  "onboard",
+  "cacl2"
+ ],
+ "participants": [
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-09-25-1000",
+  "2026-09-30-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:17:24"
+}

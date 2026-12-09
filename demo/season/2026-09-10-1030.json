@@ -1,0 +1,248 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "So, I managed to grab one of the last working coffee machines, sorry, the last working coffee spout on that thing. Ready to look at the POPS analysis?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, thanks for making time. I wanted to sit down properly before the bilayer runs pile up."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good. First, stupid question from the non-chemist: what actually is POPS? I know POPC is the one with the phosphatidylcholine head, but POPS keeps coming up and I just nod."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "No, it's a good question. POPS is phosphatidylserine. Same tail as POPC, one palmitoyl, one oleoyl chain, but the headgroup is serine instead of choline."
+  },
+  {
+   "speaker": "Me",
+   "text": "And why does that make it interesting for calcium? You said negative somewhere last time."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right. POPC is zwitterionic, so overall neutral, but POPS has a carboxylate group, COO minus, so the headgroup carries a net negative charge."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That negative charge means calcium doesn't just loosely associate like with POPC, it can actually bind, and even bridge two serines, or a serine and a phosphate on neighbouring lipids."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK, so it's a real binding site, not just electrostatics at the surface. That's why Marta is doing the calorimetry on vesicles with POPS in them?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly, that's the plan, the ITC. But for my part, I want to see where the calcium actually sits relative to the membrane. So the first thing I need is density profiles along the membrane normal."
+  },
+  {
+   "speaker": "Me",
+   "text": "So number density of calcium as a function of z, the coordinate perpendicular to the bilayer?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, calcium, and also the POPS headgroup atoms, the carboxylate carbons and the phosphates, so I can see whether the calcium sits on the carboxylate or the phosphate."
+  },
+  {
+   "speaker": "Me",
+   "text": "Makes sense. The tricky bit is the box. The bilayer diffuses in z during the run, right? So if we just histogram z coordinates from the trajectory, the two leaflet peaks smear out."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, I noticed that when I tried quickly, the peaks were broad and ugly. I was hoping you'd know the fix."
+  },
+  {
+   "speaker": "Me",
+   "text": "MDAnalysis can handle it. We do it per frame: make the bilayer whole, compute the centre of mass of the membrane, or just the phosphorus atoms, and shift all coordinates so that centre is at z equals zero, then bin."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Per frame, so every frame gets re-centred? That sounds expensive."
+  },
+  {
+   "speaker": "Me",
+   "text": "Not really, it's just coordinate transformations, no physics. For a 128-lipid system with 4,000 waters it's seconds per frame, and we only need every hundredth frame or so anyway."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good. And what about the leaflets? With POPS only in a mixture, do the two leaflets behave differently?"
+  },
+  {
+   "speaker": "Me",
+   "text": "They could, and since we centre on the whole membrane, asymmetry would actually show up, one peak fatter than the other. You're doing POPC/POPS 4:1, right, so about 26 POPS per leaflet?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, 64 lipids per leaflet, 128 total, and I kept the same composition in both leaflets so roughly 13 POPS per leaflet. Sorry, 4:1 means about 51 POPC and 13 POPS per leaflet."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK. And how many runs are we talking about? For the plots I mean."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "For now, two systems, pure POPC and the 4:1 mixture, each with full-charge calcium and the scaled-charge version. So four trajectories, each 200 nanoseconds."
+  },
+  {
+   "speaker": "Me",
+   "text": "Four is fine, but we should think about replicas at some point, otherwise the error bars will be, well, nothing. Same as we did for the salt solutions."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Agreed, later. First get the analysis right on these. What units should the density axis be in? I never know what reviewers want."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd do number density in nm minus 3 and z in nanometres, consistent with the rest of the group's plots. If you want mass density we can do kg per cubic metre but for ions, number density is clearer."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Number density is fine. Now a practical question: how much of the beginning do I throw away? Equilibration."
+  },
+  {
+   "speaker": "Me",
+   "text": "Rather than guess, we check. Plot the area per lipid over time, if it's drifted and flattened out, that's your equilibrated part. Same for the total calcium bound, or the density profile in blocks."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Block averaging, so split the run into chunks and see if the profile changes between chunks."
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. If the last 100 nanoseconds of blocks all agree within noise, you skip the first 100. If calcium keeps accumulating, you need longer."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That makes sense. Calcium binding could be slow, I suppose, especially if it has to shed its water shell first."
+  },
+  {
+   "speaker": "Me",
+   "text": "Is that the thing you mentioned, that the water around these ions doesn't like to leave? I remember you saying something at the whiteboard."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, dehydration is the slow step, that's why binding can take a while to equilibrate. Anyway, where should the script live? I don't want yet another version floating around like with my order parameter code."
+  },
+  {
+   "speaker": "Me",
+   "text": "Group repository, one shared script, with a small config file per system so you don't edit the code to change the trajectory path. And the same centring code can be reused for Filip's magnesium work later."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would be great. Can you do the first version? I can fill in the atom selections, I know which atoms I want, but the per-frame centring I'd mess up."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, I'll write the first version by Monday. Density profiles with per-frame centring, area per lipid over time, and the block check as an option. You send me the atom selections and one test trajectory."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Perfect. I'll send the selections today, the carboxylate carbon name and the phosphate phosphorus, and point you at one trajectory on the scratch disk."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good. And once the profiles look sane, we can extend it to the calcium residence times on the carboxylates, if that's something you want for the paper."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Definitely later, that's the interesting physics. OK, I have to run, Petra wrote back about the titration concentrations and I should answer before the afternoon."
+  },
+  {
+   "speaker": "Me",
+   "text": "Go. So to recap: I write the script by Monday, you send selections and a test trajectory today, and we meet again, what, early next week?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Tuesday at the group meeting, and we can look at the first plots right after. Thanks!"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sounds good. And if the coffee machine dies completely before then, we're switching to the kettle in the back office."
+  }
+ ],
+ "sections": [
+  {
+   "title": "What is POPS",
+   "at": 2,
+   "detail": "Tomáš explains phosphatidylserine, its net negative carboxylate headgroup, and calcium bridging of serines and phosphates."
+  },
+  {
+   "title": "Per-frame centred density profiles",
+   "at": 8,
+   "detail": "They plan number density profiles along the membrane normal with the bilayer recentred in every frame using MDAnalysis."
+  },
+  {
+   "title": "Equilibration check",
+   "at": 20,
+   "detail": "Me proposes area per lipid and block-averaged density profiles to decide how much of each run to discard."
+  },
+  {
+   "title": "Shared script and wrap-up",
+   "at": 27,
+   "detail": "One analysis script in the group repository with per-system config; Me promises the first version by Monday."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Write first version of the bilayer density profile script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 30,
+   "detail": "Per-frame centring, density profiles, area per lipid over time, and a block-averaging option, ready by Monday."
+  },
+  {
+   "title": "Send atom selections and test trajectory",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 31,
+   "detail": "Tomáš sends the carboxylate and phosphate atom selections and points to one test trajectory today."
+  },
+  {
+   "title": "Decide equilibration discard from block analysis",
+   "kind": "open",
+   "owner": "",
+   "at": 20,
+   "detail": "How many nanoseconds to skip will be decided once area per lipid and block-averaged profiles are examined."
+  },
+  {
+   "title": "Put the script in the group repository with config files",
+   "kind": "decided",
+   "owner": "",
+   "at": 27,
+   "detail": "One shared script in the group repository with a config file per system, reusable for Filip's magnesium work."
+  },
+  {
+   "title": "Replicas for the bilayer runs",
+   "kind": "open",
+   "owner": "Tomáš",
+   "at": 18,
+   "detail": "Replicate runs for error bars are agreed to be needed but postponed until the analysis is working."
+  },
+  {
+   "title": "Extend analysis to calcium residence times",
+   "kind": "others",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Possible later extension to residence times of calcium on carboxylates, after the profiles are validated."
+  }
+ ],
+ "summary": "In this one-to-one session Tomáš explained POPS, phosphatidylserine with its net negative carboxylate headgroup, which allows real calcium binding and bridging of serines and phosphates, unlike zwitterionic POPC. They planned number density profiles of calcium and headgroup atoms along the membrane normal for four 200 ns trajectories, POPC and 4:1 POPC/POPS (128 lipids, about 13 POPS per leaflet) with full and scaled charges. Me proposed MDAnalysis with per-frame recentring of the bilayer and a block-averaging and area-per-lipid check to decide how much of each run to discard as equilibration. They agreed on one shared script in the group repository with per-system config files; Me promised the first version by Monday, and Tomáš will send atom selections and a test trajectory today.",
+ "id": "2026-09-10-1030",
+ "title": "Tomáš and Me: setting up the POPS bilayer analysis",
+ "kind": "student",
+ "threads": [
+  "ecc",
+  "tools"
+ ],
+ "participants": [
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-09-04-1230",
+  "2026-09-08-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:07:34"
+}

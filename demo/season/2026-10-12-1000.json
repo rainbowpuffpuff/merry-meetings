@@ -1,0 +1,294 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "So, paper planning. Thanks for coming, it's just the four of us today — the others are running their own stuff. Coffee first?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The machine ate my coin again this morning. I think it hates Mondays more than I do."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It gave me hot water yesterday and nothing at all on Friday. So, equal opportunities."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] Right. The paper: scaled-charge calcium at membranes. Tomáš first author, with Lenka, Me and me. Target: submitted before the end of November."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's tight but doable, I think. The 0.75 scaled-charge runs and the full-charge runs are all done, two hundred nanoseconds each."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How many replicas do we have per condition at this point?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Two per condition at the moment. Four conditions: pure POPC and the four-to-one POPC/POPS mixture, each with full-charge and scaled-charge calcium. Plus the salt-free controls."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Two replicas, two hundred nanoseconds. That's what we have, and it's what Petra's NMR comparison rests on. Reviewers will ask, so we show convergence."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can pull the block-averaged convergence traces for the order parameters from the pipeline — I already compute them per replica, I just need to combine them into one plot per condition."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Let's do figures. I want to start from the figure list, the text always follows the figures."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Figure one, density profiles: calcium and chloride across the membrane normal, full charge versus scaled charge, POPC and the mixture."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Those are the ones where you read the bulk concentration from the plateau far from the membrane, right? Marta asked for exactly those numbers in millimolar."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, the pipeline does that automatically now — it averages the ion density in the middle ten percent of the box on both sides. I'll send you the numbers tonight with the plot."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Figure two, the key one: change in headgroup order parameters versus bound calcium per lipid. Alpha and beta carbons, both leaflets if they differ."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And that's where Petra's NMR points go on the same axes. We agreed to plot delta S, the change relative to the salt-free membrane, so experiment and simulation sit on comparable footing."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, quick question — the alpha and beta carbons. Are those two specific carbons in the headgroup, or, um, families of them?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Two specific ones, in the phosphatidylcholine headgroup: the carbons of the choline and the phosphate-adjacent segments. They sit close to the membrane surface, so bound charge tilts them — that's the whole electrometer idea, the order parameters track how much calcium is bound."
+  },
+  {
+   "speaker": "Me",
+   "text": "Got it, thanks. So on the plot, the y-axis is the change in S_CH — dimensionless, I assume?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, dimensionless, and the experimental uncertainty is about plus or minus 0.02, so we should show that as a shaded band on the NMR points, not tiny error bars nobody can see."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Figure three, binding snapshots. Calcium bridging two serines, a serine and a phosphate, and the reduced binding with scaled charges."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I have those renders from VMD already, I just need to redo them with the same orientation and colour scheme."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Same colours throughout the paper, please. Full charge always one colour, scaled charge always another, POPC versus mixture distinguished by line style. And nanometres on every distance axis — no angstroms anywhere, I still have nightmares about your 2.7 nanometre contact peak."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Fair. The pipeline now asserts units on every axis, it will actually refuse to save a plot with a bare axis label. I'll make a shared matplotlib style file so all figures use the same colours and fonts."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Me, you own the figure scripts then. One repo, one script per figure, reproducible from the trajectories."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes. I'll set up a figures directory in the project Git repo tonight, with the style file and a makefile so each figure is one command."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Now the reviewer question I always ask: for every panel, how many replicas, and are the error bars block averages or replica standard errors?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Currently the density profiles and order parameters show block-averaged standard error within each replica, combined over the two replicas. For delta S versus bound calcium we could add the min-to-max band across replicas, like I promised at the last meeting — I said replica bands, so let's do that there."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Do both: block-based error bars for the main values, and state the replica spread in the caption. With n equals two, be explicit that it's a spread, not a confidence interval."
+  },
+  {
+   "speaker": "Me",
+   "text": "Agreed. I'll add a note in the caption template so it's consistent across figures."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "One more thing: data deposition. The trajectories are big, but the order parameters, densities and binding counts should go to a public repository, and the scripts with them."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes. Me, can you package the reduced data — the per-frame time series, not the raw trajectories — plus the figure scripts, in a form we can upload at submission?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I can. I'll export the processed time series as CSV per replica and per condition, with a README describing units and columns. The raw trajectories stay on the cluster; I'll check with Radek how much quota we have before copying anything around."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good, because last time you filled the disk with CaCl2 trajectories and he was not amused."
+  },
+  {
+   "speaker": "Me",
+   "text": "That hasn't even happened yet — the quota thing? Oh wait, no, that's, um, I'm already careful, let's put it that way."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] Anyway — timing. If we want to submit before the end of November, when do I need a full draft?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Draft figures by mid-November, say the sixteenth. Full text a week later, submission the twenty-third at the latest. That gives us a round of internal review."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "OK. I'll write the methods and results skeleton this week and start on figure one and two drafts with the scripts."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll have the figure scripts and the style file ready before that, so you can just feed them your data. What about my poster abstract, by the way — can I get ten minutes on it after this? It's due Thursday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, after this. I read your draft, it's good — the units-assertion testing story stays in, it's honest and reviewers like it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Great. One more thing from me — what do reviewers usually attack in papers like this? So I know what to prepare for."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Two things, always. Convergence — are two hundred nanoseconds and two replicas enough for the order parameters to be stable — and the force field choice: why ECC scaling, why 0.75, and whether the reduced binding isn't just a fitting artefact."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And for convergence, block averaging over the trajectory plus the comparison with Petra's data is our answer. The 0.75 comes from one over the square root of the electronic dielectric constant, about 1.78 for water — that's standard, we just cite it properly."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly. And we should show that the trend, not just the endpoints, matches the NMR electrometer response."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "OK, so: I draft the skeleton and figures, Me does the scripts and the data package, Lenka handles the NMR comparison and units policing."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Someone has to. [laughs] And I'll check the figure colour scheme once the first drafts exist."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. Figures by the sixteenth, text by the twenty-second, submit the twenty-third. Me, stay behind for the poster. Thanks everyone."
+  },
+  {
+   "speaker": "Me",
+   "text": "Staying. I'll send the density-profile plot and the millimolar concentrations to Lenka and Marta tonight."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Opening and target",
+   "at": 0,
+   "detail": "Small talk about the coffee machine, then the Supervisor sets the goal: submit the scaled-charge calcium membrane paper before the end of November with Tomáš as first author."
+  },
+  {
+   "title": "Figure list",
+   "at": 8,
+   "detail": "The group agrees on the figure list: density profiles, change of headgroup order parameters versus bound calcium with Petra's NMR comparison, and binding snapshots."
+  },
+  {
+   "title": "Replicas, error bars and units",
+   "at": 22,
+   "detail": "The Supervisor presses on replica counts and error-bar conventions; Me proposes block-averaged standard errors plus replica min-to-max bands, and Lenka insists on nm axes, consistent colours and public data deposition."
+  },
+  {
+   "title": "Timeline and reviewer attack points",
+   "at": 36,
+   "detail": "Timeline set to figures by 16 November and submission on 23 November; Me asks what reviewers attack, and the Supervisor names convergence and the force-field choice."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send density-profile plot and bulk concentrations in mM",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 13,
+   "detail": "Me promises to send Lenka (and Marta) the density-profile plot and the millimolar bulk concentrations tonight."
+  },
+  {
+   "title": "Set up figure scripts repository",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me will create a figures directory in the Git repo with a shared matplotlib style file, consistent colours, and one command per figure."
+  },
+  {
+   "title": "Add replica min-to-max bands to delta S figure",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 24,
+   "detail": "Me will implement block-averaged standard errors combined over replicas plus replica min-to-max bands, with a caption note that the spread is not a confidence interval."
+  },
+  {
+   "title": "Package reduced data and scripts for deposition",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 28,
+   "detail": "Me will export per-replica CSV time series with a units README and the figure scripts, and check quota with Radek before moving data."
+  },
+  {
+   "title": "Draft methods and results skeleton",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 37,
+   "detail": "Tomáš will write the paper skeleton this week and produce first drafts of figures one and two using Me's scripts."
+  },
+  {
+   "title": "Check NMR comparison and figure units",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 39,
+   "detail": "Lenka will handle the NMR comparison with Petra's data, verify units and error presentation, and check the colour scheme on figure drafts."
+  },
+  {
+   "title": "Submission date fixed",
+   "kind": "decided",
+   "owner": "",
+   "at": 41,
+   "detail": "Figures by 16 November, full text by 22 November, submission on 23 November at the latest, with Tomáš as first author."
+  },
+  {
+   "title": "Poster abstract review",
+   "kind": "others",
+   "owner": "Supervisor",
+   "at": 35,
+   "detail": "The Supervisor will go over Me's poster abstract with Me after the meeting; the draft is due Thursday and the units-assertion testing story stays in."
+  }
+ ],
+ "summary": "At the paper planning meeting on 12 October, the group fixed the target for the scaled-charge calcium membrane paper: submission on 23 November, with Tomáš as first author. The figure list was agreed: density profiles with the bulk-concentration readout, the change of alpha and beta headgroup order parameters versus bound calcium per lipid compared with Petra's NMR (uncertainty about plus or minus 0.02), and binding snapshots. Me owns the figure scripts and will add a shared style file, block-averaged standard errors combined with replica min-to-max bands over the two 200 ns replicas per condition, and package reduced data plus scripts for a public repository. Lenka insisted on nanometres on all distance axes, consistent colours, and a proper treatment of the two-replica spread. Me asked what the alpha and beta carbons are and what reviewers attack; the Supervisor named convergence and the force-field choice (ECC 0.75 from one over the square root of the electronic dielectric constant, about 1.78). Me promised the density-profile plot and millimolar concentrations to Lenka and Marta tonight, and stayed after the meeting to polish the poster abstract due Thursday.",
+ "id": "2026-10-12-1000",
+ "title": "Paper planning: scaled-charge calcium at membranes",
+ "kind": "paper",
+ "threads": [
+  "paper",
+  "ecc",
+  "nmr"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-10-06-1000",
+  "2026-10-08-1500",
+  "2026-10-09-1130"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:21:22"
+}

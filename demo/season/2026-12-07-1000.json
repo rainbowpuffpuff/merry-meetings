@@ -1,0 +1,260 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Jonas, Me, thanks for coming — this is a bit unusual, it's not our normal slot. I got a review request over the weekend, for a manuscript on machine-learned potentials for aqueous electrolytes, and it's so close to your work, Jonas, that I'd like us to co-review it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Oh, nice — or terrifying. Which journal, sorry, which venue?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's just say 'the journal' — and that's point one: everything about the manuscript is confidential. It doesn't leave this room, no screenshots, no posting about it, no discussing it with anyone outside, not even at the Christmas party."
+  },
+  {
+   "speaker": "Me",
+   "text": "Understood. So how do we split it up? I guess I can look at the code and data availability, and Jonas, you'd be the one to judge the training setup and validation?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yeah, that split makes sense. I want to see how they generated the DFT training set — what functional, how much sampling, whether they included different ion concentrations or just neat water with a few ions dropped in."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Me, you check whether the repository actually contains what the paper claims — training scripts, model weights, and whether the data behind the figures is there."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so I'll clone the repo tonight and go through it, um, file by file basically. Check whether the figures can be regenerated from the deposited data, and whether the units on the axes are even documented."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Units — that's a classic. Half of these papers label a distance axis in angstrom and call it something else. You'd catch that immediately."
+  },
+  {
+   "speaker": "Me",
+   "text": "After the angstrom bug in my own CaCl2 plots, yes, that's, uh, burned into my memory. Contact peak at 2.7 nanometres, sure."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] So you're pre-screened for this job. Now, before we go into details — Jonas, first impression of the methodology?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So they train an equivariant message-passing network, that's the standard architecture, fine. Energies and forces from DFT. My first concern is the cutoff — they say five and a half angstrom, which means no long-range electrostatics at all, and for electrolytes that's, I mean, that's the whole story."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's my main point too. They report radial distribution functions that look reasonable, but they never test the long-range question — no dielectric constant, no conductivity, nothing that would be sensitive to missing electrostatics beyond the cutoff."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, dumb question — what exactly breaks when the electrostatics stops at the cutoff? Is it the ions specifically?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Not dumb at all. So the network only 'sees' atoms within about five, six angstrom, and charge interactions act over much longer distances than that. For neutral water it's mostly fine because everything cancels, but ions carry net charge, so screening and the dielectric response — those are long-range properties, and a local model just can't reproduce them unless you add something on top."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that I understand, it's like — the ion pairing we see in CaCl2 depends a lot on how the charges interact, and if the model is myopic beyond half a nanometre, um, it can't know about the diffuse stuff."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly. Second main point: error bars. They show one simulation per condition, single trajectory, no replicas, no statistical uncertainty anywhere in the figures."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And no committee either — if they'd trained, say, four models with different seeds, the spread between committee members would give them a free uncertainty estimate on the forces. That's the standard trick, and it's not hard."
+  },
+  {
+   "speaker": "Me",
+   "text": "So in my report section I can write the reproducibility side — no replicas, no uncertainty on the RDFs, and whatever I find in the repo. How many runs did they even do, do they say?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "From what I read, one trajectory per salt concentration, twenty nanoseconds each? Which is short for an electrolyte, but at least they say so."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Twenty nanoseconds is okay-ish for structure, but they draw conclusions about ion pairing from that, and pairing statistics are terrible unless you have many ion pairs. We needed four replicas per condition before the error bars on contact-pair fractions meant anything."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, that was the standard error over the four replicas in my plots, and even then it was marginal at some concentrations. I can mention that as, like, a constructive suggestion — 'multiple replicas or block averaging would strengthen the claims'."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, that's the tone I want. This is a solid piece of work by what looks like a competent group, first paper from a student perhaps, so the report must be constructive. Point out what's missing, propose what would fix it, don't lecture."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "No 'the authors are unaware of the last twenty years of the literature', promise. [laughs]"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "The deadline is next Friday, so the 18th, which is awkward — I'm travelling at the end of the week. Can we have our notes exchanged by Wednesday evening?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Works for me. Oh, and by the way — nice tie, is that, um, is that a Christmas tie? It's the 7th of December."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] Guilty. My daughter gave it to me yesterday, tiny reindeer on it, and she informed me it must be worn immediately. Consider it an early start for the sweater competition on Thursday."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "You're competing with my blinking reindeer sweater? Bold. Lenka's judging, so, you know, the bar is high."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I'll take my chances. Now, a serious question from you two, since it's your first co-review — Me, how much time does a review actually take? You were wondering, I could see it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, honestly. I mean, I've never done one. Do people spend a week on this? A day? I don't want to either under- or over-invest."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "For a solid review, plan two full days spread over a week. Read the paper twice — once quickly for the big picture, once line by line. Structure the report in three parts: a short summary of what the paper does, in your own words, so the authors see you understood it; then the major points, the ones that affect the conclusions; then minor points, typos, unclear figures, that sort of thing."
+  },
+  {
+   "speaker": "Me",
+   "text": "Summary first, then major, then minor — that I can do, it's basically how I structure a bug report. Do we, um, do we recommend acceptance or rejection in the end?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "The editor usually asks for a recommendation. Given the missing long-range test and the error bars, I'd say major revision is fair — the fixes are doable, the core idea is sound. But we decide once your checks are in."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "One more thing — Me, could you actually try installing their code from the repository? Not just read it. Clone it, follow their README, try to run one of their example systems. If it doesn't install, that's a factual, checkable point for the report."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good idea, and I can do it properly — fresh conda environment, follow the README exactly, no fixing of my own, and I'll note every place where it fails or where a dependency is pinned wrongly. I'll do it on the cluster login node or, no, actually on my workstation, so I don't annoy Radek."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Also check whether they say anything about GPU memory — my equivalent setup needs, uh, quite a bit for the message passing, and if they claim it runs on a laptop I'd be suspicious."
+  },
+  {
+   "speaker": "Me",
+   "text": "Will do. And if their example trajectory files are included, I can verify the RDF figure — recompute the g(r) from their data and see if the axis units in the plot match what the script produces. I'll send you both my notes by Wednesday evening, and Jonas, I'll forward the install log to you as soon as I have it, probably tomorrow."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Perfect. I'll dig into the training data selection and the validation split — whether the validation configurations are actually distinct from the training ones, that's another classic weakness."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Then we're set. Confidentiality, constructive tone, notes by Wednesday, report submitted by Friday. And Me — don't spend the whole two days on the repo alone; the review also needs your judgement on the science, which you clearly have."
+  },
+  {
+   "speaker": "Me",
+   "text": "Noted. I should get going, actually — I promised Filip a GPU-hour table for his MgCl2 runs before the maintenance, so this week is a bit full. Talk Wednesday."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Wednesday it is. And good luck not thinking about charge scaling every time this paper says 'ions', Me."
+  },
+  {
+   "speaker": "Me",
+   "text": "Too late. [laughs] It's, uh, it's actually a useful prior — we know what charge scaling does to pairing, so I can ask whether their model reproduces that at all."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Review request and confidentiality",
+   "at": 0,
+   "detail": "The Supervisor asks Jonas and Me to co-review a manuscript on machine-learned potentials for electrolytes, with strict confidentiality."
+  },
+  {
+   "title": "Code, data and methodology checks",
+   "at": 3,
+   "detail": "Me takes code and data availability, Jonas the training data and validation; Jonas raises the missing long-range electrostatics beyond the cutoff."
+  },
+  {
+   "title": "Error bars and constructive tone",
+   "at": 13,
+   "detail": "Main criticisms are the untested long-range electrostatics and absent error bars, replicas or committee; the report is due Friday 18th with notes exchanged by Wednesday."
+  },
+  {
+   "title": "Review practice and task assignment",
+   "at": 20,
+   "detail": "The Supervisor explains review time and structure; Jonas asks Me to attempt installing the authors' code, and concrete tasks are assigned."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Check repository contents",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 4,
+   "detail": "Me will clone the manuscript's repository tonight and check code, data and figure reproducibility, including axis units."
+  },
+  {
+   "title": "Review training data and validation split",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 28,
+   "detail": "Jonas will examine how the DFT training set was generated and whether validation configurations are distinct from training ones."
+  },
+  {
+   "title": "Try installing their code",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 24,
+   "detail": "Me will follow the README in a fresh environment on the workstation and log every failure, sending the log to Jonas by tomorrow."
+  },
+  {
+   "title": "Exchange review notes by Wednesday evening",
+   "kind": "decided",
+   "owner": "",
+   "at": 18,
+   "detail": "All three exchange their review notes by Wednesday evening for a report submitted by Friday 18th December."
+  },
+  {
+   "title": "Overall recommendation",
+   "kind": "open",
+   "owner": "",
+   "at": 23,
+   "detail": "The Supervisor leans towards major revision but the final recommendation is decided only after Me's and Jonas's checks are in."
+  },
+  {
+   "title": "Recompute RDF from deposited data",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "If example trajectories are included, Me will recompute the g(r) and verify the plot axis units against the script output."
+  },
+  {
+   "title": "GPU-hour table for Filip",
+   "kind": "others",
+   "owner": "Me",
+   "at": 30,
+   "detail": "Me still owes Filip the GPU-hour table for multi-microsecond MgCl2 runs before the 14-18 December maintenance."
+  }
+ ],
+ "summary": "On Monday 7 December the Supervisor, Jonas and Me meet to co-review a confidential manuscript on machine-learned potentials for aqueous electrolytes. Me takes code and data availability, including a fresh-environment install test and a re-run of the deposited data to verify the figures and axis units, while Jonas examines the DFT training data and validation split. The two main criticisms are the untested long-range electrostatics beyond the roughly 5.5 angstrom cutoff and the total absence of error bars — single 20 ns trajectories, no replicas, no committee uncertainty. The report is due Friday 18 December, with notes exchanged by Wednesday evening, and the Supervisor suggests a major revision as the likely recommendation. Me promises to send Jonas the install log tomorrow and the notes by Wednesday, and still owes Filip a GPU-hour table before the December maintenance. The Supervisor's early Christmas tie and Thursday's ugly sweater day provide the small talk.",
+ "id": "2026-12-07-1000",
+ "title": "Co-reviewing a manuscript on machine-learned potentials",
+ "kind": "coreview",
+ "threads": [
+  "ml",
+  "paper"
+ ],
+ "participants": [
+  "Supervisor",
+  "Jonas",
+  "Me"
+ ],
+ "related": [
+  "2026-11-24-1000",
+  "2026-11-27-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:32:58"
+}

@@ -1,0 +1,329 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Afternoon, everyone. Since it's the last regular meeting of the year, I thought we'd do something a bit different — a tools retrospective. What worked this year, what didn't, and what we should build next year."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good idea. Also, is it just me or is the heating finally working again?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It is, I almost fell asleep at my desk this afternoon. Too warm now, honestly."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Better than last week. I was simulating in gloves. So — the wishlist first?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes. Let me put the board up. Everyone shout out one thing you wished existed in our tooling this year, and I'll write it down, no filtering."
+  },
+  {
+   "speaker": "Ana",
+   "text": "A dashboard of running jobs. I check squeue about twenty times a day when the job arrays are going, and I never know whether something failed or is just waiting."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's fair. Right now it's basically squeue and squinting at sacct afterwards. Something that shows the array progress per parameter set would be doable — a small script that parses sacct and renders it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And a notification when a job dies, not finding out two days later. My training runs look done and then I see the queue ate them."
+  },
+  {
+   "speaker": "Me",
+   "text": "Noted. Automatic failure emails, or at least a log line in a summary. Next?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Automatic analysis after each run? When I submitted the MgCl2 replicas, I had to wait for all of them and then run the pipeline by hand. If the g(r) plots just appeared, that would be, um, really nice."
+  },
+  {
+   "speaker": "Me",
+   "text": "We could hook it into the Slurm epilogue — when the job finishes, copy back from node-local scratch and run the analysis script automatically. I've been meaning to try that. Who else?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Unit checks in plots. I mean, after the angstrom bug in October — a contact peak at 2.7 nanometres — I don't trust any axis by default anymore."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Amen. That was painful. Though at least I caught it before it went anywhere."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so my fault there — MDAnalysis gives distances in angstrom and I labelled the axis in nanometres. The regression test is in the package now, but the bigger idea is a small plotting helper that asserts the unit you claim matches the unit of the data."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Does that work? Can a script really know the units?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Not from the numbers alone — you have to carry units through the pipeline explicitly. So the analysis functions would return quantities with a unit attribute, and the plot function refuses to draw if the label says nm and the data says angstrom. It's mostly discipline plus a bit of bookkeeping."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "For me it would be the order-parameter tool with an experimental overlay. Tomáš's paper figures compare the simulated alpha and beta S_CH to my NMR values, and every time it was copy the numbers, re-plot, check the error bars, repeat."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, that cost us at least a week of the revision — sorry, of the figure polishing before submission."
+  },
+  {
+   "speaker": "Me",
+   "text": "So a module that reads a small file of experimental splittings and overlays them with the right uncertainty band, plus minus signs handled consistently. Question from the non-chemist: the minus-S_CH thing — why do you plot the negative of the order parameter?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Because the acyl-chain values are negative by convention of the formula, and NMR only gives magnitudes anyway, so people plot minus S_CH so the curves are positive. For headgroups it's the signed values that matter."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK, so the tool needs a flag: magnitude-compare or signed-compare. Good, that's exactly the kind of thing I'd get wrong without asking."
+  },
+  {
+   "speaker": "Ana",
+   "text": "My wish is automatic emulator retraining. Every time the Bayesian round finishes, I manually retrain the Gaussian process on the new sixty simulations and check the posterior. Me built the pipeline, but the retraining step is still me copying files around."
+  },
+  {
+   "speaker": "Me",
+   "text": "That fits with Filip's automatic-analysis idea actually — same hook, different analysis. Instead of a plot you retrain the emulator and run a short MCMC, then drop a summary file."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes. And a convergence check, the effective sample size, so I know if the posterior is garbage before I read it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "While we're at it — GPU usage dashboard. I want to see who's using what, for my own guilt and everyone else's."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Careful what you wish for, Jonas."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "[laughs] I know, I know. But it would also help with the fair-use rule, two GPUs in working hours — you could just look instead of arguing."
+  },
+  {
+   "speaker": "Me",
+   "text": "sacct has the GPU hours per user, so a weekly table is easy. A live view is harder but maybe not needed. Let's do votes. Everyone gets two votes on the wishlist: job dashboard, automatic analysis, unit checks, experimental overlay, auto-retraining, GPU usage table."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Automatic analysis and auto-retraining."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Automatic analysis and the unit checks."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Unit checks and the experimental overlay."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The overlay and the unit checks."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "GPU usage table and the job dashboard. Someone has to defend the frivolous options."
+  },
+  {
+   "speaker": "Me",
+   "text": "So unit checks get four, automatic analysis three, overlay two, and the rest one each. My priority for the first months of next year: unit-aware quantities in the package, then the Slurm epilogue hook for automatic analysis, and the overlay as the first consumer of the clean units."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That ordering makes sense. Actually, can I add one thing — a figure pipeline that also writes the caption? Like, automatically stating how many replicas, what the error bars are, what units. I spent so long counting runs for captions."
+  },
+  {
+   "speaker": "Me",
+   "text": "How many replicas did you end up with in the paper, three per system?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Three per condition, yes, two hundred nanoseconds each. And every figure said it by hand. If the script knew it, the caption could just be generated with the right numbers in it."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's very doable — the run metadata is already in the pipeline, I just never wrote it out. I'll prototype a figure-plus-caption generator and you can break it on your membrane figures. I'll send you a draft script after the holidays."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Perfect. And for the January paper figures too, right? Your CaCl2 ones?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes — the four replicas per condition, standard error over replicas, that all goes in the caption automatically. That paper is my first test case, actually."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And onboarding notes. When Filip started in September it took him, what, a month to get the pipeline running?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Almost. A lot of it was small things — the Apptainer image, the module versions on the cluster, where to stage files. It's all in someone's head, not written down."
+  },
+  {
+   "speaker": "Me",
+   "text": "Guilty. There is a README but it's thin. And I still owe everyone the storage-policy update — node-local scratch for I/O, copy back once, nothing big on project space. I'll fold the onboarding steps into the same document."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Could it include the 'what does this error mean' part? Like the first time I got LINCS warnings I thought I broke the physics."
+  },
+  {
+   "speaker": "Me",
+   "text": "A small troubleshooting section, yes. LINCS warnings, checkpoint restarts with mdrun -cpi, quota errors. That outage week in September taught us all the recovery moves anyway, we just never wrote them down."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "By the way — I'm not the only one who noticed, right? Half of you are already in Christmas jumpers and it's not even ugly sweater day. That's Thursday, the tenth."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "This is my warm-up jumper. The real one is being, um, engineered. There will be LEDs."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "There's a prize, Jonas announced it at the last meeting. I'm competing. Mine has a snowman that lost a fight."
+  },
+  {
+   "speaker": "Ana",
+   "text": "I didn't know there was a prize. Now it's serious."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] OK, so to sum up the top three for the new year: unit-aware quantities with plot-time checks, tested by Lenka and Tomáš on the order-parameter figures. Automatic analysis on job completion through the Slurm epilogue, tested by Filip and Ana with the MgCl2 runs and the emulator retraining. And the figure-plus-caption generator, tested by Tomáš and me on the January paper."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And the GPU usage table, even if it lost the vote?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It's cheap, I'll do it alongside — a weekly sacct summary sent to the channel. The job dashboard with notifications I'll prototype in spring, it needs a proper home first."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Deal. And the onboarding notes?"
+  },
+  {
+   "speaker": "Me",
+   "text": "January as well, together with the storage README update. Filip, you write the 'what confused me' list and I'll turn it into documentation — you're the freshest witness of what's missing."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I can do that this week, actually. Before I forget everything and become part of the problem."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Then we're done — and don't forget the party on the seventeenth, restaurant by the tram stop, six o'clock. Fourteen booked. And Secret Santa, three hundred crowns."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I have to run to the NMR lab, Petra's sending over the last titration data. Good meeting, this should be a tradition."
+  },
+  {
+   "speaker": "Me",
+   "text": "Agreed. Enjoy the warm office while it lasts, and see you Thursday in your worst knitwear."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Opening and wishlist",
+   "at": 0,
+   "detail": "Me opens the last regular meeting of the year as a tools retrospective and collects wishes: job dashboard, automatic analysis, and unit checks in plots."
+  },
+  {
+   "title": "Order parameters, retraining and voting",
+   "at": 10,
+   "detail": "Tomáš's unit-check wish recalls the angstrom bug; Lenka asks for an experimental overlay for order parameters, Ana for automatic emulator retraining, and Me tallies votes and prioritises."
+  },
+  {
+   "title": "Captions, GPU usage and onboarding",
+   "at": 30,
+   "detail": "Tomáš asks for a figure pipeline that writes captions with replica counts and units, Jonas wants a GPU usage table, and Filip asks for better onboarding notes and troubleshooting docs."
+  },
+  {
+   "title": "Christmas jumpers and wrap-up",
+   "at": 41,
+   "detail": "Several colleagues are already wearing Christmas jumpers ahead of ugly sweater day on 10 December, and Me sums up the top three priorities and testers for the new year."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Build unit-aware quantities with plot-time unit checks",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 16,
+   "detail": "Me will make analysis functions carry units and have plotting refuse mismatched labels, with Lenka and Tomáš testing on order-parameter figures."
+  },
+  {
+   "title": "Hook automatic analysis into Slurm epilogue",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 11,
+   "detail": "Me will prototype an epilogue hook that copies results back from node-local scratch and runs analysis automatically, tested by Filip and Ana."
+  },
+  {
+   "title": "Automatic emulator retraining after Bayesian rounds",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 23,
+   "detail": "Ana wants the Gaussian-process emulator retrained automatically after each sixty-simulation round, with an effective-sample-size convergence check."
+  },
+  {
+   "title": "Figure-plus-caption generator",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Me will prototype a script that writes captions stating replica counts, error bars and units, tested on Tomáš's membrane figures and Me's January CaCl2 paper."
+  },
+  {
+   "title": "Weekly GPU usage table from sacct",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 47,
+   "detail": "Me will produce a weekly sacct-based GPU-hours summary per user despite it losing the vote, with the full job dashboard deferred to spring."
+  },
+  {
+   "title": "Onboarding notes and storage-policy README",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 51,
+   "detail": "Filip will write a list of what confused him as a newcomer and Me will turn it into onboarding documentation together with the storage-policy update in January."
+  },
+  {
+   "title": "Ugly sweater day date",
+   "kind": "decided",
+   "owner": "",
+   "at": 41,
+   "detail": "Ugly sweater day is confirmed for Thursday 10 December, with a prize, and the Christmas party is on 17 December at 6 pm with Secret Santa at a 300-crown limit."
+  }
+ ],
+ "summary": "At the final regular meeting of 2026, the group held a tools retrospective. The wishlist produced six candidate tools; voting put unit-aware quantities and plot-time unit checks first (four votes, motivated by October's angstrom bug that Lenka caught), automatic post-job analysis second (Slurm epilogue hook), and the experimental order-parameter overlay third. Tomáš asked for a figure pipeline that also writes captions with replica counts, error bars and units; Jonas wanted a GPU usage table; Filip asked for onboarding notes with a troubleshooting section, prompting Me to promise a combined onboarding and storage-policy document in January. Me will send Tomáš a draft caption-generator script, prototype the epilogue hook for Filip's MgCl2 runs and Ana's emulator retraining, and produce a weekly sacct GPU-hours summary. Testers were assigned per tool, and the meeting closed with talk of Christmas jumpers ahead of ugly sweater day on 10 December and the party on 17 December.",
+ "id": "2026-12-08-1500",
+ "title": "Tools retrospective: what to build next year",
+ "kind": "retro",
+ "threads": [
+  "tools"
+ ],
+ "participants": [
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-12-07-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:37:57"
+}

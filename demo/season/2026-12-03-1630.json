@@ -1,0 +1,233 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Thanks again for the talk, Yusuf. I have a methods question — you showed structure factors S(q), but we mostly look at radial distribution functions from simulations. How do people actually compare the two?"
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "The short answer is a Fourier transform. S(q) and g(r) are a Fourier pair, so you either transform your simulated g(r) into S(q) and compare with the measurement, or do the inverse on the neutron data."
+  },
+  {
+   "speaker": "Me",
+   "text": "And the units — your q axis was in inverse angstrom, but GROMACS and MDAnalysis give us distances in angstrom or nm depending on which library. Does the conversion matter for the transform?"
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "It matters a lot, yes. q is inverse angstrom in essentially all neutron papers, so r should be in angstrom when you do the transform. If r is in nanometres the q axis comes out shifted by a factor of ten."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ha, we had almost exactly that bug in October — a plot labelled nm with distances actually in angstrom. Lenka caught it. So, angstrom it is, and k in reciprocal angstrom. I can send you our CaCl2 g(r) files if that's useful."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "I would like that very much. Concentrated calcium chloride is one of the systems where the techniques disagree, so having well-documented simulated RDFs to transform would be genuinely helpful."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Could you say something about isotope substitution? You mentioned first and second differences — that was the part I found most interesting."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Neutrons scatter differently from different isotopes of the same element, mainly with chlorine-35 and chlorine-37. So you measure the same solution twice, once with each isotope, and subtract. Everything that is not chlorine cancels, and you get a chlorine-specific signal."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "So it is element-specific, not pair-specific?"
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Right — one substitution gives you the element, and combining substitutions gives you partial pair correlations, like Ca-Cl versus Cl-Cl. But each subtraction amplifies the statistical noise, so the pair-level data are much harder to get."
+  },
+  {
+   "speaker": "Filip",
+   "text": "How concentrated do the solutions have to be before you can actually measure something? We mostly run 0.5 to 2 molal."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Two molal is fine, that is a standard concentration for us. Below about half a molal the signal from the ion-ion correlations gets very weak compared to the water structure."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Then let me ask the direct question. In your calcium chloride data at two molal, how much contact pairing do you see? Because our simulations with full charges show quite strong contact pairs and even small clusters."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "That is the interesting part. From neutron diffraction with isotope substitution, the picture is not a huge amount of contact pairing — some, but not the strong long-lived contact ion pairs you would get from a naive reading of some other techniques."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That is consistent with what dielectric spectroscopy people say too, no? They can distinguish contact, solvent-shared and solvent-separated pairs by their relaxation frequencies."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Partly consistent, yes. Dielectric spectroscopy tends to find more solvent-shared pairs than contact pairs. The techniques that disagree most are the dielectric ones and some older X-ray interpretations."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, what exactly is a solvent-shared pair? I keep hearing the term and I want to be sure."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "No need to apologise. It is a calcium and a chloride with exactly one water molecule sitting between them, so they are close but not touching. A contact pair is direct contact, roughly 0.27 nanometres for Ca-Cl, and a solvent-shared pair sits around half a nanometre."
+  },
+  {
+   "speaker": "Me",
+   "text": "Oh, that maps perfectly onto our g(r) — we have the contact peak at 0.27 and a second feature near 0.5 nm. So the scaled-charge runs reduce the first peak and keep the second one."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "That is exactly the kind of comparison I would want to see quantitatively. If you transform the full-charge and scaled-charge g(r) into S(q), the difference should show up at low q, around half to one inverse angstrom."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Can I ask about magnesium? I am starting MgCl2 simulations and I read that Mg-Cl contact pairs barely form because the water around magnesium exchanges so slowly."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Yes, and that is a beautiful test case for us. Magnesium holds its first hydration shell essentially forever on a molecular dynamics timescale — water exchange is on the microsecond scale, is that right?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "That is what I read, yes. Which is longer than my runs will be, I think. My trajectories are two hundred nanoseconds each, like the calcium ones."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, we have four replicas per condition for calcium, two hundred nanoseconds each. If we did the same for magnesium we would still be nowhere near a microsecond of shell exchange."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Which is fine — it means you are sampling the solvent-shared and solvent-separated structure, not contact formation by exchange. The neutron side would mostly probe that same shell structure anyway, so the comparison is still meaningful."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Good, because I was worried the whole comparison would be pointless."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Not pointless at all. And if you can get the magnesium chloride data with both magnesium isotopes, that is a hard experiment but it has been done."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I have to say, this room is freezing. Did the heating break again, or is it just us?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It was warmer during the talk, I think they turned it down at four. At least the coffee machine survived the afternoon — it broke twice last week."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "[laughs] The heating I can cope with, it was the flight I minded. We sat on the tarmac for two hours in the evening, I arrived at the hotel past midnight."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I am sorry about that — and sorry we dragged you here the same morning. Is your flight back tomorrow?"
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Tomorrow afternoon, so I have a slow morning to recover, thank you."
+  },
+  {
+   "speaker": "Me",
+   "text": "One more question before we let you recover. The experimental g(r) curves you showed had shaded bands — what are those error bars actually from, and how would we compare them with our simulation error bars?"
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Partly counting statistics in the detectors, partly the noise amplification from the isotope subtractions I mentioned. They are correlated from point to point, because of the Fourier transform, so it is not a simple one-sigma per point."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, that is important. Our error bars are just the standard error over four independent replicas, which is honest but not correlated in that way. So a band-over-band visual comparison is about as far as we can push it."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Exactly. And keep in mind your replicas share a force field, so your band does not include systematic error — that is what the full-charge versus scaled-charge spread is really telling you."
+  },
+  {
+   "speaker": "Me",
+   "text": "That is a nice framing, actually. I will send you the g(r) files tonight with angstrom and nm columns both, plus the replica standard errors, and the plotting script so you can regenerate the figures."
+  },
+  {
+   "speaker": "Yusuf",
+   "text": "Perfect, that is exactly the format I would want. And if the transform into S(q) gives you any trouble, write to me and I will share our routine."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Thank you, Yusuf, this was a very good discussion. Let me walk you out before the heating finishes us all off."
+  }
+ ],
+ "sections": [
+  {
+   "title": "From g(r) to S(q)",
+   "at": 0,
+   "detail": "Me asks how neutron structure factors are compared with simulated RDFs; Yusuf explains the Fourier transform and the inverse-angstrom convention."
+  },
+  {
+   "title": "Isotope substitution and calcium pairing",
+   "at": 6,
+   "detail": "Yusuf explains chlorine isotope differences for element- and pair-specific correlations, and the Supervisor asks about Ca-Cl contact pairs at 2 molal."
+  },
+  {
+   "title": "Magnesium and slow water exchange",
+   "at": 20,
+   "detail": "Filip asks about MgCl2; Yusuf confirms microsecond water exchange around Mg2+ and why 200 ns runs are still meaningful."
+  },
+  {
+   "title": "Small talk and error bars",
+   "at": 25,
+   "detail": "Cold seminar room and Yusuf's late flight, then Me asks about experimental error bars versus replica standard errors."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send CaCl2 g(r) files and script to Yusuf",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me promises to send the g(r) data with both angstrom and nm columns, replica standard errors, and the plotting script tonight."
+  },
+  {
+   "title": "Transform simulated g(r) into S(q)",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 17,
+   "detail": "Me takes on computing S(q) from the full-charge and scaled-charge g(r) with q in inverse angstrom, checking the low-q difference."
+  },
+  {
+   "title": "Share neutron S(q) transform routine",
+   "kind": "others",
+   "owner": "Yusuf",
+   "at": 35,
+   "detail": "Yusuf offers to share his routine if Me has trouble with the Fourier transform."
+  },
+  {
+   "title": "MgCl2 run length versus water exchange",
+   "kind": "open",
+   "owner": "",
+   "at": 22,
+   "detail": "Whether 200 ns replicas are enough for meaningful MgCl2 structure comparison stays open, though Yusuf thinks shell structure is sampled."
+  }
+ ],
+ "summary": "After Yusuf's seminar on neutron scattering of concentrated electrolytes, the discussion covered how simulated g(r) curves are compared with measured structure factors via Fourier transform, with q in inverse angstrom and r in angstrom — a unit issue Me connected to October's angstrom bug. Yusuf explained chlorine isotope substitution giving element- and pair-specific correlations, and said neutron data at 2 molal do not show strong Ca-Cl contact pairing, which resonates with the group's finding that full charges overestimate contact pairs and clusters while scaled charges reduce them. Filip's upcoming MgCl2 work was discussed: water exchange around Mg2+ is on microsecond timescales, so 200 ns runs sample solvent-shared structure rather than contact formation by exchange. Small talk covered the cold room and Yusuf's delayed flight. Me asked how experimental error bars — counting statistics plus correlated Fourier noise — compare with the group's standard errors over four replicas, and promised to send Yusuf the g(r) files in angstrom and nm with replica errors plus the plotting script, and to compute S(q) from both charge models.",
+ "id": "2026-12-03-1630",
+ "title": "Seminar Q&A: neutron scattering of concentrated electrolytes",
+ "kind": "seminar",
+ "threads": [
+  "seminar",
+  "cacl2"
+ ],
+ "participants": [
+  "Yusuf",
+  "Supervisor",
+  "Lenka",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-11-25-1600",
+  "2026-12-01-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:28:33"
+}

@@ -1,0 +1,263 @@
+{
+ "lines": [
+  {
+   "speaker": "Radek",
+   "text": "So, maintenance week. Fourteenth to eighteenth of December, as I put in the mail. Storage upgrade included, so the whole cluster is down, not just compute."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the queue?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Drained from the thirteenth. Anything still running on the Sunday gets killed, so please don't submit anything with a long wall time after, say, the tenth."
+  },
+  {
+   "speaker": "Me",
+   "text": "So jobs over Christmas — should we just submit everything after the maintenance finishes, on the eighteenth or nineteenth?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Nineteenth at the earliest, and realistically the twentieth before the queue is healthy again. After that it's quiet, most of the building is away, so the GPUs are basically yours."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Who actually needs GPUs over the holidays? Let's go around, at least informally."
+  },
+  {
+   "speaker": "Me",
+   "text": "I don't, really. The forty-eight CaCl2 runs are done, and the December plan is writing, not computing. Maybe some small analysis reruns."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Ana mentioned she wants to run her next batch of simulations — the ones with the new targets — over Christmas."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, she told me about sixty membrane simulations as a job array, throttled to twenty at a time. She built that with me, so I can sanity-check the submission script before she leaves — I'll make sure the array cap and the scratch staging are right."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Sixty is fine. Six hundred at once, like last time, is not [laughs]."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And Jonas? His training runs are the hungry ones."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can ask him, but I'd guess yes — he's always mid-training on something. I'll collect a short list from everyone and send it to you and Radek before the thirteenth, with rough GPU hours per person."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. Now the part I actually wanted on the agenda: there are no backups of project space. None. The scratch on the nodes is wiped, the project volume is one copy on shared storage."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So anything important has to be archived by us before the maintenance."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Exactly. And I'd rather do it before the storage upgrade, not after — upgrades are when things go wrong."
+  },
+  {
+   "speaker": "Me",
+   "text": "For my side, the CaCl2 data set is the big one. Forty-eight runs, three concentrations times four charge scalings times four replicas, two hundred nanoseconds each. My plan is one tar archive per concentration, with the trajectories as compressed xtc, the topologies, the run inputs and the checkpoints, plus the analysis outputs."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How much data is that, all together?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The full-precision trajectories were about four terabytes, that's what blew my quota in October. As compressed xtc with fewer frames it's around six hundred gigabytes, so the three tars plus the small files come to roughly seven hundred gigabytes total."
+  },
+  {
+   "speaker": "Radek",
+   "text": "That fits. Do you keep the raw, full-precision trajectories too?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd like to keep one or two replicas at full precision, the ones we use for the coordination numbers, and drop the rest — the g(r) and PMF don't change with the thinned frames. But that's something to confirm with the analysis, and it's my call to check, so I'll verify the numbers before I delete anything."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Also the NMR data from Petra and the ITC measurements from Marta should go into the archive, since they're in the paper."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, basic question — ITC, what does that actually measure? I keep seeing it in the emails."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Isothermal titration calorimetry — you inject calcium into vesicle solution and measure the heat released per injection. It gives you the binding constant and the enthalpy for Marta's POPC with twenty percent POPS."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, heat per injection, got it. I'll add those data files to the archive folder too, once Petra and Marta send them in a non-PDF format."
+  },
+  {
+   "speaker": "Me",
+   "text": "Radek, a practical question — how do I verify a tar archive is actually complete? I don't want to find out in January that a file was truncated."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Two things. Make a checksum, sha256sum, of the tar file when you create it and write it next to the file. And then list the archive once, tar -t, and compare against your source manifest — if the listing is complete and the checksum matches later, you're fine."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, so checksum for integrity, listing for completeness. I'll write a small script that does tar, checksum and manifest in one go, and I'll run it on the first archive as a test this week. I'll send it around so Filip and Ana can archive their stuff the same way."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And Filip's magnesium data?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Small for now — a few test runs, tens of gigabytes. But if we go to the multi-microsecond runs we discussed, that changes, so I'll estimate that before we start anything. I promised him the GPU-hour numbers anyway."
+  },
+  {
+   "speaker": "Radek",
+   "text": "One more reminder, and then I'll stop preaching. The login node is not for analysis. I found a matplotlib script yesterday eating four cores for six hours on it."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Was it one of ours?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "I'm not naming names [laughs]. But the rule is simple: anything longer than a couple of minutes goes to the batch system, even if it's just a plot."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Me, can you tell the students that? At the group meeting on Tuesday, and maybe a line in the chat."
+  },
+  {
+   "speaker": "Me",
+   "text": "Will do — I'll bring it up Tuesday and I'll add a short note to the README in our analysis package: if it plots, it runs on a node, with a one-line sbatch example."
+  },
+  {
+   "speaker": "Radek",
+   "text": "That's all I need. Send me the archive sizes when you have them, then I can plan the space for the upgrade."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll have the numbers for you by Friday next week at the latest, after the first test archive."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Then we're done. Thanks Radek — and enjoy being the person who turns everything off for once."
+  },
+  {
+   "speaker": "Radek",
+   "text": "[laughs] Oh, I'm looking forward to it. Quietest week of my year."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Maintenance and holiday compute",
+   "at": 0,
+   "detail": "Cluster is down 14–18 December for a storage upgrade, the queue is drained from the 13th, and holiday GPU needs are collected informally."
+  },
+  {
+   "title": "Archiving the CaCl2 data",
+   "at": 11,
+   "detail": "No backups exist on project space, so Me plans tar archives per concentration of the 48-run CaCl2 data set, roughly 700 GB compressed."
+  },
+  {
+   "title": "Verifying archives",
+   "at": 21,
+   "detail": "Radek explains checksums for integrity and listing the tar once against a manifest for completeness; Me promises a helper script."
+  },
+  {
+   "title": "Login node etiquette and wrap-up",
+   "at": 27,
+   "detail": "Radek reminds everyone the login node is not for analysis, and the Supervisor asks Me to tell the students."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Collect holiday GPU needs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 10,
+   "detail": "Me collects rough GPU-hour needs per person and sends them to the Supervisor and Radek before 13 December."
+  },
+  {
+   "title": "Check Ana's job array script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 7,
+   "detail": "Me sanity-checks Ana's ~60-job throttled array submission script before the maintenance."
+  },
+  {
+   "title": "Create tar archives of CaCl2 runs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 14,
+   "detail": "Me tars the 48 CaCl2 runs per concentration as compressed xtc plus inputs and outputs, about 700 GB in total."
+  },
+  {
+   "title": "Verify archive integrity",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me writes and tests a script that tars, checksums and produces a manifest, and shares it with the others."
+  },
+  {
+   "title": "Confirm which replicas keep full precision",
+   "kind": "open",
+   "owner": "",
+   "at": 18,
+   "detail": "It is unresolved which one or two replicas keep full-precision trajectories before deleting the rest."
+  },
+  {
+   "title": "Add ITC and NMR data to archive",
+   "kind": "others",
+   "owner": "Supervisor",
+   "at": 20,
+   "detail": "Petra's NMR and Marta's ITC data are to be included once sent in a usable format."
+  },
+  {
+   "title": "Tell students not to analyse on the login node",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 30,
+   "detail": "Me raises it at Tuesday's group meeting and adds a note with an sbatch example to the README."
+  },
+  {
+   "title": "Send archive sizes to Radek",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Me sends the final archive size estimates to Radek by Friday next week so he can plan space for the upgrade."
+  },
+  {
+   "title": "Maintenance dates",
+   "kind": "decided",
+   "owner": "",
+   "at": 0,
+   "detail": "The cluster is down 14–18 December for a storage upgrade and the queue is drained from the 13th."
+  }
+ ],
+ "summary": "In this cluster meeting on 26 November, Radek confirmed the maintenance runs 14–18 December with a storage upgrade, the queue drained from the 13th, and holiday jobs to be submitted from the 19th or 20th. Ana's roughly sixty throttled membrane simulations are planned over Christmas, and Me will collect everyone's GPU-hour needs and check her array script. Because project space has no backups, Me will archive the 48-run CaCl2 data set as per-concentration tar files of compressed trajectories plus inputs, about 700 GB, and asked Radek how to verify a tar archive — checksums plus a one-time listing against a manifest — promising a shared script. The Supervisor asked how much data is involved and asked Me to tell the students that the login node is not for analysis, which Me will do on Tuesday and in the package README. Me also asked what ITC measures and learned it is the heat per injection used to fit calcium binding to POPC/POPS vesicles.",
+ "id": "2026-11-26-1100",
+ "title": "Cluster meeting: December maintenance and archiving",
+ "kind": "cluster",
+ "threads": [
+  "cluster",
+  "cacl2",
+  "xmas"
+ ],
+ "participants": [
+  "Radek",
+  "Me",
+  "Supervisor"
+ ],
+ "related": [
+  "2026-11-17-1400",
+  "2026-11-24-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:29:49"
+}

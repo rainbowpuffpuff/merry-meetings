@@ -1,0 +1,276 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Right, it's three o'clock, so shall we start? Jonas, you're up. Also, heads up, the coffee machine ate my coin again this morning, so, you know, the usual."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It's basically a member of the group at this point. Okay, so, journal club. I picked a paper on an equivariant message-passing neural network potential for liquid water, trained on DFT energies and forces."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good choice. Take us through the architecture first, for the non-machine-learning majority."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So it's a message-passing network. Each atom sends messages to its neighbours within a cutoff radius, about five or six angstrom, and the network aggregates them to predict per-atom energies and forces. You stack several of these message-passing layers so information spreads further."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the 'equivariant' part, that's the word in the title. What does it actually buy you?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It means the features rotate together with the molecule. If you rotate the whole system, the internal representations transform in the same way, so the predicted energy is exactly invariant to rotation. You don't have to train the network on random rotations, it's built in."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, dumb question, but the paper keeps saying 'many-body'. What does that actually mean here? Is that different from a normal force field?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Not a dumb question at all. So a classical force field has fixed two-body terms, like Lennard-Jones between two atoms, and the polarization is at best a fixed model. Here the network effectively learns interactions between all the atoms in the local environment at once, so it can capture three-body, four-body effects, whatever the DFT data contains."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, and the cutoff, the five or six angstrom — does that mean the model literally can't see beyond that? Like, no long-range electrostatics at all?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yeah, exactly. Anything beyond the cutoff is invisible to the model. In bulk water that's mostly fine because DFT itself has a finite cutoff too, but long-range electrostatics is missing unless you add it separately, for example with a reciprocal-space term on top."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Which is exactly why I'm nervous about using these things for my salt solutions. Ions and their screening are precisely the long-range part."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That was going to be my question. How transferable is this to ions, or to interfaces? Did they test anything besides pure water?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Honestly, no. [laughs] The paper is bulk water only, they compare radial distribution functions, diffusion, the dielectric constant, against DFT and against experiment. They acknowledge ions and surfaces as future work. So transferability to my water-with-ions systems is... unproven."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Which is a polite way of saying your project is the test of transferability."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Thanks, I'll put that on the slide. But yes, that's exactly why I liked the paper, the architecture is what I'm using, and it's good to see what it can do on the clean bulk-water benchmark."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Can I ask about uncertainty? When they fit to DFT, how do they know when the model is extrapolating outside its training set?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "They do the standard committee trick. They train, I think it was four or five independent models with different random seeds on the same data, and the spread of the predictions gives an uncertainty estimate. Where the committee disagrees, you're probably extrapolating and need more training data there."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Oh, that's the same spirit as my Gaussian-process emulator, kind of. Cheap ensembles for error bars."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the cost? I mean, for those of us who count GPU hours. How much slower is one of these than, say, a classical water model?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Roughly a hundred times slower than a classical force field. Per step. So you run shorter, smaller, or you buy GPUs."
+  },
+  {
+   "speaker": "Me",
+   "text": "Which, um, relates to the card situation. Radek is still collecting quotes, so nothing ordered yet, but we did look at the August numbers, Jonas had about 2,900 of the group's roughly 4,100 GPU hours."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I remember. And the data-loading bottleneck, did the fix help?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Partly. I added the memory logging to his training script, and the test run showed the peak memory was actually much lower than what he was requesting, so he can run on a smaller card if the big ones are busy. I still owe you the cron job for the weekly per-person GPU report, that's on my list for tonight."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "The extra loader workers definitely helped, the GPU is idle a lot less now. Although 'a lot less' still means embarrassingly idle sometimes."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Speaking of cluster, my short runs for the LJ fitting, once we have the emulator pipeline going, I'll want them as an array job. Can we throttle them so I don't take over the queue like Jonas?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, that's easy, in Slurm you do the array with a percent sign, like array 1 to 60 percent 20, so at most twenty run at once. We set that up together when your input files are ready, I'll adapt the job template from the CaCl2 ones."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Ha, so I'm the cautionary tale of the group now."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Every group needs one. Jonas, back to the paper, what data did they actually train on? Just energies and forces?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Energies and forces from DFT, from snapshots of liquid water at different temperatures and densities. They put a lot of effort into making the training set cover the relevant part of configuration space, including some stretched and distorted structures."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And what did it get right in the end? If I want to impress a spectroscopist."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "The oxygen-oxygen g(r) and the diffusion coefficient were quite close to experiment, better than the classical fixed-charge models. The structure at least. They didn't do anything NMR-observable, so no order parameters for you."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "There's never anything for me in these papers. [laughs] One day someone will compute a quadrupolar splitting with a neural potential."
+  },
+  {
+   "speaker": "Me",
+   "text": "Quick terminology check, you keep saying 'DFT'. Density functional theory, that's the quantum chemistry reference method, right? So the network is learning a cheap approximation to expensive quantum calculations?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Exactly that. DFT is accurate but you can only afford tiny cells for tiny times, so the network interpolates it to bigger systems and longer runs."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So, takeaways. For me: the architecture works on bulk water, the open questions are ions, interfaces, and long-range electrostatics, and uncertainty comes from committees, not from the paper being shy about limitations."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And that a hundred-times cost factor means these models and my sixty-simulation rounds will be fighting for the same GPUs, so we should be organised about it."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Agreed. Who's presenting next time?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I vote Filip, he's the new master's student, right? Give him a warm welcome to journal club."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good idea. Filip, on dielectric spectroscopy, I think, since that connects to the ion pairing question. He's working with you on the MgCl2 pipeline, isn't he?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, he's extending my CaCl2 analysis code to MgCl2. Actually, for his figures I should fix the axis labelling properly this time, MDAnalysis gives distances in angstrom and my first plots claimed nm. I'll build the unit conversion into the plotting script so he can't inherit that bug."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes please. You know how I feel about axes that lie."
+  },
+  {
+   "speaker": "Me",
+   "text": "Learned my lesson, believe me. Okay, so I'll send Jonas the GPU report script tonight, and I'll put the job-array template in the shared folder for Ana."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. And someone get a coffee machine repair person before it starts a union. Thanks everyone, see you Tuesday."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Thanks, Jonas, nice paper choice."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Any time. I'll send the reference around in the chat."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Opening and setup",
+   "at": 0,
+   "detail": "Small talk about the broken coffee machine, then Jonas introduces his journal club paper on an equivariant message-passing neural network potential for liquid water."
+  },
+  {
+   "title": "Architecture and many-body interactions",
+   "at": 3,
+   "detail": "Jonas explains message passing with a 5-6 angstrom cutoff, equivariance to rotations, and Me probes what many-body means and how the cutoff blinds the model to long-range effects."
+  },
+  {
+   "title": "Transferability, uncertainty and cost",
+   "at": 12,
+   "detail": "The Supervisor pushes on ions and interfaces (untested, bulk water only), Ana asks about committee-based uncertainty, and Lenka elicits the roughly hundred-times cost versus classical force fields."
+  },
+  {
+   "title": "Cluster business and wrap-up",
+   "at": 18,
+   "detail": "Me reports on Jonas's GPU memory fix and the pending usage script, agrees to build an array-job template for Ana, and Filip is assigned the next journal club on dielectric spectroscopy."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send Jonas the weekly GPU usage script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 19,
+   "detail": "Me promised to finish and send the per-person weekly GPU usage cron script to Jonas tonight."
+  },
+  {
+   "title": "Build array-job template for Ana",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 24,
+   "detail": "Me will adapt the CaCl2 Slurm template into a throttled job array (about 60 runs, max 20 at once) for Ana's LJ fitting simulations."
+  },
+  {
+   "title": "Fix unit handling in plotting script for Filip",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 38,
+   "detail": "Me will build the angstrom-to-nm conversion into the shared plotting script so Filip's MgCl2 figures inherit correct axis units."
+  },
+  {
+   "title": "Filip presents next journal club on dielectric spectroscopy",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 36,
+   "detail": "Filip, the new master's student, will present the next journal club on dielectric spectroscopy of ion pairing."
+  },
+  {
+   "title": "Jonas sends the paper reference",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 42,
+   "detail": "Jonas will share the presented paper's reference in the group chat."
+  },
+  {
+   "title": "Transferability of the water potential to ions and interfaces",
+   "kind": "open",
+   "owner": "",
+   "at": 13,
+   "detail": "The paper tests only bulk water, so transferability to ions, interfaces and long-range electrostatics remains an open question."
+  },
+  {
+   "title": "GPU purchase still pending quotes",
+   "kind": "open",
+   "owner": "",
+   "at": 18,
+   "detail": "Radek is still collecting GPU quotes; nothing has been ordered yet."
+  }
+ ],
+ "summary": "At the journal club on Wednesday 9 September, Jonas presented a paper on an equivariant message-passing neural network potential for liquid water trained on DFT energies and forces, explaining that equivariance makes features rotate with the molecule and gives rotation-invariant energies. Me asked what many-body means and established that the 5-6 angstrom cutoff leaves the model blind to long-range electrostatics, which Ana flagged as a concern for her salt solutions. The Supervisor established the paper covers only bulk water, so transferability to ions and interfaces is untested, while committees of models provide uncertainty estimates and the cost is roughly a hundred times a classical force field. Me reported that Jonas's training memory logging showed peak memory below what he requested and that extra loader workers reduced GPU idling, and promised the weekly GPU usage script for tonight. Me also agreed to prepare a throttled Slurm array-job template (about 60 runs, max 20 at once) for Ana's LJ fitting rounds, and to build angstrom-to-nm unit conversion into the plotting script for Filip's MgCl2 work. Filip will present the next journal club on dielectric spectroscopy, and Jonas will circulate the paper reference.",
+ "id": "2026-09-09-1500",
+ "title": "Journal club: equivariant neural network potentials for water",
+ "kind": "journal_club",
+ "threads": [
+  "ml"
+ ],
+ "participants": [
+  "Jonas",
+  "Supervisor",
+  "Lenka",
+  "Ana",
+  "Me"
+ ],
+ "related": [
+  "2026-09-04-1230"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:06:37"
+}

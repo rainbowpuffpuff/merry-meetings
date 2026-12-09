@@ -1,0 +1,254 @@
+{
+ "lines": [
+  {
+   "speaker": "Radek",
+   "text": "Morning. Coffee machine died again on Friday, so I brought thermos coffee — help yourselves, but leave me some."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I'll take that risk. Also, my DFT jobs finally all ran after we split them into the smaller chunks, so thanks for that."
+  },
+  {
+   "speaker": "Me",
+   "text": "Glad it worked. And I did clean up my project space, by the way — trajectories compressed to xtc, one frame every 10 ps, no velocities. We're well under quota again."
+  },
+  {
+   "speaker": "Radek",
+   "text": "I noticed, yes. From four hundred gigabytes of raw trajectories to about forty. That's the kind of Monday morning news I like."
+  },
+  {
+   "speaker": "Me",
+   "text": "The frames are enough for the RDFs, I checked — the g(r) curves are identical to the full-resolution ones to within the line width."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. So, first real item: the GPUs. Four of them, 48 gigabytes of memory each, for the existing server. The order went in yesterday."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Finally! So when do they arrive, realistically?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "They say three to four weeks. Which, translated from vendor-speak, means four to six."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] So somewhere around mid-November. Do we need anything else besides the cards themselves?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "That's what I have to check — the power supply. The server was spec'd for two GPUs, not four. I'll pull the specs and measure the actual draw this week."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "If we need a bigger PSU, how long does that usually take?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Depends. If the chassis takes a second supply, it's a part we order; if not, we may have to stagger them. I'll know by Friday. It's my problem, not yours."
+  },
+  {
+   "speaker": "Me",
+   "text": "Fair enough. When they're in, should I put a benchmark run on them right away? I can rerun one of Tomáš's membrane systems as a before-and-after speed test."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yes, please. A number I can show the director when he asks what we spent the money on. Same system, same input, old GPU versus new, wall time and GPU hours from sacct."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I'll volunteer one of my inference jobs too, if that helps — though mine are less comparable since the batch size varies."
+  },
+  {
+   "speaker": "Me",
+   "text": "One benchmark is enough for the report. Two is nice if it's zero effort. Don't bend your week around it."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Second item. The module situation is getting silly — half the group is on one version of GROMACS, the other half compiles their own, and then the plots come out different because someone's matplotlib is ancient."
+  },
+  {
+   "speaker": "Me",
+   "text": "Guilty. My analysis scripts quietly assume a fairly recent matplotlib for the style sheets. What are you proposing?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "One Apptainer image for the whole group. GROMACS, MDAnalysis, matplotlib, the usual Python stack. Everybody runs the same thing, I only have to maintain one thing."
+  },
+  {
+   "speaker": "Me",
+   "text": "That would actually solve a real problem — Filip and I spent half a day last week debugging something that turned out to be two different MDAnalysis versions on two nodes."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Can we add PyTorch to it? My training scripts need that, plus CUDA and all the dependencies."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Separate image. PyTorch drags in gigabytes of CUDA libraries, and most of the group would never touch it. Two images: a simulation-and-analysis one, and a machine-learning one."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Fine by me. Actually better — the ML one will churn a lot, with new PyTorch versions every few months, and the GROMACS one should just sit still."
+  },
+  {
+   "speaker": "Me",
+   "text": "Agreed. I'd rather the analysis image be boring and frozen. How will we handle versions inside — do we pin everything, like requirements.txt in the build recipe?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yes, everything pinned, recipe in the group's Git repository, and the image file rebuilt by me when someone actually needs a new version. Not 'whenever', 'when needed'."
+  },
+  {
+   "speaker": "Me",
+   "text": "Makes sense. Should the group's Python package go into the image too, or install it per user afterwards?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Into the image. You tag a release, I rebuild. That way nobody runs half-year-old analysis code by accident."
+  },
+  {
+   "speaker": "Me",
+   "text": "Then I need to be honest about tagging. I'll make sure the pipeline version in the image matches what I actually used for the CaCl2 results, so the paper figures are reproducible."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "One question about the ML image — do I get root inside it to install stuff, or is it also frozen?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Frozen. If you need an extra package, you pip install --user into your home, Apptainer lets you overlay that. If it's something everybody needs, it goes in the recipe and I rebuild."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Okay, that works. Can I just check — will there be GPU support inside the container, or CPU-only?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "GPU support. Apptainer passes the device through, you request the GPU from Slurm as usual with --gres=gpu:1 and it's visible inside the image."
+  },
+  {
+   "speaker": "Me",
+   "text": "I should test that combination early — GROMACS inside Apptainer on a GPU. I've seen it work, but not with our Slurm setup specifically."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Third item, and this one is short: fair use. Once the four GPUs are in, at most two per person during working hours. Off-hours and weekends, if they're free, take more."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So my big training runs should just be scheduled overnight anyway — that's when the queue is empty."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Exactly. Two per person, eight to six, Monday to Friday. I'll write it into the cluster wiki page, and I'll see who ignores it, because I see everything in the Slurm accounting."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Understood. I'll write a short how-to for the images — how to run them, where your home overlay goes, how to combine it with Slurm and scratch staging. I'll put it in the wiki next to your fair-use page and send the link round tonight or tomorrow."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. Then to recap: I check the power supply this week, I build the first two images once I have the recipes sorted, and you write the how-to and the benchmark. Jonas, you keep your DFT jobs under control."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Deal. I have a lecture at ten, so I'm off. Thanks, both."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and storage cleanup",
+   "at": 0,
+   "detail": "Coffee and Jonas's DFT jobs; Me confirms the project-space cleanup done after the quota incident."
+  },
+  {
+   "title": "GPU order and power supply",
+   "at": 6,
+   "detail": "Four 48 GB GPUs ordered on 19 Oct with three to four weeks' delivery; Radek must verify the server's power supply can take them."
+  },
+  {
+   "title": "Apptainer images for the group",
+   "at": 13,
+   "detail": "One shared image with GROMACS, MDAnalysis and matplotlib, plus a separate PyTorch image for Jonas, both with pinned versions."
+  },
+  {
+   "title": "Fair use and action items",
+   "at": 30,
+   "detail": "At most two GPUs per person during working hours; Me promises a how-to and a GPU benchmark run."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Check server power supply for four GPUs",
+   "kind": "others",
+   "owner": "Radek",
+   "at": 9,
+   "detail": "Radek pulls specs and measures actual draw this week, with an answer expected by Friday."
+  },
+  {
+   "title": "Run before-and-after GPU benchmark",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 11,
+   "detail": "Me will rerun one of Tomáš's membrane systems on the new GPUs once installed, comparing wall time and GPU hours via sacct."
+  },
+  {
+   "title": "Build group Apptainer images",
+   "kind": "others",
+   "owner": "Radek",
+   "at": 13,
+   "detail": "Radek builds one simulation-and-analysis image and one PyTorch image, recipes pinned in Git, rebuilt only on request."
+  },
+  {
+   "title": "Tag a release of the group Python package for the image",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 24,
+   "detail": "Me will ensure the packaged pipeline version matches what was used for the CaCl2 results so paper figures stay reproducible."
+  },
+  {
+   "title": "Write container how-to for the wiki",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Me promises a short how-to covering running the images, home overlays, Slurm and scratch staging, sent to the group within a day or two."
+  },
+  {
+   "title": "Enforce two-GPU working-hours limit",
+   "kind": "decided",
+   "owner": "",
+   "at": 30,
+   "detail": "At most two GPUs per person from 8 to 18 on weekdays; more allowed off-hours and weekends; Radek documents it on the wiki."
+  },
+  {
+   "title": "Does the chassis support a second power supply?",
+   "kind": "open",
+   "owner": "",
+   "at": 9,
+   "detail": "Whether the existing server can power four GPUs may require a new PSU or staggered installation; unresolved until Radek checks."
+  }
+ ],
+ "summary": "Cluster meeting on Monday 19 October at 09:30 with Radek, Me and Jonas. The four 48 GB GPUs were ordered the previous day with three to four weeks' expected delivery, and Radek will check whether the server's power supply can actually run all four, reporting back by Friday. Me confirmed the quota cleanup (trajectories compressed to xtc at one frame per 10 ps, roughly 400 GB down to 40 GB, RDFs unaffected) and offered a before-and-after benchmark with one of Tomáš's membrane systems. Radek proposed two Apptainer images: a frozen simulation-and-analysis image with GROMACS, MDAnalysis, matplotlib and the group's Python package with pinned versions, and a separate, faster-moving PyTorch image for Jonas, both with GPU passthrough under Slurm. Fair use was fixed at two GPUs per person during working hours, with more allowed nights and weekends. Me promised a short container how-to for the wiki and a tagged release of the group package so the CaCl2 paper figures remain reproducible.",
+ "id": "2026-10-19-0930",
+ "title": "Cluster meeting: GPU order and container images",
+ "kind": "cluster",
+ "threads": [
+  "gpu",
+  "cluster",
+  "ml"
+ ],
+ "participants": [
+  "Radek",
+  "Me",
+  "Jonas"
+ ],
+ "related": [
+  "2026-10-06-1000",
+  "2026-10-13-1000",
+  "2026-10-16-1300"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:20:32"
+}

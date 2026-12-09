@@ -1,0 +1,280 @@
+{
+ "lines": [
+  {
+   "speaker": "Ana",
+   "text": "So, yesterday we got as far as the discrepancy term — I've been drafting that since. Um, do you want to start there, or with the order-parameter target?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Discrepancy term first, I think, since it's smaller. You're adding it to the likelihood, right, not to the prior?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes. So the likelihood becomes, um, simulations plus discrepancy plus noise, all in quadrature. The GP emulator predicts the simulation output, and the discrepancy term soaks up the difference between the model and experiment that isn't just statistical noise."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and yesterday we had sigma tight and epsilon basically flat, so the worry is the emulator error was acting like part of the discrepancy."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Exactly. If I make the discrepancy term too flexible it eats the signal and the posterior gets even flatter for epsilon. I'll keep it a simple squared-exponential with one length scale, at least to start."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sounds sensible. I can add a flag to the pipeline so you can turn it on and off without touching the likelihood code by hand."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That would be great, actually. Then the order-parameter target — that's the part I wanted to think through with you today, because it changes the run list."
+  },
+  {
+   "speaker": "Me",
+   "text": "Before we get there — one thing I keep bumping into in the input files. Lorentz-Berthelot combining rules. What are they actually?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Oh, um — it's how you get the interaction between two different atom types when the force field only has parameters for each type separately. Sigma you combine as the arithmetic mean, so the average of the two, and epsilon as the geometric mean, the square root of the product."
+  },
+  {
+   "speaker": "Me",
+   "text": "So for calcium against water oxygen it's calcium's sigma averaged with oxygen's sigma, and the epsilons multiplied then square-rooted?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, exactly. Which is why fitting calcium's LJ parameters changes the calcium-water interaction, because the water side is fixed and the mixing rule propagates your two parameters into every cross-term."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, that's why it's only two numbers for you to fit. OK, that makes the whole setup click for me. So — the order-parameter target. This is Tomáš's headgroup thing?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, the alpha and beta carbons of the choline group. The idea is they act like an electrometer — bound calcium shifts both order parameters roughly in proportion to how much charge is bound, and Petra measures them by NMR."
+  },
+  {
+   "speaker": "Me",
+   "text": "And in the fit, we'd compute them from membrane simulations at each proposed sigma and epsilon?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Right. One membrane run per parameter point, and the response of alpha and beta to the ion parameters becomes a target that, um, discriminates — because epsilon barely moves with the thermodynamic targets but binding should care about it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Question from the non-chemist again — the alpha and beta carbons are part of the lipid head, I take that much, but what's an order parameter actually measuring?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "It's an average over the angle between a C-H bond and the membrane normal. Three cos squared theta minus one, divided by two, averaged over time and over all lipids. Zero means random orientation, more negative means the bond is more ordered."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK, and the axes on the plots I'd make would be carbon position on x, S_CH on y — or minus S_CH, Lenka made me very careful about that last month."
+  },
+  {
+   "speaker": "Ana",
+   "text": "[laughs] Yes, for chains people usually plot minus S_CH. For the headgroup we keep it signed, because the sign of the shift is the whole point — calcium pushes alpha and beta in opposite directions."
+  },
+  {
+   "speaker": "Me",
+   "text": "Fine. So the practical question: how expensive are these runs, and how many do we need? My membrane runs — Tomáš's bilayer ones — 128 lipids plus water plus salt, 200 nanoseconds each, that's about a day per run on one GPU."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's what I wanted to ask you, actually. The maintenance is the fourteenth to the eighteenth, and Radek drains the queue from the thirteenth. How many membrane runs can realistically fit before then?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Today's the third, so we have the fourth through the twelfth, nine days. If we're careful with the fair-use rule, two GPUs during working hours and more overnight — call it maybe fourteen, sixteen membrane runs if nothing crashes and nobody else needs the cards."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's more than I hoped. Because the design question is — per Bayesian round, how many simulations does the order-parameter target add, and do we need four replicas each like your CaCl2 set?"
+  },
+  {
+   "speaker": "Me",
+   "text": "My gut says no, not for a pilot. For the pure solution rounds you use sixty short runs as a job array, but those are, what, ten nanoseconds each? Membranes need much longer before the headgroup order parameters settle down."
+  },
+  {
+   "speaker": "Ana",
+   "text": "The solution runs are twenty nanoseconds. But the electrometer shift equilibrates fast once calcium binds, it's the binding itself that's slow — diffusion to the membrane."
+  },
+  {
+   "speaker": "Me",
+   "text": "So we're back to needing maybe fifty to a hundred nanoseconds per membrane run. Say a hundred. Let me do the arithmetic out loud: a hundred nanoseconds at roughly twelve hours per hundred on one GPU — so half a day per run per parameter point."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And you'd want at least two replicas, or the noise in alpha and beta will be swamped by the run-to-run spread."
+  },
+  {
+   "speaker": "Me",
+   "text": "Two replicas, so one GPU-day per parameter point. If we keep the order-parameter target to, say, eight points per round, that's eight GPU-days per round — that's too much for every round, but fine for a round or two to test whether the target helps at all."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Eight points would be enough to see if the emulator can learn the response. If the GP can't fit the alpha-beta shift with eight points, adding more is just, um, burning GPU hours."
+  },
+  {
+   "speaker": "Me",
+   "text": "One thing to decide — which membrane system? Tomáš has the POPC and the POPC-POPS four to one. The mixture is the interesting one for calcium, but it's also noisier."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Petra has NMR data for both, but the mixture has the serine headgroups and calcium can bridge them, which sounds like exactly the chemistry that discriminates epsilon. I'd say the mixture."
+  },
+  {
+   "speaker": "Me",
+   "text": "I don't know what bridging means for the fit — two serines stuck to one calcium, like a glue?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "[laughs] Basically, yes. One calcium bound to the carboxylate of one serine and the phosphate of another, holding them together. It's local, so if our LJ parameters are wrong, the amount of bridging is wrong, and that feeds straight into alpha and beta."
+  },
+  {
+   "speaker": "Me",
+   "text": "Got it. So my plan: before the maintenance I run a pilot of three membrane systems — pure POPC and the mixture at two salt conditions — with the current best parameters from your round-two posterior, just to check the pipeline end to end."
+  },
+  {
+   "speaker": "Ana",
+   "text": "So the pilot isn't a design point, it's a plumbing test."
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. If the pilot works — the runs finish, the order-parameter script runs on membrane trajectories, the plots come out with sensible units — then in January we do the real eight-point round."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And can you make them survive the maintenance? I mean, Radek's draining the queue on the thirteenth."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll set it up so each job writes checkpoints and resubmits itself when it finishes — same pattern as the script I promised Jonas. If the queue drains, the next job in line just waits for the maintenance and starts on the nineteenth."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Perfect. Um, one more thing — for the pilot, can the plots show the shift in alpha and beta relative to the no-calcium case? Delta S_CH, so Petra's numbers and ours land on the same axis."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I'll do delta S_CH on the y-axis, dimensionless of course, and I'll print the raw values in a table so you can check them against Tomáš's numbers from the paper."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Good. So to recap — you run the three-system pilot before the thirteenth with self-resubmitting jobs, I finish the discrepancy term and the prior sensitivity check this week, and we meet again, um, early next week?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Let's say Monday after lunch. I'll send you the job template tonight so you can sanity-check the resource numbers, and I'll check with Radek about overnight limits on the GPUs."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Thanks — and if the pilot is done before the maintenance, maybe we can even look at the first alpha-beta numbers before Christmas."
+  },
+  {
+   "speaker": "Me",
+   "text": "Fingers crossed. I've got to run to the cluster room before Radek's tea break — see you Monday."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Recap of the discrepancy term",
+   "at": 0,
+   "detail": "Ana and Me revisit the model-discrepancy term from the 2 December 1:1 and how it enters the likelihood in quadrature."
+  },
+  {
+   "title": "Lorentz-Berthelot rules and the order-parameter target",
+   "at": 6,
+   "detail": "Me asks what the combining rules are, then the discussion moves to the headgroup electrometer target and what an order parameter measures."
+  },
+  {
+   "title": "Cost and design of membrane runs",
+   "at": 18,
+   "detail": "Ana and Me estimate GPU hours, replicas and points per Bayesian round for the order-parameter target before the December maintenance."
+  },
+  {
+   "title": "Pilot plan and self-restarting queue",
+   "at": 27,
+   "detail": "Me proposes a three-system membrane pilot before the maintenance with checkpointing, self-resubmitting jobs and delta S_CH plots."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Add a flag for the discrepancy term",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 5,
+   "detail": "Me will add a pipeline flag so Ana can toggle the model-discrepancy term in the likelihood without editing code."
+  },
+  {
+   "title": "Run a three-system membrane pilot",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 27,
+   "detail": "Me will run a pilot of three membrane systems (POPC and POPC/POPS at two salt conditions) before the maintenance starts, using the round-two posterior parameters."
+  },
+  {
+   "title": "Set up self-resubmitting checkpointed jobs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 30,
+   "detail": "Me will make the membrane jobs write checkpoints and resubmit themselves so they survive the queue drain on 13 December and restart after maintenance."
+  },
+  {
+   "title": "Make delta S_CH plots and a raw-value table",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Me will plot the alpha and beta shifts relative to the no-calcium case and print raw values for comparison with Tomáš's numbers."
+  },
+  {
+   "title": "Finish discrepancy term and prior sensitivity check",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 33,
+   "detail": "Ana will complete the model-discrepancy term with a squared-exponential form and the prior sensitivity check this week."
+  },
+  {
+   "title": "Number of points per round for the order-parameter target",
+   "kind": "open",
+   "owner": "",
+   "at": 25,
+   "detail": "Whether eight design points per round suffice for the GP emulator to learn the alpha-beta response is unresolved until the pilot and first round."
+  },
+  {
+   "title": "Pilot uses the POPC/POPS mixture",
+   "kind": "decided",
+   "owner": "",
+   "at": 26,
+   "detail": "The order-parameter target will use the POPC/POPS 4:1 mixture, since calcium bridging of serine headgroups should discriminate epsilon."
+  },
+  {
+   "title": "Send the job template and check GPU limits with Radek",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 35,
+   "detail": "Me will send Ana the Slurm job template tonight and ask Radek about overnight GPU limits."
+  }
+ ],
+ "summary": "In this 1:1 on 3 December, Ana and Me continued from the 2 December session: the model-discrepancy term goes into the likelihood in quadrature, kept as a simple squared-exponential so it doesn't eat the epsilon signal, and Me will add a pipeline flag for it. Me asked what the Lorentz-Berthelot rules are (arithmetic mean of sigmas, geometric mean of epsilons) and what an order parameter measures; the new target is the headgroup alpha and beta electrometer response from Tomáš-style membrane runs, compared with Petra's NMR. They estimated about half a GPU-day per 100 ns membrane run, two replicas and eight design points per round (eight GPU-days), and about 14-16 runs could fit before the queue drains on 13 December. Me promised a pilot of three membrane systems before the maintenance with checkpointing, self-resubmitting jobs and delta S_CH plots, plus a raw-value table, and will send the job template tonight and check overnight GPU limits with Radek. Ana will finish the discrepancy term and the prior sensitivity check; they meet again on Monday, with the real eight-point round planned for January.",
+ "id": "2026-12-03-1400",
+ "title": "Ana and Me: adding the order-parameter target",
+ "kind": "student",
+ "threads": [
+  "bayes",
+  "gpu",
+  "nmr"
+ ],
+ "participants": [
+  "Ana",
+  "Me"
+ ],
+ "related": [
+  "2026-11-16-1100",
+  "2026-11-20-1100",
+  "2026-12-02-0930"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:24:36"
+}

@@ -1,0 +1,245 @@
+{
+ "lines": [
+  {
+   "speaker": "Tomáš",
+   "text": "Sorry I'm a couple of minutes late, the tram on the bridge was just standing there. Thanks for making time outside the Tuesday meeting."
+  },
+  {
+   "speaker": "Me",
+   "text": "No problem. I needed the walk anyway, the heating in my office is either full summer or January, nothing in between."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] Same. Okay, so, I wanted to sort out how we count bound calcium in the POPC/POPS systems, because for the paper I need numbers that hold up."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so the current script marks a calcium as bound if it's within a cutoff of any carboxylate oxygen or any phosphate oxygen of a lipid. Distances come from MDAnalysis, so in angstroms in the code."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "What cutoff does it use? I never actually looked."
+  },
+  {
+   "speaker": "Me",
+   "text": "0.35 nanometers, so 3.5 angstroms in the script, applied to the ion-oxygen distance. It's a keyword argument, so easy to change."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Hmm, 3.5 is what I'd choose too, it's roughly the first minimum of the Ca-O radial distribution function. Do you also count it as one binding event if a calcium sits between two serines?"
+  },
+  {
+   "speaker": "Me",
+   "text": "No, the count is per calcium. One calcium bridging two carboxylates is one bound ion, but I can also output how many lipids it touches, if that's the quantity you want."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Let's keep bound calcium per lipid for the main figure, and maybe the contacts as a supplementary thing. Petra's titrations are per lipid too, so that matches."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. One plain question, because everyone keeps saying 'the electrometer concept' and I keep nodding: what is it actually?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Ah, sorry. It's the observation that the order parameters of the headgroup alpha and beta carbons of phosphatidylcholine shift when charged things bind to the membrane. The shift is roughly proportional to the bound charge, so the headgroup works like an electroscope, an electrometer."
+  },
+  {
+   "speaker": "Me",
+   "text": "And the order parameter is that three cos squared theta minus one thing over two, from the NMR?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly, the C-H order parameter, theta being the angle between the C-H bond and the membrane normal. Petra measures the splittings, so we compare the magnitudes. The point is, if full-charge calcium overbinds, the alpha and beta shifts should be too big compared to her titration."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's actually a nice sanity check because it's an independent observable. It's not us tuning anything."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, that's why the Supervisor likes it. So, the normalisation. My systems are 128 lipids, 64 per leaflet, POPC and the 4:1 POPC/POPS mix, so 51 POPC and 13 POPS per leaflet in the mix."
+  },
+  {
+   "speaker": "Me",
+   "text": "So you want bound calcium per lipid, but separately for the two leaflets? They can differ, especially with POPS if one leaflet grabs more."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right, per leaflet, and for the mixed system maybe per lipid type as well, because calcium should prefer the serines. Is that hard to add?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Not hard. I'd key the count by lipid name and leaflet, so you get Ca per POPC, per POPS, per leaflet, and the total. The tricky bit is that a calcium near the middle of the box can't be assigned to either leaflet, but with these small z-bound distances that shouldn't happen much."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And what about time? My production runs are 500 nanoseconds, how do I know the number of bound calcium is converged?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd do a running count over time, bound calcium per lipid as a function of time for each leaflet, with block averages, say 50-nanosecond blocks. If the last three blocks agree within the error bars you're probably fine."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Could you also give me the standard error over blocks? Not just the mean."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, mean plus standard error over the blocks, that's straightforward. How many replicas do you have per condition, is it still two?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Two for the mixed membrane, one for pure POPC per salt condition so far. I know, the Supervisor wants at least two everywhere before we submit anything."
+  },
+  {
+   "speaker": "Me",
+   "text": "Then I'll make the script take any number of replicas and pool the blocks for the error, so it doesn't matter for the code."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good. One more thing, the bound count depends on the bulk concentration, right? Because calcium that binds is no longer in solution."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and in the simulation the salt amount is fixed, so the effective bulk concentration drops after binding. I read it from the calcium density in the middle of the box, far from the membrane, like we discussed for Marta's ITC comparison."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Could you put that number in the plot too? Like, x-axis bound calcium per POPS, and annotate the free concentration?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I can annotate it, but I'd keep the axis itself clean: x-axis bound calcium per lipid, dimensionless, y-axis the change in the order parameter, also dimensionless, with error bars from NMR uncertainty on Petra's side, around plus or minus 0.02."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's exactly the figure I want for the paper: delta order parameter versus bound calcium per lipid, with our full-charge and scaled-charge points and Petra's titration line. Can you build it from the analysis tables?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I'll write it as a standalone script that reads the binding table and the order-parameter table, one figure per script like we agreed a couple of weeks ago, so we can rebuild it in a minute when numbers change."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Perfect. And could you send me the bound-count numbers with the current 3.5-angstrom cutoff before you change anything? I want to see how sensitive it is."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, I'll run the counts at 3.0, 3.5 and 4.0 angstroms on one trajectory tonight and send you a small table, so you can see whether the per-lipid number moves much."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks. And when you do the per-liplet, sorry, per-leaflet version, watch out that the leaflet assignment uses the phosphate reference, not the middle of the box, because the membrane does move a bit in z."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good point, I'll assign each calcium to the nearer leaflet using the mean phosphate z of that leaflet, computed per frame. I'll push the script to the repository and you can run it on the rest of the trajectories yourself with one command."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Great. I need to run, Petra wanted to chat before her train. So: you send the cutoff table and the figure script, I rerun the counting on all systems and bring the numbers to Tuesday's meeting?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Deal. I'll have the cutoff comparison tonight and the per-leaflet, per-lipid-type script by the weekend. Good luck with Petra."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks, and thanks for the angstrom-nanometer vigilance last week, by the way. Send me a message if anything in the tables looks weird."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Defining bound calcium",
+   "at": 2,
+   "detail": "They agree on a 0.35 nm calcium-to-oxygen distance cutoff to carboxylate and phosphate oxygens, counting bound ions per calcium."
+  },
+  {
+   "title": "The electrometer concept",
+   "at": 10,
+   "detail": "Tomáš explains that headgroup alpha and beta order parameters shift in proportion to bound charge, providing an independent comparison to Petra's NMR titrations."
+  },
+  {
+   "title": "Normalisation and convergence",
+   "at": 17,
+   "detail": "They settle on bound calcium per lipid, per leaflet and per lipid type, with 50 ns block averages and standard errors, and reading bulk concentration from the mid-box density."
+  },
+  {
+   "title": "The paper figure",
+   "at": 26,
+   "detail": "Me agrees to build the delta-order-parameter versus bound-calcium-per-lipid figure as a standalone script reading analysis tables."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Run cutoff sensitivity table",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 30,
+   "detail": "Me will rerun the bound count at 3.0, 3.5 and 4.0 angstroms on one trajectory and send Tomáš a comparison table tonight."
+  },
+  {
+   "title": "Per-leaflet counting script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Me will extend the script to count per leaflet and per lipid type, assigning calcium to the nearer leaflet via per-frame mean phosphate z."
+  },
+  {
+   "title": "Paper figure script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 27,
+   "detail": "Me will write a one-script-per-figure plot of order-parameter change versus bound calcium per lipid with NMR error bars."
+  },
+  {
+   "title": "Support any number of replicas",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 24,
+   "detail": "The counting script will pool blocks across replicas so the code works for one or more replicas."
+  },
+  {
+   "title": "Run counting on all systems",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 33,
+   "detail": "Tomáš will run the new script on all his trajectories and bring the numbers to the next Tuesday meeting."
+  },
+  {
+   "title": "Second replicas for pure POPC",
+   "kind": "open",
+   "owner": "Tomáš",
+   "at": 23,
+   "detail": "The Supervisor wants at least two replicas per condition before submission, and some pure POPC conditions still have only one."
+  },
+  {
+   "title": "Bound defined as 0.35 nm Ca-O distance",
+   "kind": "decided",
+   "owner": "",
+   "at": 8,
+   "detail": "A calcium is bound if within 0.35 nm of any carboxylate or phosphate oxygen, counted per ion, with contacts per lipid as possible supplementary output."
+  }
+ ],
+ "summary": "In a one-to-one working session on 29 October, Tomáš and Me pinned down how to count bound calcium in the POPC and POPC/POPS 4:1 systems: a calcium is bound within 0.35 nm of any carboxylate or phosphate oxygen, counted per ion. Tomáš explained the electrometer concept, the roughly proportional shift of headgroup alpha and beta order parameters with bound charge, which lets the simulations be compared with Petra's NMR titrations. They agreed to normalise bound calcium per lipid, per leaflet (64 lipids each; 51 POPC and 13 POPS per leaflet in the mix) and per lipid type, using 50 ns block averages with standard errors and reading the effective bulk concentration from the mid-box calcium density. Me promised a cutoff-sensitivity table at 3.0, 3.5 and 4.0 angstroms, a per-leaflet counting script supporting any number of replicas, and a standalone figure script plotting order-parameter change versus bound calcium per lipid with the NMR uncertainty of about 0.02 for the paper. Tomáš will run the counting on all his trajectories and bring results to the Tuesday meeting; a second replica for some pure POPC conditions remains open.",
+ "id": "2026-10-29-1400",
+ "title": "Tomáš and Me: counting bound calcium per lipid",
+ "kind": "student",
+ "threads": [
+  "ecc",
+  "nmr",
+  "paper"
+ ],
+ "participants": [
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-10-13-1000",
+  "2026-10-14-1000",
+  "2026-10-21-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:20:57"
+}

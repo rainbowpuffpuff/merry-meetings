@@ -1,0 +1,254 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Come in, come in. Sorry it's a bit warm in here, the heating has been on full since Monday."
+  },
+  {
+   "speaker": "Me",
+   "text": "It's fine, I actually ran here from the tram so I'm warm anyway. Thanks for making time on a Thursday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "No problem, the Tuesday slot was full. Coffee? The machine on the corridor is broken again, so it's the kettle or nothing."
+  },
+  {
+   "speaker": "Me",
+   "text": "Kettle is fine. So, um, the main thing I wanted to talk about is the pipeline. All the CaCl2 analysis, the RDFs, the PMFs, the coordination numbers, it's all scripts in my folder right now, and Filip is already forking it for MgCl2."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Which is exactly why I wanted to catch up. So you want to make it into a proper package?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah. An installable Python package with a small command line tool, so people can do 'pip install' and get the standard plots with the right units. Tests, documentation, version control with tags, so when a paper says 'analysis version whatever', it's reproducible."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How much of your time does that eat? You still owe Tomáš the four supplementary figures for the membrane paper."
+  },
+  {
+   "speaker": "Me",
+   "text": "Those are almost done, the density profiles with the log axis and the inset for the bulk. The packaging I'd do alongside, maybe two days a week for a few weeks. The analysis code itself is already modular, it's really the packaging, tests and docs that are missing."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the tests, what would they actually test?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Small synthetic trajectories, mostly. Like a box with exactly ten calcium ions where I know the answer, feed it a fake trajectory where ions sit at fixed distances, and check the coordination number comes out right. Plus regression tests, so the angstrom-versus-nanometre bug from October can never come back silently."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] The angstrom bug. Lenka spotting a contact peak at 2.7 nanometres, that was a good catch. Yes, do it. Put it in the group namespace and give Filip write access, then his MgCl2 work becomes the first real user."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, I'll set up the repository this week and move the modules over one by one. I'll also add a check that y-axis labels always carry units, RDFs dimensionless, PMFs in kJ per mole, r in nanometres."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That alone would prevent half the figure corrections we do. Okay. Next thing, then, the CaCl2 project itself."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, all 48 runs are done, the analysis is basically finished. Full charges overestimate contact pairing, and at 2 mol per kilogram we get those small clusters, scaled charges reduce it. Four replicas per condition, error bars are standard errors over replicas."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's 9.6 microseconds in total, yes? Should this become a short paper, do you think?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's sort of my question. I mean, I can package the tools and archive the data either way. But what would a journal actually expect for claims about ion pairing? Who says how much contact pairing CaCl2 really has?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Fair question. The honest answer is that experiment doesn't fully agree with itself. Dielectric spectroscopy sees ion pairs as dipoles relaxing at gigahertz frequencies, and it tries to distinguish contact, solvent-shared and solvent-separated pairs, but different techniques disagree about how much contact pairing there is."
+  },
+  {
+   "speaker": "Me",
+   "text": "So if we say 'full charges over-pair', over-pair relative to what?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Relative to the experimental ranges, and we should state the ranges explicitly and be careful. Also relative to thermodynamics, densities and osmotic coefficients, which is Ana's angle. Hers is the quantitative calibration, yours is the structural picture across charge scalings."
+  },
+  {
+   "speaker": "Me",
+   "text": "So a short methods-and-structure paper, not a calibration paper. Should we wait for Ana's posterior to firm up?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I wouldn't couple them. Hers is Bayesian parameter fitting against solution properties, yours shows the structural consequence of scaling charges at three concentrations. Different claims. Keep it short: g(r)s, PMFs, contact pair fractions, coordination numbers, the clustering at 2 mol per kilogram."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. One thing I'd want in there, an honest limitation about the PMFs, that w of r equals minus kT ln g assumes the r distribution reflects the full free energy, and with only four replicas per condition and 200 nanoseconds each, the error bars at larger r get shaky."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, put that in. And say kT is about 2.48 kJ per mole at 298 K so readers can convert. Now, before I forget, the end-of-year reviews. I'm scheduling everyone in the week of the 7th to the 11th of December."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. What do you want from me for that?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "For you specifically, a short summary of what you delivered this year: the pipelines, the cluster work, the GPU installation support, the angstrom fix. And what you want next year, so think about that before the 7th of December."
+  },
+  {
+   "speaker": "Me",
+   "text": "That actually connects to the other thing I wanted to ask. Could I take a course in statistical mechanics basics? Like a proper one, the fundamentals."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Really? You derived PMFs without knowing statistical mechanics?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I implement formulas, and I can follow the derivation on paper, but when Tomáš starts talking about order parameters or the electrometer idea I'm nodding along. Yesterday I had to ask him what a headgroup alpha carbon even is. I'd rather actually understand the physics I'm plotting."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's a very reasonable request, and honestly rare. Yes. Is there a course you have in mind?"
+  },
+  {
+   "speaker": "Me",
+   "text": "There's a basic statistical thermodynamics course in the winter semester, I think, or I could do the equivalent as supervised reading with problem sets. The reading option would fit the cluster schedule better, since I run jobs for everyone at odd hours."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's do the reading with problem sets, and meet me for an hour every second week to go through it. If the lecture course exists in the summer semester you can add that too. I'll count it as work time, obviously, it makes you better at your job."
+  },
+  {
+   "speaker": "Me",
+   "text": "Thanks, that means a lot. First target: understand why g(r) integrates to a coordination number and not just that it does."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "We'll start there, and the fluctuation-dissipation bits will help you follow Ana's Bayesian work too. Okay, so, to recap, the package comes first, then the CaCl2 short paper draft alongside, review on the 7th of December, reading course starts whenever you like."
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. I'll send you the repository link tonight once it exists, and I'll draft a bullet outline of the CaCl2 paper by, let's say, end of next week, then you tell me if it's a paper or not."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Sounds good. Oh, and when you package the analysis, keep the number of runs visible in every plot caption, replicas and concentrations. Reviewers ask, and the answer '48 runs' is a nice one to give."
+  },
+  {
+   "speaker": "Me",
+   "text": "Will do. It's in the metadata already, I'll just surface it. I should go, actually, Filip's waiting for me to look at his MgCl2 RDFs, there are almost no contact pairs in there and I want to make sure it's not another units thing."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "With magnesium that's real physics, the water around it exchanges so slowly it's on microsecond timescales, so check, but it's probably genuine. Go on, and send me that link."
+  },
+  {
+   "speaker": "Me",
+   "text": "Tonight, promise. Thanks for the time."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Packaging the analysis pipeline",
+   "at": 4,
+   "detail": "Me proposes turning the CaCl2 analysis scripts into an installable, tested, documented Python package, and the Supervisor approves with Filip as first user."
+  },
+  {
+   "title": "The CaCl2 short paper",
+   "at": 18,
+   "detail": "They agree the 48-run charge-scaling study could become a short structural paper, with Me asking what journals expect for ion-pairing claims."
+  },
+  {
+   "title": "End-of-year review",
+   "at": 23,
+   "detail": "The Supervisor schedules Me's end-of-year review for 7 December and asks for a summary of the year's deliverables."
+  },
+  {
+   "title": "Statistical mechanics course",
+   "at": 27,
+   "detail": "Me asks for a statistical mechanics course; the Supervisor agrees to supervised reading with biweekly problem-set meetings."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Set up package repository and move modules",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 14,
+   "detail": "Me will create the repository this week, move the analysis modules over, and give Filip write access."
+  },
+  {
+   "title": "Add unit and regression tests",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 8,
+   "detail": "Tests with synthetic trajectories and regression tests so the angstrom/nanometre bug cannot silently recur."
+  },
+  {
+   "title": "Finish Tomáš's four supplementary figures",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 6,
+   "detail": "Density profiles with log axis and bulk inset for the membrane paper are nearly done."
+  },
+  {
+   "title": "Draft CaCl2 paper outline",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Me will send a bullet outline of the short paper by end of next week."
+  },
+  {
+   "title": "Send repository link",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Me promises to send the Supervisor the repository link tonight."
+  },
+  {
+   "title": "Supervised statistical mechanics reading",
+   "kind": "decided",
+   "owner": "Supervisor",
+   "at": 30,
+   "detail": "Reading with problem sets plus an hour every second week, counted as work time."
+  },
+  {
+   "title": "End-of-year review on 7 December",
+   "kind": "decided",
+   "owner": "",
+   "at": 23,
+   "detail": "Reviews are scheduled for the week of 7-11 December; Me's slot on the 7th."
+  },
+  {
+   "title": "State experimental pairing ranges in the paper",
+   "kind": "open",
+   "owner": "",
+   "at": 20,
+   "detail": "Which experimental dielectric-spectroscopy ranges to cite as the reference for over-pairing claims is unresolved."
+  }
+ ],
+ "summary": "In a Thursday 1:1, Me got approval to turn the CaCl2 analysis scripts into an installable Python package with tests and documentation, giving Filip write access so the MgCl2 extension becomes the first user. The Supervisor endorsed a short structural paper on the 48-run charge-scaling study (3 concentrations, 4 scalings, 4 replicas, 200 ns each), with explicit experimental ion-pairing ranges, PMF limitations, and kT of about 2.48 kJ/mol stated. Me asked for a statistical mechanics course; the Supervisor agreed to supervised reading with problem sets and biweekly meetings, counted as work time. The end-of-year review was set for 7 December, with Me to summarise the year's deliverables. Me promised to send the repository link tonight and a paper outline by end of next week, and still owes Tomáš the final supplementary figures.",
+ "id": "2026-11-12-1530",
+ "title": "1:1 with supervisor: packaging the tools and what's next",
+ "kind": "one_on_one",
+ "threads": [
+  "tools",
+  "cacl2"
+ ],
+ "participants": [
+  "Supervisor",
+  "Me"
+ ],
+ "related": [
+  "2026-11-06-1130",
+  "2026-11-10-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:25:58"
+}

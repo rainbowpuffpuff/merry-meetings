@@ -1,0 +1,202 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Oh good, it's actually working today. Have a cup, there's still some left."
+  },
+  {
+   "speaker": "Me",
+   "text": "Just in time, then. Um, do we know when it broke?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Radek said something yesterday, I wasn't really listening. Anyway, do you have a minute? There's a poster session at the spring conference — abstracts are due next Thursday."
+  },
+  {
+   "speaker": "Me",
+   "text": "The spring one, in — I mean, the big computational chemistry meeting?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, that one. I'd like you to submit an abstract. The analysis pipeline plus the CaCl2 results — you're the natural person for it, it's your tool and your project."
+  },
+  {
+   "speaker": "Me",
+   "text": "Oh. Um, okay, I — I've never done a poster that's mostly software, honestly. What do people expect from that?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Three things, really. What the pipeline does — what goes in, what comes out. How you know it's correct — tests, the units check, that kind of thing. And one real science result to show it's not just plumbing."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so like a figure of the pipeline, maybe a screenshot of the report it generates, and then one CaCl2 result."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly. The Ca-Cl radial distribution function would be perfect — contact pair peak near 0.27 nanometres, the solvent-shared one around 0.5, and then the PMF on top."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. I can do the g(r) and the potential of mean force — that's minus kT times the log of g(r), so the depths come out in kJ per mole."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, and kT at room temperature is about 2.5 kJ per mole, so people can sanity-check the well depths against that."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, that's a nice anchor. Um — one thing, sorry, people keep saying 'contact ion pair' — is that just when the calcium and chloride touch, no water in between?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly. Direct contact, that's the contact pair. One water in between is a solvent-shared pair, and two or more waters is solvent-separated."
+  },
+  {
+   "speaker": "Me",
+   "text": "Got it, thanks. So the contact-pair fraction would be a good headline number — it's about the cleanest thing we have."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Very good. Now, for the abstract I need the scale — how many simulations has the pipeline processed so far?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Let me think. Forty-eight GROMACS runs, all finished now — three concentrations, four charge scalings, four replicas each, 200 nanoseconds per run. So 9.6 microseconds in total."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the system size?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Small cubic boxes, about 5 nanometres, roughly 4,000 water molecules. Each run takes about ten hours on one GPU, so the queue was — well, you saw the queue in September."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] Yes, two days waiting. So in the abstract you can honestly say the pipeline handled on the order of ten microseconds across fifty-odd simulations with automatic analysis of every one."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and it does the block-averaged reports too — I added those after the corridor chat with Lenka last week, the convergence panels."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Even better — testing and convergence checks in one. Put the angstrom-versus-nanometre bug in as well, honestly. That's exactly the kind of thing that convinces people the tests matter."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ha, that's — I mean, it's embarrassing but it's a good story. MDAnalysis gives distances in angstroms, my plot said nanometres, Lenka caught a contact peak at 2.7 nanometres, which would be — way too far."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's the point. Every unit on every axis now gets checked, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes — I added an automatic units assertion in the plotting, it fails the report if the r-axis isn't in nanometres. I can describe that as a regression test."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. How long is the abstract — 250 words? Something like that, check the call."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll check. Um, the deadline really is Thursday?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Next Thursday, yes. Can you get me a draft by Monday? I'll read it Tuesday before the meeting and we can polish it then."
+  },
+  {
+   "speaker": "Me",
+   "text": "Monday evening, yes — I'll draft it tonight actually, while the pipeline is fresh, and send you something readable by Monday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Great. Title something honest — 'A reproducible analysis pipeline for CaCl2 ion pairing' — whatever you like. Oh, and it's a poster, not a talk, so no slides to worry about."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, less panic. Okay — draft Monday, abstract Thursday. I'll get on it right after I refill this, before the machine dies again."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Coffee machine and the conference",
+   "at": 0,
+   "detail": "Small talk at the working coffee machine leads into the Supervisor's suggestion that Me submit a poster abstract for the spring conference, due next Thursday."
+  },
+  {
+   "title": "What a software poster needs",
+   "at": 6,
+   "detail": "The Supervisor defines the recipe: what the pipeline does, how it is tested, and one real science result such as the Ca-Cl g(r) and PMF."
+  },
+  {
+   "title": "Scale of the simulations",
+   "at": 15,
+   "detail": "Me recounts the numbers: 48 runs, 9.6 microseconds total, ~5 nm boxes with ~4,000 waters, ~10 GPU hours each."
+  },
+  {
+   "title": "The units bug as a selling point",
+   "at": 21,
+   "detail": "The angstrom-versus-nanometre bug story and the new automatic units assertion are proposed as evidence that the pipeline is properly tested."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Submit poster abstract for the spring conference",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 4,
+   "detail": "Abstract about the analysis pipeline and CaCl2 results, deadline next Thursday."
+  },
+  {
+   "title": "Draft the abstract by Monday",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 27,
+   "detail": "Me promises a readable draft Monday evening so the Supervisor can read it before Tuesday's group meeting."
+  },
+  {
+   "title": "Check the abstract word limit",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "The Supervisor asks Me to check the call for the exact length, probably around 250 words."
+  },
+  {
+   "title": "Choose a poster figure set",
+   "kind": "open",
+   "owner": "",
+   "at": 8,
+   "detail": "It is informally agreed the poster will show g(r), PMF in kJ/mol, and the contact-pair fraction, but no final layout was decided."
+  },
+  {
+   "title": "Include the units bug as a testing story",
+   "kind": "decided",
+   "owner": "Supervisor",
+   "at": 22,
+   "detail": "The Supervisor explicitly wants the angstrom-versus-nanometre bug and the regression test mentioned as evidence the tests matter."
+  }
+ ],
+ "summary": "At the coffee machine on Friday 9 October, the Supervisor invites Me to submit a poster abstract for the spring computational chemistry conference, deadline next Thursday. The recipe for a software-plus-science poster: what the pipeline does, how it is tested, and one real result — the Ca-Cl g(r) with the contact peak near 0.27 nm, the PMF in kJ/mol with kT about 2.5 kJ/mol as an anchor, and the contact-pair fraction. Me summarizes the scale: 48 GROMACS runs, 9.6 microseconds total in ~5 nm boxes with ~4,000 waters, ~10 GPU hours per run, plus the block-averaged convergence reports added the previous week. The angstrom-versus-nanometre bug and the new automatic units assertion will be included as a testing story. Me promises a draft abstract by Monday, to be polished at Tuesday's group meeting, and will check the word limit in the call.",
+ "id": "2026-10-09-1130",
+ "title": "Corridor chat: a poster abstract for the spring conference",
+ "kind": "corridor",
+ "threads": [
+  "tools",
+  "cacl2",
+  "paper"
+ ],
+ "participants": [
+  "Supervisor",
+  "Me"
+ ],
+ "related": [
+  "2026-10-02-1500",
+  "2026-10-06-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:19:52"
+}

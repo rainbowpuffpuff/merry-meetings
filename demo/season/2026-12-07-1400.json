@@ -1,0 +1,265 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Thanks for coming — I know it's a weird slot, Monday afternoon instead of Tuesday. I wanted the end-of-year reviews done before the maintenance week, when the cluster is basically dead."
+  },
+  {
+   "speaker": "Me",
+   "text": "Makes sense. Radek said everything's drained from the thirteenth anyway, so nothing would run next week either way."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Right. So, the review. Overall I have to say this was a good year for the infrastructure side — your side. Let's start with what went well."
+  },
+  {
+   "speaker": "Me",
+   "text": "Um, I guess the pipeline first. The analysis pipeline went from a folder of notebooks nobody else could run to an actual Python package with a CLI, Git repo, tests, and Slurm templates. Ana and Filip can run it without me in the room, mostly."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That was a real change. When you started it was, 'ask Me and wait a day', and now people submit their own job arrays."
+  },
+  {
+   "speaker": "Me",
+   "text": "Mostly. Ana's six-hundred-job submission in November was, ah, a learning experience for everyone. The throttle flag exists for a reason — %20 at the end of the array range keeps it to twenty at once."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, Radek mentioned it. Gently. The CaCl2 project — that's the other big thing. Forty-eight runs, all concentrations, all charge scalings, finished by end of October?"
+  },
+  {
+   "speaker": "Me",
+   "text": "All forty-eight, four replicas each, two hundred nanoseconds per run, so nine point six microseconds total. Three concentrations — half, one and two mol per kilogram — and four charge scalings from full charges down to zero point seven five."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the physics story is clean?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Reasonably. Full charges clearly overestimate contact pairing — the contact ion pair peak in the calcium-chlorine g(r) sits near zero point two seven nanometres, and at two mol per kilogram the full-charge model even forms little clusters. Scaled charges pull the contact pairs down a lot."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Which lines up with what Petra's NMR titrations and, actually, Yusuf's neutron data are telling us. I heard you cornered him after his seminar."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] He cornered me about units, actually. But yes, his structure factor at two molal doesn't support strong contact pairing either, so that's consistent. I promised him the g(r) files in both angstrom and nanometres with replica errors — still on my list."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the paper figures — Tomáš's paper went out on the twenty-third of November, first revision of the figures came from you?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Lenka and I did the order-parameter script together. It computes S_CH from the explicit C-H bond vectors in the trajectories, averages over sixty-four lipids per leaflet and two thousand frames per run, and the error bars are block averaging over ten twenty-nanosecond blocks combined with the spread over the three replicas."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Was that the thing with the sign, the minus sign?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes — acyl-chain order parameters are negative, so the chain figures show minus S_CH, and the comparisons with Petra's NMR use magnitudes because NMR alone doesn't give the sign. Lenka was very firm about that, and about two decimals in the table."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And the GPU purchase — four cards with forty-eight gigabytes each, installed on the second of November?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That went well in the end, even if the delivery slipped by two weeks. Tomáš benchmarked his membrane system and it runs about two and a half times faster now. The fair-use rule — max two GPUs per person during working hours — has held so far."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Mostly because Jonas grumbles about it. Okay, what was hard this year?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The angstrom bug, without a doubt. MDAnalysis returns distances in angstrom and my plot said nanometres, so the contact peak was sitting at a very confident 'two point seven nanometres'. Lenka caught it in about four seconds in the meeting on the twenty-seventh of October."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "What did you change so it can't happen again?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Units are now converted explicitly in one place with an assertion, and there's a regression test against a reference trajectory, so if the peak moves to zero point two seven nanometres-plus-ten-times, the test fails. I also added the axis-unit check to the plotting helper — the helper stamps the axis label with the unit it was actually given."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good — that's the kind of fix that outlives the bug. And the storage outage in September?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That was rough. Twenty-fourth of September, the NFS went down and twelve of my runs died. GROMACS saved us — restarted all twelve from the checkpoint files with mdrun -cpi, so we only lost a few nanoseconds each."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "But the bigger lesson was the quota."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I filled the project space with trajectories in October. Now everything stages through node-local scratch during the job and copies back only the compressed xtc files, fewer frames, and the raw stuff goes to my archive before the quota notices. Though, um — I keep meaning to ask, what exactly counts as project space versus archive? Radek said something about tiers and I nodded."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Project space is the shared NFS, no backups; archive is the cold tier Radek manages, also technically without backups but he snapshots it monthly. Ask him to spell out the policy — I only half know it myself."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll ask him this week and write it into the README so everyone in the group stops guessing. Okay — goals for next year, from my side: the CaCl2 short paper in December data-wise, so writing in January."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's the plan — a short paper on charge scaling and ion pairing, you first author if you want it."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd like that, actually. Second: releasing the Bayesian pipeline as a proper package — Ana's emulator and MCMC workflow is currently usable but not reproducible by a stranger. And third, teaching Filip — he's extending the pipeline to MgCl2, and he's coming along well."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How is the MgCl2 extension going, honestly?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Plumbing is done. The chemistry is slow, though — water around magnesium exchanges on microsecond timescales, so two-hundred-nanosecond runs sample the solvent-shared structure, not contact formation. Which raises a question I've had — what exactly is a hydration shell, is it just the waters in the first coordination sphere?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, in practice the first shell is the waters within the first minimum of the ion-oxygen g(r) — you'd count them with your coordination number integral, same as you do for calcium. For magnesium it's a very rigid, long-lived octahedral shell of six waters."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, that's why it's so slow to exchange, okay. That makes the Mg-Cl story different from Ca-Cl at the same run lengths — I'll make sure Filip frames it that way and doesn't overclaim contact pairs. I'll sit with him on Wednesday and we'll write the coordination-number part of the analysis together, I'll send you the plan tonight."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Two more things. One: I'd like you to think about some formal chemistry training — you pick it up fast, but a basic course, solution chemistry and thermodynamics, would stop you having to ask me what a hydration shell is in December."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Fair. Is there a budget line for that? I'd take an evening course in Prague if the institute covers it."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "There is a small training budget — write me a short proposal with the cost and I'll sign it. Second thing: ugly sweater day is Thursday, don't forget, and the party is the seventeenth."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'm ready — my sweater has a periodic table on it that I'm told is genuinely painful to look at. Before we close, one number I should have: how many simulations did I run for others this year? I can pull it from the job database tonight and send you a proper count, but rough guess — forty-eight for my own project, plus around a hundred and eighty short runs for Ana's Bayesian rounds, plus Tomáš's membrane runs and Filip's, so maybe three hundred GPU jobs total, plus CPU analysis jobs."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That estimate is fine for today — sacct has the real numbers if you want them for the report. Last item: I'd like you to give a group seminar in January. The pipeline and, more importantly, good plotting habits — units on axes, error bars, the whole angstrom saga as a cautionary tale."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can do that. Mid-January, after the paper draft is started? I'll do the pipeline in twenty minutes and 'axes you can trust' in twenty, with the bug as the centrepiece."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. So: you write the CaCl2 draft in January, release the Bayesian pipeline, propose the course to me, and talk to Radek about the storage tiers. And show up on Thursday looking terrible."
+  },
+  {
+   "speaker": "Me",
+   "text": "Deal. I'll send the sacct count and the seminar outline this week — I've got to run, the coffee machine on the corridor has been fixed for once and I want to check it before it re-breaks."
+  }
+ ],
+ "sections": [
+  {
+   "title": "What went well",
+   "at": 2,
+   "detail": "Me and the Supervisor review the pipeline, the finished 48-run CaCl2 project, the paper figures and the GPU purchase."
+  },
+  {
+   "title": "What was hard",
+   "at": 20,
+   "detail": "The angstrom bug and the September storage outage, with the fixes that followed."
+  },
+  {
+   "title": "Goals for next year",
+   "at": 26,
+   "detail": "CaCl2 paper in January, releasing the Bayesian pipeline, and teaching Filip, including a chemistry question about hydration shells."
+  },
+  {
+   "title": "Closing items",
+   "at": 31,
+   "detail": "Chemistry course proposal, ugly sweater day, a job-count estimate from the database, and a January seminar offer."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send plan for Filip's MgCl2 analysis",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 30,
+   "detail": "Me will write the coordination-number analysis plan with Filip on Wednesday and send the plan to the Supervisor tonight."
+  },
+  {
+   "title": "Clarify storage tier policy",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me will ask Radek about project space versus archive and document the policy in the group README this week."
+  },
+  {
+   "title": "Send simulation job count",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Me will pull the real count of simulations run for others from sacct and send it for the report."
+  },
+  {
+   "title": "Write chemistry course proposal",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "The Supervisor asked Me to write a short proposal with cost for an evening chemistry course to be funded from the training budget."
+  },
+  {
+   "title": "Give January group seminar",
+   "kind": "decided",
+   "owner": "Me",
+   "at": 35,
+   "detail": "Me will give a mid-January seminar on the pipeline and good plotting habits, featuring the angstrom bug."
+  },
+  {
+   "title": "Send Yusuf the g(r) files",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 10,
+   "detail": "Still outstanding: g(r) files in angstrom and nm with replica errors, plus the plotting script and S(q) from both charge models."
+  },
+  {
+   "title": "CaCl2 paper in January",
+   "kind": "decided",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me will be first author of the short CaCl2 charge-scaling paper, writing to start in January."
+  }
+ ],
+ "summary": "At the end-of-year review on Monday 7 December, Me and the Supervisor covered the year's wins: the analysis pipeline turned into a tested Python package, the 48-run CaCl2 project (9.6 microseconds total) finished with a clear result that full charges overestimate contact pairing and clustering, the order-parameter figures for Tomáš's submitted paper were solid, and the four 48 GB GPUs gave a 2.5x speed-up. The hard parts were the angstrom bug Lenka caught on 27 October, now fixed with explicit unit conversions and a regression test, and the September storage outage, from which twelve runs were restarted from checkpoints. Next year's goals are the CaCl2 short paper with Me as first author in January, releasing the Bayesian pipeline, and teaching Filip, whose MgCl2 work samples solvent-shared rather than contact structure because Mg2+ hydration shells exchange on microsecond timescales. Me asked what a hydration shell is, volunteered to write a chemistry course proposal, and will give a January seminar on the pipeline and trustworthy plot axes. Me promised the storage-policy README update, the analysis plan for Wednesday's session with Filip, and the sacct job count later this week, and was reminded of ugly sweater day on Thursday 10 December.",
+ "id": "2026-12-07-1400",
+ "title": "End-of-year review with the supervisor",
+ "kind": "review",
+ "threads": [
+  "xmas",
+  "tools",
+  "cacl2"
+ ],
+ "participants": [
+  "Supervisor",
+  "Me"
+ ],
+ "related": [
+  "2026-11-20-1100",
+  "2026-12-03-1630",
+  "2026-12-04-1200"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:36:09"
+}

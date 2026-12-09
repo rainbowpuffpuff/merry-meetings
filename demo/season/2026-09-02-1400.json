@@ -1,0 +1,287 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Hey Filip, come in, sit down. So, the onboarding session I promised. Coffee first? The machine down the corridor is broken again, so it's the kettle or nothing, I'm afraid."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Hi. Um, no, I'm fine, I had like three coffees already. Thanks for, um, for doing this."
+  },
+  {
+   "speaker": "Me",
+   "text": "No problem. So the good news first: your cluster account works. Did you log in already?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, this morning. I got the prompt and ran, uh, ls, and it looked, well, empty."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's it working then. Okay, so the most important thing to understand: that machine you log into is the login node. It's for editing files, compiling, submitting jobs. It is not for running anything heavy."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Right, and, um, why not? Just because other people use it?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. Twenty of us share that one node. If you run a simulation or even a big analysis script there, everyone's terminal freezes and Radek sends you an email. And you do not want an email from Radek."
+  },
+  {
+   "speaker": "Filip",
+   "text": "[laughs] Okay, understood. So everything heavy goes through the, um, the queue? Slurm, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Slurm, yes. You write a small job script, you submit it with sbatch, and Slurm finds a free compute node and runs it there. Let me show you the template we use, it's in the repo... okay, so here."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. There's a lot in there. What's the --time thing, that's, like, how long the job is allowed to run?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Right. Wall time, hours:minutes:seconds. Put a realistic estimate plus some slack. If you say two hours and your run needs three, Slurm just kills it. Which brings me to checkpoints, but first — --mem is RAM, and --gres=gpu:1 asks for one GPU."
+  },
+  {
+   "speaker": "Filip",
+   "text": "And is, um, one GPU enough? For the simulations you do, I mean."
+  },
+  {
+   "speaker": "Me",
+   "text": "For these boxes, yes, definitely. Around four thousand water molecules, five-nanometre box — one GPU runs 200 ns in about ten hours. Also, fair-use rule: at most two GPUs per person during working hours, so the queue doesn't get monopolised."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay, two. Got it. And, um, you said something about scratch? Staging? I saw that in the template."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes. The project space is on shared NFS storage, and it's slow and it has no backups. So the job copies its input files to node-local scratch, runs there, and copies results back once at the end. Never write trajectories straight to the shared disk."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Wait, no backups? Like, at all?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Project space, no. Radek is very protective of that storage and for good reason. So: commit your scripts to Git, that's your backup, and anything precious gets copied somewhere else. Which is a good transition — let's do the repository."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. Um, I've used Git a bit in a course, but only, like, on my own."
+  },
+  {
+   "speaker": "Me",
+   "text": "Fine, that's enough to start. The structure is simple: one folder per project, so there's a folder for my CaCl2 stuff, one for Tomáš's membranes, one for Ana's fitting. Inside each, the analysis scripts and a small README saying how to run them."
+  },
+  {
+   "speaker": "Filip",
+   "text": "And the plotting? You mentioned on Monday there's a, um, a shared style?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes — a shared matplotlib style file in the top-level folder. Font sizes, figure width, line colours. Use it, so all the figures in our papers look like they came from the same group. Which they did."
+  },
+  {
+   "speaker": "Filip",
+   "text": "[laughs] Makes sense. And the axes — you said something about, um, units being tricky? On the plots?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, yes, that's a classic trap I'll tell you about now so you don't fall into it later. MDAnalysis returns distances in angstrom, but GROMACS and everyone in this group thinks in nanometres. So always convert, and always check the axis label actually matches."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Angstrom, so one nanometre is ten angstrom, right? Okay. I'll, um, I'll be careful."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good. One more repo rule, and it's the most important one: never commit trajectories. No .xtc files, no .gro after the start structure, nothing big. The repo is for code and small inputs. Data lives on the cluster."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Understood. So, like, only scripts and, what, topology? The small text files?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. Topologies, run parameters, small coordinate files are fine. If your commit is bigger than a few megabytes, stop and ask yourself why. Okay — enough Linux. Let's check the chemistry. Tell me, what's the difference between a contact ion pair and a solvent-shared ion pair?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, okay. So a contact ion pair is when the calcium and chloride are, uh, directly touching? Like, no water between them, they're at their van der Waals contact."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right. And the solvent-shared one?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's when there's exactly one water molecule between them. So the calcium holds the water, and the water also touches the chloride. And then if there's more than one water between, it's called solvent-separated, I think?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's exactly right. Don't look so surprised — that was a good answer. And in the g(r) you'll see the contact pair peak around 0.27 nanometres and the solvent-shared one near 0.5. Quick question while we're at it — you'll hear people say POPS and POPC around here. What actually is POPS, chemically?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um... phosphatidylserine? It's, uh, one of the lipids Tomáš uses for the membranes? I'll be honest, lipids are, um, not really my thing yet."
+  },
+  {
+   "speaker": "Me",
+   "text": "Same here, honestly — I'm the software person, I always have to ask. My understanding: it's a lipid with a negatively charged headgroup, and that's why calcium sticks to it, while POPC is the neutral one. When Tomáš explains it properly, take notes."
+  },
+  {
+   "speaker": "Filip",
+   "text": "[laughs] I will. So, um, what do I actually do first? Like, my first task?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Simple version of what I'm doing, so you learn the pipeline. Build a small cubic box, about five nanometres, water plus salt at 0.5 mol per kilogram of water, and run 10 nanoseconds of MD. Minimisation, then NVT, then NPT, then the production run — the standard equilibration ladder."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. And 0.5 mol/kg, that's like the lowest of your three concentrations? So I'm basically doing one forty-eighth of your project."
+  },
+  {
+   "speaker": "Me",
+   "text": "The 10 ns version, yes. You'll extend it to MgCl2 later — that's where your thesis is, and where it gets interesting, because magnesium holds its water so tightly that Mg-Cl contact pairs barely form on these timescales. But that's for October."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Right, Lenka sent me the reading list, by the way, it's... a lot. [laughs] I'm on the second paper."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, keep at it. So: the GROMACS input files — the .mdp files, the topology. Do you have a draft before Friday? I'll go through them line by line with you, that's a promise."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, I can do that by, um, Friday. One more thing — if my job does run out of time, you mentioned checkpoints? What happens then?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, right, I didn't finish that. GROMACS writes a .cpt checkpoint file periodically, and if Slurm kills your job, you restart from it with mdrun -cpi and you lose maybe minutes, not the whole run. But the honest answer is: set --time properly and you rarely need it."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay, so checkpoints are the, uh, safety net, not the plan. And the template handles the scratch copying automatically?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It does — copy in, run, copy back, all in the script. Just fill in the variables at the top. If anything's unclear, copy the whole script into our chat, don't sit on it for a week."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I won't. Um, thank you — this was, this was really helpful. Less scary than I thought."
+  },
+  {
+   "speaker": "Me",
+   "text": "You'll be fine. So, to recap: don't run anything heavy on the login node, use the template and stage to scratch, no trajectories in Git, and bring me your input files Friday morning. I'll review them and then we get your first job into the queue."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Sounds good. Friday it is. And, um, thanks again for the, the angstrom warning. I feel like that one's going to save me at some point."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] It saves everyone exactly once. Better in a meeting than in a figure. Okay, I've got to run and check on my own queue — see you Friday, ten o'clock, same room?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Ten o'clock, yes. See you then!"
+  }
+ ],
+ "sections": [
+  {
+   "title": "Cluster account and login node etiquette",
+   "at": 2,
+   "detail": "Me confirms Filip's account works and explains that heavy work must never run on the shared login node."
+  },
+  {
+   "title": "Slurm job template and staging",
+   "at": 13,
+   "detail": "Me walks Filip through the job template: --time, --mem, one GPU, fair use, and staging to node-local scratch because project space is slow and unbacked."
+  },
+  {
+   "title": "Group repository and unit pitfalls",
+   "at": 18,
+   "detail": "Me explains the repo layout and shared plotting style, the angstrom-versus-nm trap, and the rule to never commit trajectories."
+  },
+  {
+   "title": "Ion pairs, first task and promises",
+   "at": 25,
+   "detail": "Filip explains contact and solvent-shared ion pairs correctly; Me sets the first task (0.5 mol/kg CaCl2 box, 10 ns) and promises to review his input files on Friday."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Explain cluster basics to Filip",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 2,
+   "detail": "Cover login node versus compute nodes and why heavy work never runs on the login node."
+  },
+  {
+   "title": "Use the Slurm job template",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 13,
+   "detail": "Filip should use the template with --time, --mem, --gres=gpu:1 and stage files to node-local scratch."
+  },
+  {
+   "title": "Never commit trajectories to Git",
+   "kind": "decided",
+   "owner": "",
+   "at": 21,
+   "detail": "The repo holds scripts and small inputs only; trajectory and large data files stay on the cluster."
+  },
+  {
+   "title": "Build and run a 0.5 mol/kg CaCl2 test box",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 32,
+   "detail": "Small cubic box, about 5 nm, water plus salt at 0.5 mol/kg, full minimisation–NVT–NPT–production ladder, 10 ns."
+  },
+  {
+   "title": "Review Filip's GROMACS input files",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 35,
+   "detail": "Me promises to go through Filip's .mdp and topology files line by line on Friday morning at ten."
+  },
+  {
+   "title": "Read the onboarding literature",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 34,
+   "detail": "Lenka's reading list from the 1 September meeting; Filip is on the second paper."
+  },
+  {
+   "title": "Respect the GPU fair-use limit",
+   "kind": "decided",
+   "owner": "",
+   "at": 12,
+   "detail": "At most two GPUs per person during working hours so the shared queue is not monopolised."
+  }
+ ],
+ "summary": "Onboarding session on Wednesday 2 September for new master's student Filip: his cluster account works, and Me explains the difference between the shared login node and compute nodes, the Slurm job template (--time, --mem, --gres=gpu:1), staging to node-local scratch because the NFS project space is slow and unbacked up, and checkpoints as a safety net for jobs that run out of time. Me covers the group Git repository (one folder per project, shared matplotlib style, no trajectory files ever) and warns about the MDAnalysis angstrom-versus-nm trap. Filip correctly explains contact versus solvent-shared ion pairs (direct contact versus one water in between, contact peak near 0.27 nm), and Me admits needing to ask what POPS is chemically. First task: build a small 5 nm box of 0.5 mol/kg CaCl2 and run 10 ns after minimisation, NVT and NPT; Me promises to review Filip's input files on Friday at ten, with MgCl2 extension planned for later.",
+ "id": "2026-09-02-1400",
+ "title": "Onboarding Filip: cluster account, Slurm and the group repository",
+ "kind": "onboarding",
+ "threads": [
+  "onboard",
+  "cluster",
+  "tools"
+ ],
+ "participants": [
+  "Me",
+  "Filip"
+ ],
+ "related": [
+  "2026-09-01-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:02:23"
+}

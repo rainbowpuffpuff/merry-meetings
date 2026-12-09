@@ -1,0 +1,309 @@
+{
+ "lines": [
+  {
+   "speaker": "Lenka",
+   "text": "Morning, everyone. The coffee machine ate my coin again, so I'm operating on one espresso from the machine by the tram stop."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That's two Tuesdays in a row, no? At some point we do the maths on how much money it owes us."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good morning. Let's start with Tomáš, since he has new results, and then Lenka has Petra's data."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, so, the scaled-charge runs at the membrane are done. With the ECC calcium, so charges scaled by 0.75, binding is clearly weaker than with full charges."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the bridging you showed in the full-charge runs?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Much less of it. With full charges the calcium bridges serine carboxylates, sometimes one calcium holding two serine headgroups together, and in the 4:1 mixture it was everywhere. With scaled charges I still see bridges, but fewer and shorter-lived."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, when you say bridges, you mean one calcium literally sitting between two of those carboxylate groups at the same time?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly, the ion coordinates oxygens from both headgroups. In the full-charge simulations it also bridged a serine and a phosphate, which is the geometry Petra's mixtures are supposed to favour."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "So when I count bound calcium per lipid, the scaled-charge numbers drop to maybe half of the full-charge values, and that's, um, much closer to what the experimental people say the surface coverage should be."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. This is exactly the ECC story we expected after the CaCl2 work. How many replicas per condition now?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Still two 200 ns replicas per concentration. I can extend to four once the queue calms down, it's still about a day of waiting per job."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Is the difference between full and scaled charges bigger than the spread between your two replicas? Sorry, that's the Bayesian in me asking."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "For the total bound per lipid, yes, clearly. For the bridging fractions it's, hmm, borderline, that's why I want more replicas."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Fine, extend the runs when you can. Lenka, you said Petra's first data arrived?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, Friday evening. The CSV files with the millimolar concentrations and the alpha and beta order parameters, uncertainties around plus or minus 0.02, exactly as she promised on the call."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I put them next to Tomáš's simulated values yesterday, just a quick draft plot. The trend is right, the alpha and beta respond in opposite directions as calcium binds, which is the electrometer behaviour."
+  },
+  {
+   "speaker": "Me",
+   "text": "Did my CSV parser behave, or did you have to fight it?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It worked, no complaints. I only had to remind myself that the simulated S_CH values are negative while NMR gives magnitudes, so I plotted minus S_CH for the acyl chains and the comparison is against absolute values for the headgroups."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, I should label that on the axis explicitly, otherwise someone will read it as a sign error. What's on the x axis in your draft?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Right now millimolar for Petra's points and calcium per lipid for Tomáš, so two panels. Eventually we want bound calcium per lipid on one shared axis."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's the problem, mapping Petra's millimolar to my bound amount. I read the bulk concentration from the density far from the membrane, but I have to check it against her titration points."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's the key check for the follow-up call. And the convergence, was Me's block-averaging check enough?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It's in. The headgroup order parameters converge reasonably fast, within the first fifty nanoseconds or so they settle, but the bound calcium per lipid drifts a bit on the two-hundred-nanosecond timescale, so the block errors there are honest but not tiny."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Which brings me to the thing I wanted to ask you about. The new pipeline you built, the one that runs density profiles and order parameters on the cluster after each run finishes."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, so every finished trajectory gets staged to node-local scratch, the analysis runs there, and only the profiles and plots come back to project space, so we don't blow up the quota again."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The error bars on the order parameters in those plots, what exactly are they?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Standard error from block averaging within each replica, then combined across your two replicas. So it's the within-run statistical error, it does not include any force-field uncertainty or replica-to-replica systematic spread."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Okay, so if I want the replica spread shown too, I plot the two replicas separately."
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly, or I can add a shaded band for the min-to-max across replicas. I'll add that tonight, it's two lines of matplotlib."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Can I use the same pipeline for the MgCl2 runs? I'm still building the Mg setup with, um, with Me's templates."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, that's the plan, the pipeline is generic enough, you just point it at a different topology and it computes the g(r) and coordination numbers the same way. We should sit down this week and set up your first MgCl2 runs."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Thanks. The literature says Mg-Cl contact pairs barely form because water around Mg2+ exchanges on microsecond timescales, so I'm a bit worried two hundred nanoseconds won't show anything."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Well, absence of pairs in a short run is at least consistent with slow exchange, just don't claim it as evidence yet."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Meanwhile I'm still training on water with ions and my committee models disagree about the calcium coordination shell, which is at least entertaining. By the way, the GPU order, has it actually been placed?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Not yet, I'm afraid. The quotes are in and the group decided on the four cards with 48 gigabytes each for the existing server, but the order hasn't gone out."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Please, whoever is holding that up, my training runs are begging you."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "It should go out within two weeks. Once they're in, Jonas, you get first claim under the fair-use rule, two GPUs during working hours."
+  },
+  {
+   "speaker": "Ana",
+   "text": "My sixty-simulation rounds will appreciate that too, the dry run with five jobs went fine on Thursday, so we're ready for the real batch."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, the array script with the staging and the collector is ready, throttled to twenty concurrent jobs so Radek doesn't come after us."
+  },
+  {
+   "speaker": "Ana",
+   "text": "I'll submit the first real round this week then, with the parameter table drawn from the priors."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Last thing from me: next Tuesday I want a paper planning meeting for Tomáš's scaled-charge membrane work. Come with figures, a results section draft, and a realistic target date."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Okay. I'll have the bound-per-lipid figure and the order-parameter comparison ready, with the two panel versions."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I'll bring the cleaned-up NMR comparison and the notes on how we handle the sign convention in the text."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And we should ask Petra whether the comparison is solid enough for her to join as co-author, that was the agreement in September."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll finish the replica-band plotting and the bulk concentration readout in the pipeline before Tuesday, and send Filip the MgCl2 templates tomorrow."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And someone please fix the coffee machine before the planning meeting, that's my second agenda item."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I'll email Radek, he loves that machine more than any of us. Okay, I have to run to the NMR lab. So: Tomáš figures, Lenka NMR comparison, Me pipeline, Ana first round, everyone next Tuesday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's the summary. Thanks everyone, see you next week."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Scaled-charge calcium at POPC/POPS",
+   "at": 2,
+   "detail": "Tomáš reports weaker binding and less serine carboxylate bridging with ECC charges, closer to experimental surface coverage."
+  },
+  {
+   "title": "Petra's NMR data arrive",
+   "at": 12,
+   "detail": "Lenka shows Petra's alpha and beta order parameters next to the simulations, with the sign and axis conventions discussed."
+  },
+  {
+   "title": "Automated analysis pipeline",
+   "at": 21,
+   "detail": "Me describes the cluster pipeline and its error bars; block-averaged standard error combined over replicas, with replica bands to be added."
+  },
+  {
+   "title": "GPU order and planning",
+   "at": 36,
+   "detail": "The GPU order is not placed yet; the Supervisor schedules a paper planning meeting for next Tuesday."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Add replica min-to-max band to plots",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 27,
+   "detail": "Me promised to add a shaded replica spread band to the order-parameter plots tonight."
+  },
+  {
+   "title": "Set up MgCl2 runs with Filip",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 30,
+   "detail": "Me will sit down with Filip this week to set up his first MgCl2 runs on the generic pipeline."
+  },
+  {
+   "title": "Send MgCl2 templates",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 44,
+   "detail": "Me will send Filip the MgCl2 job templates tomorrow."
+  },
+  {
+   "title": "Finish pipeline updates before Tuesday",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 44,
+   "detail": "Me will finish the replica band plotting and bulk concentration readout before the planning meeting."
+  },
+  {
+   "title": "Extend membrane replicas",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 11,
+   "detail": "Tomáš will extend to four 200 ns replicas per concentration when the queue allows."
+  },
+  {
+   "title": "Submit first real 60-simulation round",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 41,
+   "detail": "Ana will submit her first real sixty-simulation array this week."
+  },
+  {
+   "title": "Prepare figures for planning meeting",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 42,
+   "detail": "Tomáš will bring the bound-per-lipid and order-parameter comparison figures to the paper planning meeting."
+  },
+  {
+   "title": "GPU order placement",
+   "kind": "open",
+   "owner": "",
+   "at": 37,
+   "detail": "The four 48 GB GPU order has been decided on but not yet placed, expected within two weeks."
+  },
+  {
+   "title": "Paper planning meeting scheduled",
+   "kind": "decided",
+   "owner": "",
+   "at": 40,
+   "detail": "The Supervisor scheduled a paper planning meeting for next Tuesday for Tomáš's scaled-charge membrane work."
+  }
+ ],
+ "summary": "At the 6 October group meeting Tomáš presented scaled-charge (ECC, 0.75) calcium results at POPC and 4:1 POPC/POPS membranes: binding and serine carboxylate bridging are clearly reduced compared with full charges, and bound calcium per lipid is closer to experimental expectations, though only two 200 ns replicas per condition exist so far. Lenka showed Petra's first NMR CSV data alongside the simulations, with a discussion of sign conventions and of mapping millimolar titrations to bound calcium per lipid. Me explained the new cluster pipeline (scratch staging, automatic density profiles and order parameters) and its error bars, block-averaged standard error combined over two replicas, promising replica min-to-max bands, the bulk concentration readout, and MgCl2 templates for Filip. The GPU order has not been placed yet but is expected within two weeks, and the Supervisor scheduled a paper planning meeting for next Tuesday; Ana will submit her first real sixty-simulation Bayesian round this week.",
+ "id": "2026-10-06-1000",
+ "title": "Group meeting: calcium at POPS with scaled charges",
+ "kind": "group",
+ "threads": [
+  "ecc",
+  "nmr",
+  "tools",
+  "gpu"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-09-17-1400",
+  "2026-09-21-1100",
+  "2026-10-05-1330"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:18:05"
+}

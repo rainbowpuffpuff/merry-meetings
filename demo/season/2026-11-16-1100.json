@@ -1,0 +1,256 @@
+{
+ "lines": [
+  {
+   "speaker": "Jonas",
+   "text": "So, the overnight run died again. Three in the morning, out of memory, even on the new 48 GB cards."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ouch. Was that the committee training with the calcium-chlorine configs you added last week?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yeah, exactly those. The bigger training set plus the new architectures, and boom. PyTorch just says CUDA out of memory and everything is gone."
+  },
+  {
+   "speaker": "Me",
+   "text": "How far did it get before it died? Do you checkpoint at all?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That's the embarrassing part. I save the model at the end of training, so... zero epochs recovered. About six hours of GPU time wasted."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that's fixable. But first let's understand the memory. What actually drives it in your setup?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Two things mainly. Batch size, because activations scale with the number of atoms per batch, and the cutoff radius. I went from 5 to 6 angstrom last week to catch more of the ion environments."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so more neighbours per atom, bigger graphs, more memory. How much did the neighbour count go up?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Roughly, um, the number of edges scales like the volume, so 6 over 5 cubed, that's about 1.7 times more edges. And I doubled the batch size at the same time, so together maybe three to four times the memory."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, that'll do it. Are you running in mixed precision, or full 32-bit floats?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Full float32 at the moment. I keep meaning to switch to mixed precision, it should roughly halve the activation memory, but I was worried about the forces."
+  },
+  {
+   "speaker": "Me",
+   "text": "The forces come out in what units from your network, by the way? Just so I know what we're comparing when we plot errors."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "The DFT training data is in eV per angstrom, and I convert to kJ/mol per nm for the GROMACS side. One eV per angstrom is 964.85 kJ/mol per nm."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, I always forget that one. Okay, so quick wins: drop the batch size back, maybe use gradient accumulation if you want the same effective batch, and try mixed precision with the master weights kept in float32."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Gradient accumulation, right, split the batch into chunks and sum the gradients. That keeps the physics of the batch without the memory. I should have thought of that."
+  },
+  {
+   "speaker": "Me",
+   "text": "And honestly, do you need the 6 angstrom cutoff? You told me before that long-range electrostatics isn't captured anyway beyond the cutoff, so the extra angstrom may not buy you much."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Hmm, true. The committee disagreement was worst for calcium-chlorine at short range, not at 5 to 6 angstrom. I could go back to 5 and keep the new data."
+  },
+  {
+   "speaker": "Me",
+   "text": "That sounds like the cheapest fix. Now, you asked me earlier — do you want to log GPU memory over time so we can see where it creeps up?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yes! That's what I wanted to ask you. Is there a simple way to record it, like memory used per step, so I can plot it against the epoch?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Easiest way is a tiny sampler: a background thread that reads the memory stats from PyTorch every few seconds and writes a timestamped line to a log. Then a matplotlib plot, gigabytes on the y-axis, step on the x-axis."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And would that catch a slow leak, like a growing validation set buffer or something?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's exactly what it's for. If it's a sawtooth that plateaus, you're just near the limit; if it climbs monotonically over hours, you've got something accumulating, like keeping the whole loss history with gradients attached."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Oh. I do append the loss to a list without detaching it. That could literally be it."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Classic. Keep the numbers, detach the tensors. But let's not bet on that alone — the batch size and cutoff changes are the real savings."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Fair. So the plan: cutoff back to 5 angstrom, batch size halved with accumulation over two chunks, mixed precision on, loss history fixed, and your memory logger."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yep. And I'll write you a proper Slurm job script that checkpoints every epoch and resubmits itself, so a crash costs you one epoch, not six hours."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Self-resubmitting? How does that even work, the job can't submit itself after it's dead?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It can, actually. Right before the job hits its time limit or when it exits cleanly, it calls sbatch on its own script and passes the latest checkpoint path. If it dies hard, Slurm can requeue it with the same flag, and the script resumes from the newest checkpoint file."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That's beautiful. Can it also work with the fair-use rule, one GPU during the day so I'm not hogging two?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, we just ask for one GPU in the script and you can bump it for overnight runs. I'll set the checkpoint frequency to every epoch — how big is one checkpoint, by the way?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "With the committee of four models, maybe 200 MB per save. If we keep, say, the last three, that's under a gigabyte, that's fine, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Fine for node-local scratch. Just don't accumulate them in your project space — Radek will hunt you down. Copy the best one back at the end, that's it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Understood, I still remember your quota incident. Okay, one more thing while you're here — you always ask, so let me pre-empt: 'equivariant'. What does it actually mean, in plain words?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Ha, I was going to ask! You've said it in every meeting since September and I've been nodding. Explain it like I'm the person who writes the plotting scripts."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Okay, so: if I rotate the whole configuration of atoms, the network's output — the energy — must not change, and the forces must rotate along with it. The network builds its features so they transform consistently with the molecule, instead of the model having to learn that rotations don't matter."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so it's baked-in symmetry, not learned from data. So you don't have to augment the training set with rotated copies of everything?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Exactly, no augmentation needed, and it generalises better to orientations it never saw. That's the whole reason these things beat older models on forces."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, that finally makes sense. Okay, so to recap: you fix the loss history and the batch size today, try mixed precision, and go back to the 5 angstrom cutoff."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And you send me the memory logger and the self-resubmitting job script with per-epoch checkpoints."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll send you the logger tonight and the job script tomorrow morning, with the requeue flag and scratch staging in it. Ping me when you run the first overnight test and we'll look at the memory plot together."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Deal. And if the crash was really just my loss list, I owe you a coffee from the machine that actually works."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] The one day it works. Thanks Jonas, I've got to run and check on Filip's microsecond jobs, but send me the log when it dies next time."
+  }
+ ],
+ "sections": [
+  {
+   "title": "The overnight crash",
+   "at": 0,
+   "detail": "Jonas's committee training on calcium-chlorine configurations died out of memory at 3 a.m. with no checkpoints, losing about six GPU hours."
+  },
+  {
+   "title": "Memory drivers and quick fixes",
+   "at": 6,
+   "detail": "Batch size, cutoff radius and float32 activations drive memory; Jonas will halve the batch with gradient accumulation, try mixed precision, return to a 5 angstrom cutoff and detach his loss history."
+  },
+  {
+   "title": "GPU memory logging",
+   "at": 16,
+   "detail": "Me proposes a background sampler logging GPU memory every few seconds, plotted with matplotlib, to distinguish a plateau near the limit from a genuine leak."
+  },
+  {
+   "title": "Checkpointing job script and equivariance",
+   "at": 26,
+   "detail": "Me promises a Slurm script that checkpoints every epoch and resubmits or requeues itself, staging 200 MB committee checkpoints on node-local scratch; Jonas explains equivariance as baked-in rotational symmetry."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Fix loss history leak",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 24,
+   "detail": "Jonas detaches the loss tensors before appending them to the history list, which may be a memory leak."
+  },
+  {
+   "title": "Reduce training memory footprint",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 25,
+   "detail": "Jonas halves the batch size with gradient accumulation, switches to mixed precision and returns to a 5 angstrom cutoff radius."
+  },
+  {
+   "title": "Write GPU memory logger",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 16,
+   "detail": "Me will provide a small background thread that samples GPU memory every few seconds and writes a timestamped log for plotting."
+  },
+  {
+   "title": "Write self-resubmitting job script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me will deliver a Slurm script that checkpoints every epoch, stages on node-local scratch, and resubmits or requeues itself, by tomorrow morning."
+  },
+  {
+   "title": "Keep only recent checkpoints in project space",
+   "kind": "decided",
+   "owner": "",
+   "at": 31,
+   "detail": "Keep about three 200 MB checkpoints on scratch, copy only the best back to project space to respect the quota."
+  },
+  {
+   "title": "Review first overnight memory plot together",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 35,
+   "detail": "When Jonas runs the first overnight test, they will inspect the memory plot and crash log together."
+  }
+ ],
+ "summary": "In a 1:1 on Monday 16 November, Jonas reported that his committee MLP training with the new calcium-chlorine configurations crashed out of memory at 3 a.m. even on the 48 GB cards, losing about six GPU hours because he only saved checkpoints at the end. The memory cost was traced to a doubled batch size, a cutoff increase from 5 to 6 angstrom (about 1.7 times more edges), and full float32 training, plus a likely leak from an undetached loss history. Jonas will halve the batch with gradient accumulation, try mixed precision, revert to the 5 angstrom cutoff and fix the loss list, while keeping only the last few 200 MB checkpoints on node-local scratch. Me promised a GPU memory logger for tonight and, by tomorrow morning, a Slurm script that checkpoints every epoch and resubmits or requeues itself so a crash costs at most one epoch. Jonas also explained equivariance in plain words — the network's features rotate with the system so rotational symmetry is built in rather than learned — and they agreed to review the first overnight memory plot together.",
+ "id": "2026-11-16-1100",
+ "title": "Jonas and Me: out of memory on the new GPUs",
+ "kind": "student",
+ "threads": [
+  "ml",
+  "gpu"
+ ],
+ "participants": [
+  "Jonas",
+  "Me"
+ ],
+ "related": [
+  "2026-11-03-1000",
+  "2026-11-10-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:51:09"
+}

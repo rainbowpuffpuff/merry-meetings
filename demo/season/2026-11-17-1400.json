@@ -1,0 +1,209 @@
+{
+ "lines": [
+  {
+   "speaker": "Filip",
+   "text": "Oh, good, the machine is actually working today."
+  },
+  {
+   "speaker": "Me",
+   "text": "For now. Give it an hour. Are you staying for the whole afternoon or going back to the cluster?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Staying. Actually, um, do you have a minute? I wanted to show you the magnesium RDF before Thursday."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, pull it up. Is this the 0.5 mol/kg set?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, the four replicas, first twenty nanoseconds of each, just to look. But the RDF looks... bad? Like a sawtooth."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, that's not physics, that's statistics. What bin width did you use?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Zero point zero zero one nanometres. I just took what was in your script."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and how many magnesium ions are in that box? Like eight?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Nine, I think. And maybe thirty chlorides."
+  },
+  {
+   "speaker": "Me",
+   "text": "So nine ions, fine bins, few frames — every bin has like two counts in it, so g(r) jumps between zero and some huge number. The curve is noise, not structure."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So should I make the bins wider?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, 0.005 nanometres is plenty. The contact peak sits near 0.27 nanometres for calcium, magnesium-chloride would be a bit different, but either way half a nanometre across the whole first-peak region with 0.005 bins gives you a hundred bins to resolve it. And read in more frames, like every frame you saved instead of every tenth."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I saved every... hmm, I think every ten picoseconds? The trajectories are not that big yet."
+  },
+  {
+   "speaker": "Me",
+   "text": "Then use every frame. It's cheap — it's just reading, no GPU time."
+  },
+  {
+   "speaker": "Filip",
+   "text": "OK. Can I ask something dumb while I have you?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Not dumb, go ahead."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Why is the magnesium hydration shell so tight anyway? You always say the water around Mg2+ barely exchanges — what does that actually mean, physically?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's actually my question for you — you're the chemist here. I just know it from the parameter side."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Ah, right. So magnesium is small and doubly charged, so the field at the ion surface is really strong, and the first-shell waters are held much more tightly than around calcium. Water exchange around Mg2+ takes on the order of microseconds, because a water molecule has to fully detach before another can take its place."
+  },
+  {
+   "speaker": "Me",
+   "text": "Microseconds. And my runs, our runs, are two hundred nanoseconds each. So the shell is basically frozen on our timescale."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Exactly. That's why Mg-Cl contact pairs barely form in 200 nanometres — sorry, nanoseconds — the chloride has to get through a hydration shell that essentially never opens."
+  },
+  {
+   "speaker": "Me",
+   "text": "So the charge-scaling trend is really the story, like you said at the October meeting. Not 'how many pairs', but 'does scaling change it at all'."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Right. Although... should I just run longer? Like, how long would we even need?"
+  },
+  {
+   "speaker": "Me",
+   "text": "For real water-exchange statistics you'd want several microseconds per replica, minimum. Our runs are about ten GPU-hours per 200 nanoseconds, so one microsecond is roughly fifty hours. Four replicas, say five microseconds each — that's a thousand GPU-hours for one concentration. Times the scalings you want, and you can see it's not happening this winter."
+  },
+  {
+   "speaker": "Filip",
+   "text": "A thousand GPU-hours. OK. So no."
+  },
+  {
+   "speaker": "Me",
+   "text": "No. Better answer: keep 200 nanoseconds, report the hydration-shell statistics honestly, and frame it as 'no contact pairs within accessible timescales' rather than trying to measure a rate we can't sample. Also the fair-use rule — two GPUs each during working hours — would strangle it anyway."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's a relief, honestly. I was worried I'd have to defend a huge request."
+  },
+  {
+   "speaker": "Me",
+   "text": "One more thing — I'll fix the script so the bin width and number of frames go into the legend automatically. So nobody can publish a noisy RDF without the numbers being visible."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That would be great. Can you send it when it's in the repo?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll push it tonight and ping you. And send me your rerun RDF with the wider bins before Thursday, I want to see if the first-peak region smooths out."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Will do. Thanks — I'll go re-run it now."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good luck with the machine on the way out."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Corridor catch-up at the coffee machine",
+   "at": 0,
+   "detail": "Filip finds Me by the coffee machine and asks about his magnesium RDF before the afternoon."
+  },
+  {
+   "title": "Noisy RDF diagnosis",
+   "at": 4,
+   "detail": "The Mg-Cl RDF looks like a sawtooth because of 0.001 nm bins, only ~9 magnesium ions, and few frames."
+  },
+  {
+   "title": "Why Mg2+ hydration is tight",
+   "at": 14,
+   "detail": "Filip explains that slow microsecond water exchange around Mg2+ is why contact pairs barely form in 200 ns runs."
+  },
+  {
+   "title": "Should Filip run longer?",
+   "at": 20,
+   "detail": "Me estimates about 1000 GPU-hours for meaningful multi-microsecond replicas, so the plan stays at 200 ns with honest hydration-shell statistics."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Rerun RDF with 0.005 nm bins and all frames",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 10,
+   "detail": "Filip will redo the RDF with wider bins and every saved frame, and show Me the result before Thursday."
+  },
+  {
+   "title": "Add bin width and frame count to legend",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me will make the RDF plotting script write bin width and number of frames into the legend automatically and push it tonight."
+  },
+  {
+   "title": "Frame MgCl2 results as timescale-limited",
+   "kind": "decided",
+   "owner": "",
+   "at": 22,
+   "detail": "Runs stay at 200 ns; the analysis will report that Mg-Cl contact pairs do not form on accessible timescales rather than attempting to measure exchange rates."
+  },
+  {
+   "title": "GPU-hour cost of multi-microsecond sampling",
+   "kind": "open",
+   "owner": "",
+   "at": 21,
+   "detail": "Estimated at roughly 50 GPU-hours per microsecond, i.e. about 1000 GPU-hours for 4 replicas x 5 microseconds at one concentration; not affordable this winter."
+  },
+  {
+   "title": "Fix hard-coded ion names in RDF scripts",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 27,
+   "detail": "The RDF script changes tie into the earlier refactor making the ion a parameter, so MgCl2 cannot silently produce empty RDFs."
+  }
+ ],
+ "summary": "Filip catches Me by the coffee machine about his noisy Mg-Cl RDF from the first 0.5 mol/kg MgCl2 runs: with 0.001 nm bins, only about nine magnesium ions and few frames, the curve is pure counting noise. Me advises 0.005 nm bins and reading every saved trajectory frame, which costs no GPU time. Asked about the chemistry, Me defers to Filip, who explains that water exchange around Mg2+ takes microseconds because of its small, strongly charged surface, so Mg-Cl contact pairs barely form within 200 ns simulations — making the charge-scaling trend, not pair counts, the real question. Filip asks about running longer; Me estimates about 50 GPU-hours per microsecond, roughly 1000 GPU-hours for four replicas at one concentration, so they decide to stay at 200 ns and frame the results as timescale-limited. Me promises to push a script change tonight that puts bin width and frame count in the plot legend automatically, and Filip will send the rerun RDF before Thursday.",
+ "id": "2026-11-17-1400",
+ "title": "Corridor chat: why Filip's RDF is noisy",
+ "kind": "corridor",
+ "threads": [
+  "cacl2",
+  "onboard"
+ ],
+ "participants": [
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-10-20-1100",
+  "2026-11-12-1530"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:29:18"
+}

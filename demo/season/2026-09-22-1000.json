@@ -1,0 +1,315 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Morning, all. Coffee machine made a valiant effort this morning — it gave me half a cup and then just... stopped."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Same as Friday. I think it hates September."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It hates us specifically. Okay, who's first on the agenda?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's start with Filip, actually. You've been running your first analysis, yes?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, yes. So I did the ten nanosecond test box, the small MgCl2 one, and I did the calcium chloride one too, just to compare. I have a Ca-Cl radial distribution function."
+  },
+  {
+   "speaker": "Me",
+   "text": "He redid it in nanometres after we caught the angstrom thing, so the axis is right this time."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes. The contact peak is at about 0.27 nm, and there's a smaller bump around 0.5 nm, which I think is the solvent-shared pair?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, that's the solvent-shared ion pair — one water sitting between them. Nicely done, that's exactly what you should see."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Filip, one question before we admire the plot — what are the units on the x axis, and how many frames did you average over?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Nanometres. Um, the frames... I saved every... I think every picosecond? So maybe around ten thousand frames? I should check."
+  },
+  {
+   "speaker": "Me",
+   "text": "The test run wrote every 1 ps over 10 ns, so ten thousand frames, that sounds right. That's plenty for a g(r) in a small box."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good — always state both on the slide. Units and how much data went in."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I also did the coordination number. You integrate 4 pi r squared rho g(r) up to the first minimum, which is a bit past 0.3 nm, and I got... um, I got something like six chlorides around one calcium at 2 mol/kg."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Six chlorides in the first shell? That sounds high for the full-charge model, but at 2 mol/kg, honestly, the full-charge calcium does start clustering, so maybe."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's a ten-nanosecond single run though, so before anyone panics — Filip, it's worth checking how much that number moves between blocks of the trajectory."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Block averaging, yes, you mentioned that. I can split into, like, five blocks of two nanoseconds?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the idea. I'll send you the block-averaging helper tonight so you don't have to write it yourself."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Thanks. And the Mg-Cl curve is almost flat near the contact distance — like, no peak at all at 0.25 nm."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's the slow water exchange around magnesium. On a ten-nanosecond test you simply won't see many Mg-Cl contacts forming."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, slow water exchange — can someone say what that actually means? Water stuck to the magnesium for a long time?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Exactly. The hydration shell of Mg2+ is very rigid, water molecules sit there for microseconds before swapping out. So the ion essentially never gets naked enough to touch a chloride."
+  },
+  {
+   "speaker": "Me",
+   "text": "Microseconds. And my calcium runs were 200 nanoseconds each, so for magnesium we're talking... quite a bit longer, then."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "We'll discuss run lengths when we get to the production plans. Good start, Filip. Ana, you had the parameter table?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes. So for the first round of the Bayesian fit I've made a parameter table, one row per simulation, sixty rows. Each row has sigma and epsilon for calcium, the concentration, the seed, and the output path."
+  },
+  {
+   "speaker": "Me",
+   "text": "And that table is literally what the job array reads, so row number equals array task ID. One simulation per row, parameters in nm and kJ/mol, everything logged."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Right. The sigmas are drawn from a prior around the existing force field value, and epsilons likewise. My question — how many of these can actually run at once before Radek starts, um, expressing disappointment?"
+  },
+  {
+   "speaker": "Me",
+   "text": "We set it to throttle at twenty concurrent jobs — the array spec is dash-array 1-60 percent-20. That keeps twenty GPUs busy at most, which is a big chunk of the queue, but not all of it."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Twenty at once out of sixty, so three waves. And each run is short — what, an hour, two hours each?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Depends on box size and length, but yes, short runs. Before the real sixty I want to do a five-job dry run, just to catch staging problems without burning sixty slots."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, please. I'd rather find a wrong path in the dry run. I'll send you the reference setup for the osmotic coefficient walls today, by the way."
+  },
+  {
+   "speaker": "Me",
+   "text": "Perfect, I'll fold that into the template repo with the staging to node-local scratch. It should be ready by Thursday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Sixty simulations feeding the Gaussian-process emulator — that's still the plan for mid-October?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's the plan. Densities and osmotic coefficients as targets for this first round; the posterior comes after."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Lenka, Tomáš — you two wanted to recap the call with Petra?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes. So Petra's deuterium NMR titrations of POPC headgroups with calcium — she'll send CSV files, concentrations in millimolar and order parameters with uncertainties around plus or minus 0.02."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And she said early next week, so we can start matching my simulation conditions to her titration points. I'm setting up the same concentrations she measured."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The plan is to plot the change in alpha and beta order parameters against bound calcium per lipid — the electrometer idea. The headgroup responds roughly in proportion to bound charge."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry — alpha and beta carbons, that's just the two carbons in the choline headgroup? The ones the NMR actually sees?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, the two carbons of the choline group, and the deuteriums on them give splittings proportional to the order parameters. Simple to measure, very sensitive to bound charge."
+  },
+  {
+   "speaker": "Me",
+   "text": "Got it. I promised Petra a CSV parser and a comparison plot with millimolar on the x axis, so as soon as the files land I can build that."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good, because I need it. Actually, a question about my own plots — the error bars on my calcium density profiles. I never know what to tell people when they ask what they represent."
+  },
+  {
+   "speaker": "Me",
+   "text": "For your membrane runs, block averaging over the trajectory, and then, since you have two replicas per condition, the standard error over replicas where you have them. Which is it in the current figure?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I think block error, from splitting the trajectory. But with only two replicas a standard error over replicas is basically the difference of two numbers, so maybe blocks is more honest?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd do block standard error per replica, show both, and say so in the caption. I can rerun the density script with both error bars so you can compare — I'll do it after lunch."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks. And I'll add the box dimensions readout to my run logs, since Petra's concentrations depend on the volume."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Can I hijack for ten seconds — Radek's GPU quotes, has anything arrived? My training is crawling on what I have now, I'm queueing behind, like, everyone."
+  },
+  {
+   "speaker": "Me",
+   "text": "Next week, I was told. He's collecting them and then we decide as a group what to buy."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Fingers crossed for big memory, then. My networks eat GPU memory for breakfast. [laughs]"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "We'll discuss the purchase the moment the quotes are in. Okay — Filip blocks and Mg runs, Ana's dry run, Tomáš's error bars. Who has to run?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Me, actually, seminar at eleven. Recap: Filip does block averaging, Me sends the helper and the density rerun, Ana sends the wall setup."
+  },
+  {
+   "speaker": "Me",
+   "text": "And I'll have the parser ready for when Petra's CSVs arrive. See you all Thursday-ish."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Thanks everyone. Same time next week."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk",
+   "at": 0,
+   "detail": "Coffee machine complaints open the meeting as usual."
+  },
+  {
+   "title": "Filip's first RDF",
+   "at": 4,
+   "detail": "Filip presents his Ca-Cl g(r) with a contact peak at 0.27 nm and coordination number from the 10 ns test box; the Supervisor quizzes him on units and frame count."
+  },
+  {
+   "title": "Ana's parameter table",
+   "at": 22,
+   "detail": "Ana presents the 60-row parameter table for the Bayesian fit and asks Me how many jobs can run at once; a five-job dry run is agreed."
+  },
+  {
+   "title": "Petra recap and density error bars",
+   "at": 31,
+   "detail": "Lenka recaps the NMR call and data format, and Tomáš asks Me what his density-profile error bars represent."
+  },
+  {
+   "title": "GPU quotes and wrap-up",
+   "at": 43,
+   "detail": "Jonas asks about the GPU quotes; Me says next week, and the meeting ends with a task recap."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send Filip the block-averaging helper",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 16,
+   "detail": "Me promises to send the block-averaging helper script tonight so Filip can split his test trajectory into five 2 ns blocks."
+  },
+  {
+   "title": "Fold osmotic-wall setup into template repo",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 28,
+   "detail": "Me will build the template repo with the job array, scratch staging and Ana's osmotic-coefficient wall setup, ready by Thursday."
+  },
+  {
+   "title": "Run five-job dry run before the sixty",
+   "kind": "decided",
+   "owner": "",
+   "at": 27,
+   "detail": "A five-job dry run is agreed before the full 60-simulation array, to catch staging problems."
+  },
+  {
+   "title": "Ana sends wall reference setup",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 27,
+   "detail": "Ana will send the semipermeable flat-bottom wall reference setup today."
+  },
+  {
+   "title": "Rerun density script with both error-bar types",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 41,
+   "detail": "Me will rerun Tomáš's density profile script with block standard error and replica error after lunch so he can compare."
+  },
+  {
+   "title": "CSV parser for Petra's NMR data",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 40,
+   "detail": "Me will have the CSV parser and millimolar-axis comparison plot ready for when Petra's files arrive."
+  },
+  {
+   "title": "MgCl2 production run length",
+   "kind": "open",
+   "owner": "",
+   "at": 20,
+   "detail": "How long the MgCl2 runs must be, given microsecond-scale water exchange around Mg2+, is unresolved and deferred to the production planning."
+  }
+ ],
+ "summary": "At the 22 September group meeting, Filip presented his first Ca-Cl radial distribution function from the 10 ns test box — contact peak at 0.27 nm, solvent-shared bump near 0.5 nm, and a first-shell coordination number around six at 2 mol/kg — with correct nanometre axes and about ten thousand frames; the Mg-Cl curve is nearly flat, explained by microsecond-scale water exchange around Mg2+. Ana presented the one-row-per-simulation parameter table for sixty short runs and learned the array will be throttled to twenty concurrent jobs, with a five-job dry run before the real batch. Lenka recapped the Petra call: CSVs with millimolar concentrations and order parameters with about plus or minus 0.02 uncertainty, to be compared against bound calcium per lipid via the electrometer idea. Tomáš asked what his density-profile error bars represent, and Me agreed to rerun the script with both block and replica errors. Me promised the block-averaging helper for Filip, the template repo with Ana's wall setup by Thursday, and the CSV parser for Petra's data; the GPU quotes were said to arrive next week.",
+ "id": "2026-09-22-1000",
+ "title": "Group meeting: Filip's first RDF and the parameter table",
+ "kind": "group",
+ "threads": [
+  "onboard",
+  "bayes",
+  "nmr"
+ ],
+ "participants": [
+  "Ana",
+  "Filip",
+  "Jonas",
+  "Lenka",
+  "Me",
+  "Supervisor",
+  "Tomáš"
+ ],
+ "related": [
+  "2026-09-17-1400",
+  "2026-09-18-1100",
+  "2026-09-21-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:53:39"
+}

@@ -1,0 +1,243 @@
+{
+ "lines": [
+  {
+   "speaker": "Lenka",
+   "text": "So, this is the last thing before we can call the analysis done. Once your script is checked, the order-parameter figures for the paper are basically set."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good. I pushed the current version to the group Git this morning, so you can follow along there. Coffee first? The machine on the corridor was broken again this morning but it seems to have forgiven us."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It ate my coin yesterday, so I'm on tea today. Okay, so let's start from the top. You compute S_CH as, um, three cos squared theta minus one, over two?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes. I take every carbon-hydrogen bond vector, compute theta as the angle to the membrane normal, which is just the z axis in Tomáš's bilayer boxes, and average three cos squared theta minus one over two."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good. And the normal — you take the plus z direction, not the absolute value of z or anything like that?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Plus z, fixed. I did check the box: the bilayer is in the xy plane, no box rotation in the trajectories, so z is fine."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "One thing I want to see is where you get the hydrogens from. Tomáš's systems — are they all-atom?"
+  },
+  {
+   "speaker": "Me",
+   "text": "They are, so I read the hydrogens directly from the trajectory and match each one to its carbon by bond. But here's my naive question — I saw a comment in the code about united-atom. What actually is a united-atom force field?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Ah. It's when you merge each carbon with its hydrogens into one interaction site — one bead with, like, the combined mass and charge. Cheaper, but then there are no explicit C-H vectors, so you can't compute S_CH directly."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that explains the comment. Someone in the internet had a workaround where you place pseudo-hydrogens geometrically. Anyway — not our problem, Tomáš's runs are all-atom, so every C-H pair is real."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good, keep the check that each hydrogen is really bonded to the carbon though. And which atoms — you do the whole sn-2 chain or just the headgroup?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Both, in one pass. All acyl-chain carbons plus the alpha and beta headgroup carbons, which is what Petra compares with her NMR. The alpha and beta are flagged separately in the output table."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the averaging. You average over all lipids in a leaflet and over all frames — how many frames did you actually have?"
+  },
+  {
+   "speaker": "Me",
+   "text": "For each run, 200 nanoseconds with output every hundred picoseconds, so two thousand frames, sixty-four lipids per leaflet. I average over lipids and frames together, per leaflet, and also keep the two leaflets separate in the table."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Separate leaflets is good — sometimes one leaflet binds more calcium than the other and you want to see that. Now the error. What do you report as the uncertainty?"
+  },
+  {
+   "speaker": "Me",
+   "text": "So this is where I want your opinion. Frames from the same run are correlated, so I don't want a naive standard error over frames. What I do now is block averaging — I split each run into ten blocks of twenty nanoseconds, get a block average, and take the standard error over those."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That's the right instinct. Did you check that ten blocks is enough, that the block error has converged?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Roughly. I tried five and twenty blocks on one trajectory and the error changed by less than about ten percent, so I think twenty-nanosecond blocks are okay."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Hmm, that's acceptable, but for the paper I'd rather see it done properly, at least in the supplementary. Could you plot the error versus block length for one or two representative systems?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I can add that — it's a small function. I'll make a figure with block error versus block length for, say, the alpha carbon in pure POPC and in the four-to-one mixture, and put it in the repo."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Perfect. And across runs — how many replicas does Tomáš have per system? I always mix it up."
+  },
+  {
+   "speaker": "Me",
+   "text": "Three per system. So the final number for the paper is the mean over the three runs, and I propagate the within-run block error and the between-run spread — I take the standard error over runs and add it in quadrature with the mean block error."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Okay, and, sorry, on the plots themselves — the y axis. People show minus S_CH for chains because the values are negative. What do your figures show?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I had the raw signed values at first and Tomáš asked me to flip it, so now the acyl-chain panels show minus S_CH, from zero to, um, 0.35, and I say so in the axis label. The headgroup panels show the signed alpha and beta values because those can go either way."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good, that matches the convention Petra uses. One thing — I noticed your table has three decimals. Given the experimental uncertainty is around plus minus 0.02, three decimals looks overconfident."
+  },
+  {
+   "speaker": "Me",
+   "text": "Fair. I'll round to two decimals in the paper table and keep the full precision in the CSV output. And I should double check the x axis of the chain profiles — it's carbon index, two to sixteen for the palmitoyl chain, right?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Two to sixteen for POPC sn-1 and sn-2, yes, that's fine. Now, a more serious point. Before this goes in the paper, I want the script tested against something known. There are published order parameters from a reference trajectory — a standard POPC bilayer, widely used benchmark numbers."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's a good idea. Can you point me to it? If the trajectory is downloadable, I'll run the script on it and compare my numbers against the published table, per carbon."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I'll send you the link tonight — the trajectory is a few hundred megabytes, all-atom POPC, and the reference values are tabulated per carbon. If your script reproduces those within, say, 0.01, we're safe."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll do it this weekend. I can stage it on scratch, run the analysis, and if it matches I'll add it as an automatic test — even a tiny five-frame slice as a regression test so the script can't silently break later."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That would be lovely. One more detail — the deuterium splittings Petra measures give the magnitude, not the sign, of S_CH. So when we compare, we compare magnitudes for the chains?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so on my comparison plots against Petra's data I should plot absolute values of the simulated S_CH against her magnitudes, and note in the caption that the sign isn't determined by the NMR. Let me make sure I do that consistently."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes please. And for the headgroup electrometer comparison, keep the signed values, because the alpha and beta moving in opposite directions is exactly the signature of binding."
+  },
+  {
+   "speaker": "Me",
+   "text": "Understood — signed for alpha and beta, magnitudes for chains. I'll also fix one thing I spotted in the code review: I was reading the angles in degrees and converting, and MDAnalysis gives me distances in angstrom but angles are angles, so that's fine — but I did find a leftover hardcoded box size I'll remove."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Ha, yes, the angstrom bug taught us all to read the units twice. Okay, I think that's everything — recap? You fix the table rounding, add the block-length check, do the reference test, and fix the sign convention in the comparison plots."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, and I'll push everything tonight and ping you. The regression test might take until Monday, but the rest is an hour of work. I want this solid before the deadline."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Great. And if the reference test fails, we'll know it's the script and not Tomáš's calcium — much easier to debug that way. Thanks, this was exactly what the script needed."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Opening and script overview",
+   "at": 0,
+   "detail": "Lenka and Me start the code review of the order-parameter script that will produce the paper figures, with the S_CH definition confirmed first."
+  },
+  {
+   "title": "Hydrogens and united-atom",
+   "at": 4,
+   "detail": "They discuss how hydrogens are obtained from the all-atom trajectories, and Me asks what a united-atom force field is."
+  },
+  {
+   "title": "Averaging and error bars",
+   "at": 9,
+   "detail": "Averaging over 64 lipids per leaflet and 2000 frames, block averaging in ten 20 ns blocks, and combining with the spread over 3 replicas."
+  },
+  {
+   "title": "Plots, conventions and the reference test",
+   "at": 18,
+   "detail": "Axis and sign conventions for the figures, table rounding, and Me promising a test against a published reference trajectory."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Test script against published reference trajectory",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 23,
+   "detail": "Me will run the order-parameter script on a published standard POPC reference trajectory and compare per-carbon values against the tabulated reference."
+  },
+  {
+   "title": "Send link to reference trajectory",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 24,
+   "detail": "Lenka will send the link to the reference trajectory and its tabulated order parameters tonight."
+  },
+  {
+   "title": "Add block-length convergence check",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me will add a figure of block-averaged error versus block length for the alpha carbon in two representative systems."
+  },
+  {
+   "title": "Round paper table to two decimals",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "The paper table will show two decimals, with full precision kept in the CSV output."
+  },
+  {
+   "title": "Fix sign conventions in comparison plots",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Chain comparisons will use magnitudes of S_CH against Petra's NMR, headgroup alpha/beta panels keep signed values."
+  },
+  {
+   "title": "Add automatic regression test",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me will add a small regression test using a few frames of the reference trajectory so the script cannot silently break."
+  },
+  {
+   "title": "Remove hardcoded box size",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 28,
+   "detail": "Me will remove a leftover hardcoded box size found during the review and push the cleaned script tonight."
+  }
+ ],
+ "summary": "Lenka and Me reviewed the order-parameter script that will produce the figures for Tomáš's paper ahead of the 23 November deadline. The script computes S_CH from explicit C-H bond vectors in all-atom trajectories, and Me asked what a united-atom force field is, which Lenka explained. Averaging is over 64 lipids per leaflet and 2000 frames per 200 ns run, with errors from block averaging over ten 20 ns blocks combined in quadrature with the spread over the three replicas; Lenka asked for a block-length convergence check for the supplement. They agreed the paper table should use two decimals, chain figures show -S_CH, and comparisons with Petra's NMR use magnitudes while headgroup alpha and beta stay signed. Me promised to test the script against a published reference trajectory that Lenka will link tonight, add an automatic regression test, and push all fixes by Monday.",
+ "id": "2026-11-20-1100",
+ "title": "Lenka and Me: reviewing the order-parameter script",
+ "kind": "student",
+ "threads": [
+  "nmr",
+  "tools"
+ ],
+ "participants": [
+  "Lenka",
+  "Me"
+ ],
+ "related": [
+  "2026-11-11-1300",
+  "2026-11-18-1030"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:00:35"
+}

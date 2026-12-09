@@ -1,0 +1,300 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Good morning everyone, and welcome back. Coffee first, or the machine is broken again?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Broken. Third time this month, I think it's personal."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I've started bringing a thermos. Ugly sweater levels of pragmatism."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] All right. Welcome to the semester, and a special welcome to Filip, our new master's student, who will work with Me on ion-pairing analysis. Filip, anything you want to say?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, hi. I'm looking forward to it. I did my bachelor's in, um, physical chemistry, so the simulation side is mostly new to me."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect, you're in good hands. Let's do a quick round of plans for the semester. Tomáš, you start."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "So, calcium binding to POPC and POPC/POPS four-to-one bilayers, 128 lipids, 64 per leaflet. Full-charge versus scaled-charge calcium, ECC-style. The plan is to look at how much calcium binds and compare headgroup order parameters with the NMR side."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The alpha and beta carbons, yes. They act like an electrometer — bound charge shifts both order parameters roughly in proportion. So your binding is readable from NMR splittings."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly. Petra has the deuterium data for the titrations already, so I want the simulations matched to her salt concentrations."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Ana?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Bayesian fitting of the Lennard-Jones parameters of calcium — sigma and epsilon — against densities and osmotic coefficients of CaCl2 solutions. Rounds of maybe sixty short simulations as Slurm job arrays, then a Gaussian-process emulator and MCMC on top."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll build the plumbing for that with you, the array templates and the collection of results. That was the plan we sketched, right?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, that was the idea. Hopefully before the cluster gets busy again."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Jonas?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Machine-learned potentials, still. Equivariant message-passing network, trained on DFT energies and forces of water with ions. This semester I want bigger training sets and committee models for uncertainty."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Sorry, um — what does 'equivariant' actually mean here?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "If you rotate the input configuration, the features rotate with it. The network's predictions transform consistently, so you don't have to teach it every orientation separately."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And Lenka, your piece?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "NMR order parameters as validation, mostly for Tomáš's membranes, plus my own stuff on the acyl chains. And I'll keep being annoying about error bars and units on everyone's plots."
+  },
+  {
+   "speaker": "Me",
+   "text": "Please do. I once spent two days on a plot where the axis said nanometers and the numbers were angstroms."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Speaking of which — Me, your CaCl2 plan?"
+  },
+  {
+   "speaker": "Me",
+   "text": "So: 48 GROMACS simulations. Three concentrations — 0.5, 1.0 and 2.0 mol/kg — times four charge scalings — full charges 1.0, and 0.85, 0.80, 0.75 — times four replicas. 200 nanoseconds each, so 9.6 microseconds total."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Why four scalings and not just full and 0.75? The ECC value is about 0.75, isn't it?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, 0.75 is the ECC-ish value, one over the square root of the electronic dielectric constant. The two in between are to see whether the pairing responds smoothly to the scaling or jumps around."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ah, like a sensitivity scan, not just the two endpoints. Makes sense."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "How big are the systems? Those sound like a lot of GPU hours."
+  },
+  {
+   "speaker": "Me",
+   "text": "Small cubic boxes, about 5 nanometers, roughly 4,000 water molecules. About 10 hours per run on one GPU, so I'll submit them in batches, the 0.5 mol/kg set first."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "What will you actually measure?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Ca-Cl radial distribution functions with MDAnalysis, potentials of mean force, minus kT log g of r, fraction of contact pairs, coordination numbers. Error bars as standard error over the four replicas."
+  },
+  {
+   "speaker": "Filip",
+   "text": "What does 'contact ion pair' mean exactly, versus the other kind?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Contact pair is direct touch between the calcium and chloride. If there's one water in between it's solvent-shared, and with two waters it's solvent-separated. The Ca-Cl contact peak sits near 0.27 nanometers, the shared one near 0.5."
+  },
+  {
+   "speaker": "Me",
+   "text": "One thing I should double check — when you say coordination number, is that just waters around the calcium, or also chlorides?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Either, but you have to say which. Usually it's the integral of 4 pi r squared rho g of r up to the first minimum, and you state the cutoff and what's counted."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, I'll make the scripts print both, waters and chlorides separately. I'll send you the plotting defaults tonight, Lenka, so the axes are right from the start."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Please. r in nanometers, PMF in kilojoules per mole."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "While we're on GPUs — my jobs are waiting two days in the queue. Two days! I can basically submit on Monday and see results Wednesday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I know, it's been bad since everyone came back. Me, could you set up a meeting with Radek about the queue and the fair-use rules?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I'll email him today. I can also ask what new GPUs would cost, if we wanted to add capacity to one of the servers."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Do that. Get a quote or two, then we can discuss it as a group once we see numbers."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I vote for whatever has the most memory. Training eats memory like the coffee machine eats filters."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] We'll see. Filip, how are you settling in? What do you want to read first?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, I'm not sure. Something on ion pairing, and maybe how molecular dynamics works in practice, not just the theory."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I'll put together a short reading list — the ion-pair classification, the ECC scaling papers, and one good GROMACS tutorial. I'll send it by Friday."
+  },
+  {
+   "speaker": "Me",
+   "text": "And I'll do an onboarding session with you tomorrow, Filip — the cluster, Slurm, Git, and the analysis package. Say ten o'clock, my office?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, that would be great. Thank you."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Anything else? Then let's call it a meeting. Summary: Me submits the first CaCl2 batch and talks to Radek, everyone else knows their plan, and Lenka equips Filip with literature."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I have a lab thing at eleven, so I'm off. Good luck with the queue, Jonas."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Thanks, I'll need it. See you all next week."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Welcome and holiday small talk",
+   "at": 0,
+   "detail": "The group returns from summer, the coffee machine is broken again, and Filip is introduced as a new master's student working with Me."
+  },
+  {
+   "title": "Semester plans round",
+   "at": 5,
+   "detail": "Tomáš, Ana, Jonas and Lenka outline their plans for calcium at membranes, Bayesian parameter fitting, machine-learned potentials and NMR validation."
+  },
+  {
+   "title": "CaCl2 ion-pairing plan",
+   "at": 19,
+   "detail": "Me presents 48 simulations (3 concentrations x 4 charge scalings x 4 replicas, 200 ns each) and the planned analyses; Ana questions the number of scalings."
+  },
+  {
+   "title": "GPU queue and wrap-up",
+   "at": 36,
+   "detail": "Jonas complains about two-day queue waits, the Supervisor asks Me to meet Radek and get GPU prices, and Filip gets a reading list and onboarding."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Submit first CaCl2 batch (0.5 mol/kg)",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me will submit the first 16 runs at 0.5 mol/kg, about 10 hours each on one GPU."
+  },
+  {
+   "title": "Scripts print water and chloride coordination separately",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me promised to make the analysis scripts report coordination numbers for waters and chlorides separately with a stated cutoff."
+  },
+  {
+   "title": "Send plotting defaults to Lenka",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 35,
+   "detail": "Me will send plotting defaults tonight with r in nanometers and PMF in kJ/mol."
+  },
+  {
+   "title": "Build Slurm array pipeline with Ana",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 10,
+   "detail": "Me and Ana will build the job-array plumbing for rounds of about 60 short simulations plus result collection."
+  },
+  {
+   "title": "Meet Radek about queue and fair use",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 38,
+   "detail": "The Supervisor asked Me to set up a meeting with Radek about queue waits and fair-use rules; Me will email him today."
+  },
+  {
+   "title": "Get GPU price quotes",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 39,
+   "detail": "Me will ask Radek what new GPUs for the existing server would cost, with quotes for a group decision later."
+  },
+  {
+   "title": "Send Filip a reading list",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 43,
+   "detail": "Lenka will send a reading list covering ion-pair classification, ECC scaling and a GROMACS tutorial by Friday."
+  },
+  {
+   "title": "Onboarding session for Filip",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 44,
+   "detail": "Me will run an onboarding session with Filip tomorrow at ten covering cluster, Slurm, Git and the analysis package."
+  }
+ ],
+ "summary": "First meeting of the semester on 1 September: the group is back from holidays, the coffee machine is broken, and new master's student Filip joins to work with Me. Semester plans were sketched: Tomáš on full- versus scaled-charge calcium at POPC/POPS 4:1 bilayers with NMR validation from Lenka and Petra, Ana on Bayesian fitting of Ca2+ Lennard-Jones sigma and epsilon using rounds of about 60 short simulations with a GP emulator and MCMC, and Jonas on equivariant message-passing machine-learned potentials. Me presented the CaCl2 plan of 48 simulations (3 concentrations x 4 charge scalings x 4 replicas, 200 ns, 9.6 microseconds total) with g(r), PMF, contact-pair fractions and coordination numbers as standard-error-over-replicas error bars; Ana challenged the choice of four scalings versus two. Jonas reported two-day GPU queue waits, so the Supervisor asked Me to meet Radek, check fair use, and collect GPU price quotes for the group to decide on later. Lenka will send Filip a reading list by Friday and Me will hold an onboarding session with him tomorrow at ten.",
+ "id": "2026-09-01-1000",
+ "title": "Group meeting: back from summer, plans for the semester",
+ "kind": "group",
+ "threads": [
+  "onboard",
+  "cacl2",
+  "gpu",
+  "ecc",
+  "bayes",
+  "ml"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [],
+ "model": "glm",
+ "generated": "2026-12-09T13:00:36"
+}

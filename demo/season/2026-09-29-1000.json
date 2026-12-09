@@ -1,0 +1,311 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Morning. Coffee machine gave up again, so this is from the kettle in the kitchen — not great, but, you know, caffeine."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Better than nothing. It broke twice last week already. I should just bring a thermos from home."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Morning everyone. Also the tram was late again, so, um, sorry, I ran in right at ten."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "No problem, we're all here now. So, the main item today is the GPU purchase. Me, you have the quotes from Radek?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes. Radek sent three quotes last Thursday and I put them in a table. Two realistic options: one big data-centre card, or four cards with 48 GB of memory each that go into the existing server."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "How much memory does the big one have?"
+  },
+  {
+   "speaker": "Me",
+   "text": "80 GB. But it's roughly the same total cost as the four 48 GB cards, and it would need a new chassis and probably a new power feed, Radek said."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And you benchmarked Tomáš's system on the current cards?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I ran a short benchmark of Tomáš's membrane box — the 128-lipid POPC/POPS system — on one current GPU and on one of the new 48 GB cards, same number of steps, fresh from an NPT restart."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Sorry, quick question — what exactly did you run? Same mdp settings as my production?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, your production .mdp, I just cut the run to a few nanoseconds for the timing. Nothing was changed — same cut-off, same timestep, same constraints."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good, good. And what's the speedup?"
+  },
+  {
+   "speaker": "Me",
+   "text": "About two and a half times the ns/day we get now. So instead of roughly a day for 200 ns of membrane, it's more like half a day."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's — that would really help. I have two systems times two charge models, and the queue on the old cards is, what, two days?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, GPU jobs are still waiting around two days in the queue, that's the fairshare situation. With four new cards we also get four jobs in parallel instead of one big card doing one job at a time."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Can I jump in — for me it's the opposite. Training the network is one job, and it's memory hungry. The batch is limited by GPU memory, so 48 GB versus what we have now is the difference between a small batch and a decent one."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How much memory do you need for training, Jonas?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Right now I'm, um, around 20 GB with the bigger cutoff, and I want to grow the training set, so 48 GB gives headroom. The 80 GB card would be even nicer, but four of the 48s is more flexible."
+  },
+  {
+   "speaker": "Ana",
+   "text": "For me it's neither — my jobs are short, a few hours each. But if Jonas trains on one card all day, the fair-use rule matters, no?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Radek's rule stays the same: at most two GPUs per person during working hours. So with four cards, even if Jonas trains on two, Tomáš still gets two for production runs."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "[laughs] I promise to only hog half the new hardware. During working hours. Officially."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The throughput argument is the one that convinces me. I need many independent replicas, not one fast monster run."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Lenka, Ana, any objections to the four cards?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "No, from my side it's fine. I barely use the GPUs directly, and if Tomáš gets his order parameters faster, I'm happy."
+  },
+  {
+   "speaker": "Ana",
+   "text": "No objection. And my job-array template is running well now — Me updated it to stage everything to node-local scratch, so no more pressure on the shared storage."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I can confirm that. After the outage on the 24th I rewrote the template so all I/O goes to scratch and only the final trajectories get copied back once the job finishes."
+  },
+  {
+   "speaker": "Me",
+   "text": "Oh — and the storage: the twelve crashed CaCl2 runs were restarted from the GROMACS checkpoints, they're all running again. So of the first sixteen, the 0.5 mol/kg set, all four charge scalings will be complete soon."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good, because I want to compare your ion-pairing results with what calcium does at my membranes. Um, one thing I never asked — you say 'charge scaling', 0.75 and so on. That's the ECC thing, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The ECC — sorry, can you remind me what that actually stands for? Electronic continuum correction?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, electronic continuum correction. You scale the ion charges by about 0.75, which is one over the square root of the electronic dielectric constant of water, around 1.78. It's a cheap mean-field way to include polarization."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so it's faking the electronic polarization without real Drude particles — like what Mateo talked about at his seminar last week."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Exactly. Full-charge models tend to overbind calcium, which is exactly Tomáš's problem."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And my problem too — that's why I fit the Lennard-Jones parameters instead, sigma and epsilon, and let the Bayesian framework tell me what the data actually constrains."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "The epsilon never converges in those fits, right? Only the size?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Too early to say — I'm setting up the first round of short simulations now with the array template, sixty runs in one array, throttled to twenty at a time so I don't repeat the... incident."
+  },
+  {
+   "speaker": "Me",
+   "text": "Please do. Radek is still grumpy about the shared storage having no backups for project space. Keep everything on scratch until the end."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So, decision: we buy the four 48 GB cards for the existing server. I'll approve it from the grant. Me, can you coordinate with Radek on the ordering — the quote, the chassis, the installation?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I'll talk to Radek this week and place the order with him. I'll also write up the benchmark numbers and circulate them so we have them on record."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Can we call the new node something fun? Like after a lipid? 'POPC-one'?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] Please no. Radek will name it something dry and numbered anyway."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, one small thing from me — the block-averaging script Me set up for my MgCl2 test runs, it's working, and I started the longer test. The Mg-Cl RDF is basically flat so far."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's expected, right? You said water around magnesium exchanges really slowly — on microsecond timescales, so my 200 ns boxes wouldn't even see it?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, that's the literature picture. So we're discussing whether to make the Mg runs longer or just accept that we measure a lower bound."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Park that for now, Filip — decide once the CaCl2 pipeline is fully through. But good that the convergence checks are in place."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll also update the run-status table tonight so everyone can see the restarted runs and the queue position."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. So: four cards ordered this week, Me coordinates with Radek, Ana's arrays run with the new template, and the 0.5 mol/kg CaCl2 set finishes. Anything else?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Nothing from me. I have the NMR discussion with Petra's numbers to prepare for Tomáš's paper anyway."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right, and I should start drafting the membrane paper outline soon — the full-charge overbinding story is basically telling itself now."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Let's say the paper planning for two weeks from now, once your production runs are further along. Thanks everyone — and someone please tell the coffee machine we depend on it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "[laughs] I'll file a ticket with Radek on my way out. He'll love that."
+  },
+  {
+   "speaker": "Me",
+   "text": "I have to run to a cluster thing anyway, so — I'll send the benchmark table and the status table tonight, and ping Radek about the order tomorrow morning."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and quotes",
+   "at": 0,
+   "detail": "Coffee machine and tram complaints, then Me presents Radek's quotes: one big data-centre card or four 48 GB cards."
+  },
+  {
+   "title": "Benchmark and needs",
+   "at": 6,
+   "detail": "Tomáš's membrane system runs about 2.5x faster on a new 48 GB card; Jonas needs memory for training, Tomáš needs throughput."
+  },
+  {
+   "title": "Status updates",
+   "at": 20,
+   "detail": "Twelve crashed CaCl2 runs restarted from checkpoints; Ana's job-array template with node-local scratch works."
+  },
+  {
+   "title": "Decision and wrap-up",
+   "at": 33,
+   "detail": "The Supervisor approves four 48 GB cards from the grant; Me coordinates with Radek; Filip reports flat Mg-Cl RDF."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Coordinate GPU order with Radek",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Me coordinates with Radek on placing the order for four 48 GB cards for the existing server."
+  },
+  {
+   "title": "Circulate benchmark write-up",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me writes up the ns/day benchmark numbers and circulates them to the group."
+  },
+  {
+   "title": "Send run-status table",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 39,
+   "detail": "Me sends the updated run-status table tonight showing restarted runs and queue positions."
+  },
+  {
+   "title": "Buy four 48 GB GPUs",
+   "kind": "decided",
+   "owner": "",
+   "at": 33,
+   "detail": "The group decides on four 48 GB cards in the existing server, approved from the grant by the Supervisor."
+  },
+  {
+   "title": "Ana's first simulation round",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 31,
+   "detail": "Ana sets up the first 60-run array, throttled to 20 concurrent jobs, using the new scratch-staging template."
+  },
+  {
+   "title": "MgCl2 run length",
+   "kind": "open",
+   "owner": "",
+   "at": 37,
+   "detail": "Whether to extend Filip's Mg runs or accept a lower bound on Mg-Cl pairing is left open until the CaCl2 pipeline finishes."
+  },
+  {
+   "title": "Membrane paper planning",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 43,
+   "detail": "Paper planning meeting scheduled for two weeks' time, with Tomáš starting the outline meanwhile."
+  },
+  {
+   "title": "CIP peak position check",
+   "kind": "open",
+   "owner": "",
+   "at": 18,
+   "detail": "The contact ion pair peak near 0.27 nm was reconfirmed in the restarted 0.5 mol/kg runs during the discussion."
+  }
+ ],
+ "summary": "At the weekly meeting on 29 September the group decided to buy four 48 GB GPUs for the existing server, approved by the Supervisor from the grant, over one large data-centre card. Me presented Radek's quotes and a benchmark of Tomáš's 128-lipid membrane system showing about 2.5x higher ns/day on the new cards; Jonas argued for memory for training and Tomáš for throughput, with the two-GPUs-per-person fair-use rule retained. Me reported that the twelve CaCl2 runs crashed in the 24 September storage outage were restarted from GROMACS checkpoints, and that Ana's job-array template now stages all I/O to node-local scratch. Filip's MgCl2 test shows a flat Mg-Cl RDF so far, consistent with slow water exchange around magnesium, with run length left open. Me promised to coordinate the order with Radek, circulate the benchmark numbers, and send the run-status table tonight.",
+ "id": "2026-09-29-1000",
+ "title": "Group meeting: deciding on the GPU purchase",
+ "kind": "group",
+ "threads": [
+  "gpu",
+  "cacl2"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-09-08-1000",
+  "2026-09-25-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:18:05"
+}

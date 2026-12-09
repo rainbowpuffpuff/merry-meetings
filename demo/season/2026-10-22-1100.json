@@ -1,0 +1,201 @@
+{
+ "lines": [
+  {
+   "speaker": "Jonas",
+   "text": "Oh good, you're here. The machine ate my coin again, by the way. Do you have a second for a units thing?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Always, honestly. What units?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So my network spits out forces in electronvolts per angstrom, from the DFT training data. And GROMACS wants kilojoules per mole per nanometre. I wrote that one eV per angstrom is 964.85 kJ/mol/nm. Can you sanity-check that?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, that's right. One eV is 96.485 kJ/mol, and one angstrom is 0.1 nm, so per nanometre it's ten times that. 964.85, yeah."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Great, so my conversion script is not the problem. Then why does my energy plot look insane... sorry, different problem."
+  },
+  {
+   "speaker": "Me",
+   "text": "What's the actual workflow? The DFT part, I mean. Where do the forces come from?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So I do single-point calculations on water clusters with ions."
+  },
+  {
+   "speaker": "Me",
+   "text": "Um, what's a single-point calculation? I keep hearing that phrase and I just nod."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "[laughs] It's just: take one frozen geometry, compute energies and forces on that one snapshot, no relaxation, no dynamics. So I take a frame from a classical simulation, compute the DFT energy and forces, and use that as one training example."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so like one frame, one label. That makes sense, actually. And you do that for thousands of frames."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yeah, tens of thousands. The forces are the labels, mostly — energies alone are too weak a signal for learning the potential surface."
+  },
+  {
+   "speaker": "Me",
+   "text": "And on the plot axes, do you plot the predicted forces in the DFT units or the GROMACS ones?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Good question. Right now everything is eV per angstrom in the training plots, but when I export to the GROMACS table format it has to be kJ/mol/nm, otherwise the whole thing silently runs with forces a thousand times off."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's exactly the kind of bug you don't see, because it doesn't crash, it just gives you nonsense dynamics."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Tell me about it. I once had a sign error in the forces — I flipped the gradient convention somewhere — and I lost a whole week. The water just exploded, sort of slowly."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Slowly exploding water is the worst kind. Was that the DFT code using forces plus the network expecting the negative gradient?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yeah, exactly, one convention had F equals minus dE dr and the other didn't. I stared at frame one for days."
+  },
+  {
+   "speaker": "Me",
+   "text": "You know what would catch that? A unit test with a known molecule. Take one water molecule at a known geometry, put a known charge or just a harmonic potential somewhere, and check the forces come out with the right sign and the right magnitude in both unit systems."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Hmm, yeah. Something like a stretched O-H bond where I can compute the force by hand."
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. One bond, one known displacement, analytic force, compare. And a second test for the unit conversion itself, eV per angstrom to kJ/mol/nm on a couple of values."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That would have saved me the week, honestly. Would that go in the group package, or in my repo?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd put it in your repo, next to the export code — the test has to fail if your export script breaks. But we can share the helper function. I'll write the unit test for you, I need the break from trajectory compression anyway."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That would be great. If you can get it to me before the weekend I'll plug it into the training pipeline on Monday."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, I'll send it tonight or tomorrow. I'll do the conversion test plus one sign test with a diatomic, hydrogen or O-H, something with an obvious analytic answer."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Perfect. And I should really double check what's on the y-axis of my parity plots, because I re-labelled them last month and I'm not sure anymore."
+  },
+  {
+   "speaker": "Me",
+   "text": "Send me the figure script and I'll look — half the time the label says one thing and the array is in completely different units."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Ha, true. I'll push it to the repo this afternoon. Oh — and did Radek ever say anything about the new GPUs?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Last I heard they were ordered and we're waiting on delivery, three to four weeks was the estimate. I'll be doing a benchmark with one of Tomáš's membrane systems once they're in, so you'll get a number for your training too."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Nice, with four of those I could actually run committee models in parallel. Anyway, I have a call with the DFT people at eleven thirty — thanks for checking the conversion."
+  },
+  {
+   "speaker": "Me",
+   "text": "No problem. I'll ping you when the test is in the repo."
+  }
+ ],
+ "sections": [
+  {
+   "title": "unit conversion check",
+   "at": 0,
+   "detail": "Jonas asks Me to verify the eV/angstrom to kJ/mol/nm factor for DFT forces; Me confirms 964.85."
+  },
+  {
+   "title": "single-point calculations",
+   "at": 6,
+   "detail": "Me asks what a single-point calculation is and Jonas explains frozen-geometry DFT energies and forces as training labels."
+  },
+  {
+   "title": "the sign-error week",
+   "at": 13,
+   "detail": "Jonas recalls losing a week to a flipped gradient sign convention that made water slowly explode."
+  },
+  {
+   "title": "unit test and wrap-up",
+   "at": 16,
+   "detail": "Me proposes and promises a unit test with a known molecule, and offers to check Jonas's parity-plot axis labels."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Write unit test for force sign and unit conversion",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 19,
+   "detail": "Me promises to write a unit test with a diatomic with an analytic force plus the eV/angstrom to kJ/mol/nm conversion, by the weekend."
+  },
+  {
+   "title": "Send figure script for axis-label check",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 21,
+   "detail": "Jonas will push his parity-plot script to the repo so Me can check the y-axis labels match the data units."
+  },
+  {
+   "title": "GPU benchmark after delivery",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 24,
+   "detail": "Me plans a before-and-after benchmark with one of Tomáš's membrane systems once the four GPUs arrive."
+  },
+  {
+   "title": "Correct unit conversion factor confirmed",
+   "kind": "decided",
+   "owner": "",
+   "at": 3,
+   "detail": "1 eV/angstrom = 964.85 kJ/mol/nm, confirmed as correct for the GROMACS export."
+  },
+  {
+   "title": "Where the unit test lives",
+   "kind": "decided",
+   "owner": "",
+   "at": 19,
+   "detail": "The test goes in Jonas's repo next to the export code, with a shared helper function possible in the group package."
+  }
+ ],
+ "summary": "A short corridor chat by the coffee machine on Thursday 22 October. Jonas asked Me to double-check the conversion from DFT forces in eV/angstrom to GROMACS kJ/mol/nm; Me confirmed the factor 964.85 (1 eV = 96.485 kJ/mol, 1 angstrom = 0.1 nm). Me asked what a single-point calculation is, and Jonas explained frozen-geometry DFT energies and forces used as training labels, tens of thousands of frames. Jonas recalled losing a week to a sign error in the force convention, which slowly exploded his water simulations. Me proposed a unit test with a known molecule and an analytic force and promised to write it, covering both the sign convention and the unit conversion, by the weekend; Jonas will push his parity-plot figure script so Me can verify the axis labels, and Me mentioned the upcoming GPU benchmark once the four ordered GPUs arrive.",
+ "id": "2026-10-22-1100",
+ "title": "Corridor chat: eV per angstrom to kJ per mol per nm",
+ "kind": "corridor",
+ "threads": [
+  "ml",
+  "tools"
+ ],
+ "participants": [
+  "Jonas",
+  "Me"
+ ],
+ "related": [
+  "2026-10-19-0930",
+  "2026-10-20-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:21:52"
+}

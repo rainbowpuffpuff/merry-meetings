@@ -1,0 +1,278 @@
+{
+ "lines": [
+  {
+   "speaker": "Ana",
+   "text": "Hi! Thanks for making time on a Monday, I know Tuesdays are your meeting days."
+  },
+  {
+   "speaker": "Me",
+   "text": "No problem, this felt urgent. And I brought coffee from the machine that actually works today, the one by the stairs died again."
+  },
+  {
+   "speaker": "Ana",
+   "text": "[laughs] The reliable one, respect. So, my plan, roughly: I want to fit sigma and epsilon of the Lennard-Jones parameters for calcium, and the targets are densities and osmotic coefficients of CaCl2 solutions."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, you said that last week. And each round of the fit needs how many simulations?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "About sixty short runs per round. The Bayesian loop picks sixty parameter points, we run them, then the emulator gets trained on those."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, sixty. And how short is short, in nanoseconds?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Maybe ten to twenty nanoseconds each, small boxes, similar size to yours, around five thousand waters. It's a lot of jobs but each one is cheap."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's exactly what job arrays are for. Have you used them in Slurm?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Not really, I've only ever done sbatch one job at a time, and with sixty of them that gets silly."
+  },
+  {
+   "speaker": "Me",
+   "text": "So the idea is you write one parameter table, one row per simulation, with columns like sigma, epsilon, salt concentration, maybe the seed. Then a single array job reads its own row from SLURM_ARRAY_TASK_ID."
+  },
+  {
+   "speaker": "Ana",
+   "text": "One submission and it reads row number... what, 1 to 60?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. And you throttle it, so you don't hog the queue. Something like --array=1-60%20 means at most twenty run at the same time. Radek would notice if you dropped sixty at once."
+  },
+  {
+   "speaker": "Ana",
+   "text": "He would notice. [laughs] Okay, and the table is just a CSV, or?"
+  },
+  {
+   "speaker": "Me",
+   "text": "CSV or TSV, whatever's easiest for you to generate from Python. The script should also record the row it used, so nothing gets mixed up later."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Good, because I'll want to trace every result back to the parameters that produced it."
+  },
+  {
+   "speaker": "Me",
+   "text": "So, a plain question, because I'm not a chemist: what do sigma and epsilon actually mean, physically? I know they're the two numbers in the Lennard-Jones potential, but that's about it."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Sigma is basically the size, the distance where the potential crosses zero. Epsilon is the well depth, how strongly the particles attract each other at the optimum distance."
+  },
+  {
+   "speaker": "Me",
+   "text": "And epsilon is in kJ/mol?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, in GROMACS kJ/mol, and sigma in nm. That trips people up sometimes when they read older papers where it's all angstroms and kcal per mole."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the angstrom thing again, like Filip's plot. Okay. And what's a good starting guess, are you fitting both from scratch?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "I'll put a prior around the existing force field values, that's the whole Bayesian part, right, the prior plus the likelihood gives the posterior. Sigma will probably be well determined by densities, and epsilon maybe less so, but that's what we'll find out."
+  },
+  {
+   "speaker": "Me",
+   "text": "And the likelihood compares simulated densities and osmotic coefficients against experiment?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Against experimental values with their uncertainties, yes. The emulator, a Gaussian process, stands in for the simulations inside MCMC so we don't need millions of runs."
+  },
+  {
+   "speaker": "Me",
+   "text": "Fine, black box on my side. What do I need to make sure is stored per simulation? I want this reproducible months from now."
+  },
+  {
+   "speaker": "Ana",
+   "text": "The parameters, obviously, sigma and epsilon and the concentration. Then the outputs: the density and the osmotic coefficient, each with an uncertainty estimate."
+  },
+  {
+   "speaker": "Me",
+   "text": "How do you get an uncertainty on the osmotic coefficient from a single run?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Block averaging over the trajectory, split it into blocks and take the standard error. For density it's the same, once the box volume stabilises in NPT."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that's the block-averaging check I still owe Filip, so I'll write it once and reuse it. What about the osmotic coefficient, how is that even simulated?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "You put a semipermeable wall, flat-bottom potentials that let water through but keep the ions in one region, and measure the pressure difference across it. It's a bit fiddly but it works."
+  },
+  {
+   "speaker": "Me",
+   "text": "Fiddly meaning the walls need tuning, or?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "The wall stiffness and how you count the virial contribution both matter, yes. I have a reference setup from a paper, I'll adapt it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. I'd also store a run log per simulation: the GROMACS version, the mdp settings, the seed, GPU hours, and whether it finished cleanly or was restarted."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Please. If something looks off in round three I want to know whether round one was even healthy."
+  },
+  {
+   "speaker": "Me",
+   "text": "And staging: everything reads and writes on node-local scratch, only the small results files get copied back to the project space at the end. Radek was clear about that."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Because the project space is the NFS mount with no backups, right. So keep the big trajectories out of it?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Or compress them to xtc with fewer frames if you need them at all. For a fit you mainly need the numbers, not the raw coordinates."
+  },
+  {
+   "speaker": "Ana",
+   "text": "True, the emulator only eats numbers. Okay, so what's the concrete next step?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll build you a template repository: parameter table, the array script with %20 throttling, scratch staging, a results collector that appends one JSON or CSV row per run, and a sanity plot of density versus run index. By Thursday?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Thursday is perfect. Then I'll generate the first parameter table and we do a dry run with, like, five jobs before the real sixty."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, five first, check the logs, then scale to sixty. Last week I promised the array template plus a five-job dry run anyway, so this closes that."
+  },
+  {
+   "speaker": "Ana",
+   "text": "You also mentioned an Apptainer image with GROMACS and MDAnalysis? Should my runs be inside that?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, ideally, then your local laptop runs and the cluster runs are bit-identical. I'll include the container line in the template, commented out so you can test without it first."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Great. Oh, one more thing, what units will the sanity plot have? You know Lenka will ask."
+  },
+  {
+   "speaker": "Me",
+   "text": "Density in kg per cubic metre, sigma in nm, epsilon in kJ/mol, osmotic coefficient dimensionless, all labelled on the axes. Lenka can check."
+  },
+  {
+   "speaker": "Ana",
+   "text": "[laughs] She will check. Okay, I'll send you the reference setup for the semipermeable walls this afternoon so you can bake it into the template."
+  },
+  {
+   "speaker": "Me",
+   "text": "Deal. I should run, actually, the cluster meeting follow-ups are calling. Thursday, template repo, and then we do the dry run together."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Sounds good. Thanks, this unblocks the whole September plumbing for me."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Goal and scale of the Bayesian fit",
+   "at": 0,
+   "detail": "Ana wants to fit calcium Lennard-Jones sigma and epsilon against densities and osmotic coefficients, with about sixty short simulations per round."
+  },
+  {
+   "title": "Slurm job-array design",
+   "at": 6,
+   "detail": "Me proposes a parameter-table-driven Slurm array job throttled to twenty concurrent runs, reading its row via SLURM_ARRAY_TASK_ID."
+  },
+  {
+   "title": "Meaning of sigma and epsilon",
+   "at": 16,
+   "detail": "Me asks what the parameters mean and Ana explains sigma as size (nm) and epsilon as well depth (kJ/mol), plus priors around existing force field values."
+  },
+  {
+   "title": "Storage, units and the template repo",
+   "at": 22,
+   "detail": "They agree what to store per run (parameters, outputs with block-averaged errors, a log) with scratch staging, and Me promises a template repository by Thursday."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Build template repository for job-array pipeline",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me promises a template repo with parameter table, array script with %20 throttling, scratch staging, results collector and sanity plot by Thursday."
+  },
+  {
+   "title": "Run five-job dry run",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 35,
+   "detail": "After the template is ready, Ana generates a parameter table and they do a dry run with five jobs before the real sixty."
+  },
+  {
+   "title": "Reuse block-averaging code",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me will write block-averaging uncertainty estimation once and reuse it, also closing the open convergence check owed to Filip."
+  },
+  {
+   "title": "Send semipermeable wall reference setup",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 38,
+   "detail": "Ana will send her reference setup for the semipermeable-wall osmotic coefficient simulations on Monday afternoon."
+  },
+  {
+   "title": "Include Apptainer option in template",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 36,
+   "detail": "Me will add a commented-out Apptainer container line to the template so cluster and local runs match."
+  },
+  {
+   "title": "Keep trajectories off project space",
+   "kind": "decided",
+   "owner": "",
+   "at": 30,
+   "detail": "Large outputs stay on node-local scratch; only small results and optionally compressed xtc files are copied back to the unbacked-up NFS project space."
+  }
+ ],
+ "summary": "In a Monday one-to-one, Ana and Me planned the plumbing for her Bayesian fit of calcium Lennard-Jones sigma and epsilon against densities and osmotic coefficients of CaCl2 solutions, with about sixty short simulations per round. Me proposed a Slurm job array driven by a one-row-per-simulation parameter table, throttled to twenty concurrent jobs with --array=1-60%20, with all I/O staged to node-local scratch per Radek's rules. Me asked what sigma and epsilon mean physically, and Ana explained size in nm and well depth in kJ/mol, with priors around existing force field values. They agreed each run should store parameters, density and osmotic coefficient with block-averaged standard errors, and a run log with version, settings and seed; the osmotic coefficient comes from semipermeable flat-bottom walls, whose reference setup Ana will send. Me promised a template repository with the array script, staging, results collector, sanity plots in correct units (kg/m3, nm, kJ/mol) and a commented Apptainer option by Thursday, followed by a five-job dry run before the real sixty.",
+ "id": "2026-09-21-1100",
+ "title": "Ana and Me: plumbing for the Bayesian fit",
+ "kind": "student",
+ "threads": [
+  "bayes",
+  "tools",
+  "cluster"
+ ],
+ "participants": [
+  "Ana",
+  "Me"
+ ],
+ "related": [
+  "2026-09-07-0930",
+  "2026-09-15-1000",
+  "2026-09-18-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:12:55"
+}

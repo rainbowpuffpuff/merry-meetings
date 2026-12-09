@@ -1,0 +1,314 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Good morning everyone. Ten past ten, close enough. How was everyone's weekend?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Fine, but the tram this morning, the six was just, it just stood at the stop for ten minutes. No explanation."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "At least the coffee machine is working today. Two days in a row, that's a record for this corridor."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Enjoy it while it lasts."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Right, let's start. Tomáš, you said you have the bilayer built?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes. So, POPC and POPS, four to one, so 128 lipids total, 64 per leaflet, and I've equilibrated it with plain water, minimisation, NVT, then NPT. Now the question is the calcium."
+  },
+  {
+   "speaker": "Ana",
+   "text": "How much do you add? I mean, what concentration are you targeting?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's exactly the problem. If I say 100 millimolar, then in a box of that size it's how many ions, like a handful? And some of them will bind, so the bulk is lower than what I put in."
+  },
+  {
+   "speaker": "Me",
+   "text": "How big is the box, roughly? If I know the volume I can just compute how many CaCl2 formula units you need per concentration."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Maybe six by six by nine nanometres with water? With the bilayer in the middle."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK, so roughly 0.32 cubic nanometres per water is not what I need, I'll just take the water volume from the tpr and count. I can send you a little script tonight that takes the box and the target mol per kg or mol per litre and tells you the ion counts."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would be great, because I keep doing it on paper and getting confused between molality and molarity."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And remember, in the simulation the concentration is only defined far from the membrane. Tomáš, you'll read it from the calcium density in the middle of the water slab, not from what you put in."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right, I'll do the density profile like we discussed."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And how does it compare with the NMR titrations? Petra's titrations go up to, what, one molar or so? You should cover at least two of her points."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I'll write to her about the exact numbers. The plan is two, maybe three concentrations, plus the same systems with scaled-charge calcium."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Which scaling are you using for the ECC calcium?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "0.75, the usual electronic continuum correction value. And maybe one intermediate, like 0.85, if the GPU time allows."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, dumb question, what does POPS actually have that POPC doesn't? Why does the calcium care?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Not dumb at all. The serine headgroup has a carboxylate, so POPS is a negatively charged lipid. Calcium is attracted to that, and it can even bridge two serines or a serine and a phosphate. POPC alone is overall neutral, zwitterionic."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so the four to one mixture is net negative, so the calcium really has somewhere to sit. Got it."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Me, can I ask about your CaCl2 runs? How many replicas do you have, and why four? I want to be sure about the error bars before we quote anything alongside my NMR numbers."
+  },
+  {
+   "speaker": "Me",
+   "text": "Four independent replicas per condition. So each of the twelve conditions, that's three concentrations times four charge scalings, gets four runs, 48 total, 200 nanoseconds each. Independent starting configurations, different velocities, so the replicas are genuinely independent samples."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the error bars come from those four?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Standard error over the four replicas, yes. So the error bar on, say, the contact-pair fraction is the standard deviation across replicas divided by two. It's honest in the sense that it captures start-to-start variation, not just noise within one run."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good, that's what I want to see on the plots, and with the units on the axes, please, nm not angstrom."
+  },
+  {
+   "speaker": "Me",
+   "text": "Noted. I'm centralising the unit conversion in one function precisely because of that angstrom trap, MDAnalysis hands you angstrom and GROMACS thinks in nm."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Status on those runs? Did you submit?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, the first sixteen went in yesterday, all four scalings at 0.5 mol per kg, so four replicas each. I'm holding the rest until I see how these behave, per the plan."
+  },
+  {
+   "speaker": "Ana",
+   "text": "How long does one 200 nanosecond run take?"
+  },
+  {
+   "speaker": "Me",
+   "text": "About ten hours on one GPU, for these small boxes, roughly 4,000 water molecules, about 5 nanometre cubes. So the sixteen runs are roughly 160 GPU hours if nothing crashes."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "160 GPU hours, that's my morning queue wait times four."
+  },
+  {
+   "speaker": "Me",
+   "text": "Which brings me to the meeting with Radek. So, two things. The queue waits are real, jobs sitting about two days, mostly fairshare, because we burned over 4,000 group GPU hours in August, most of it Jonas's training."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "In my defence, it was a very productive [laughs]."
+  },
+  {
+   "speaker": "Me",
+   "text": "Also some of his jobs requested eight GPUs and used one, and that was partly my templates, so I've fixed that, the templates now default to one GPU and there's a check comparing requested versus actually used."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the new hardware?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Radek is collecting quotes for four cards, 48 gigabytes each, to go into the existing server. He needs your approval to go further, so that's with you now."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I'll look at it this week and we'll decide as a group once the quotes are in."
+  },
+  {
+   "speaker": "Me",
+   "text": "One more from Radek, everyone, please stage your I/O to node-local scratch. If many jobs read big trajectories off the project space at once, it hurts everyone, and the project space has no backups. I'll put scratch staging in the templates and I owe Jonas an array version with dataset staging."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yes please. And the Apptainer image, is that coming?"
+  },
+  {
+   "speaker": "Me",
+   "text": "GROMACS plus MDAnalysis image is in progress, kept separate from any training image with PyTorch. Should be ready soon, I'll keep it under about ten gigabytes."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Filip, how did your test run go? The small one with Me?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, it finished, the 10 nanosecond test box. It didn't crash, which was, I was a bit surprised [laughs]. I haven't really looked at the output yet, I'm not sure what I should look at."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's my fault, I owe you the walkthrough anyway. Let's sit down tomorrow and plot the calcium-chloride radial distribution function together, check the axes are right, and I'll show you where the contact peak should sit."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And once you're comfortable there, the MgCl2 extension is yours, but start by reading what Lenka sent and by understanding the CaCl2 pipeline."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, I read two of the papers on the weekend. The one about magnesium water exchange, the timescales were, um, much longer than I expected."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That's the whole point, yes. Microseconds for water around magnesium, which is why you'll hear people say magnesium contact pairs hardly form on the timescales we usually simulate."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So we would need much longer runs for the magnesium?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's a question for later, once you can see what the calcium data look like. Let's not commit GPU time before we know what we're asking."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll send the run-status table to everyone tonight, all 48 slots with state and the 16 submitted so far, and Tomáš gets the ion-counting script."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks. And I'll write to Petra about the titration concentrations today."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good meeting. I have the seminar committee at eleven, so let's wrap up. Tomáš concentrations, Me the table and scripts, Filip the RDF session tomorrow."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And someone check the coffee machine on the way out, I give it until Thursday."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and Tomáš's bilayer",
+   "at": 0,
+   "detail": "Opening chat about the tram and the coffee machine, then Tomáš presents his equilibrated POPC/POPS 4:1 bilayer and the group discusses how to set the CaCl2 concentration."
+  },
+  {
+   "title": "Replicas and error bars",
+   "at": 19,
+   "detail": "Lenka quizzes Me on the replica count and error bars for the CaCl2 runs, and Me explains four independent starts with standard error over replicas."
+  },
+  {
+   "title": "Run status and cluster news",
+   "at": 28,
+   "detail": "Me reports the first 16 submitted runs, runtime per run, and the meeting with Radek about queue waits, fixed templates, GPU quotes and scratch staging."
+  },
+  {
+   "title": "Filip's test run and wrap-up",
+   "at": 39,
+   "detail": "Filip's 10 ns test box finished; Me and Filip will analyse the RDF together, and action points are recapped."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Write ion-counting script for Tomáš",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 10,
+   "detail": "Me promises a script tonight that converts box volume and target concentration into ion counts for the bilayer systems."
+  },
+  {
+   "title": "Compare simulated concentrations with Petra's titrations",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 17,
+   "detail": "Tomáš will ask Petra for the exact titration concentrations so the simulations cover at least two of her points."
+  },
+  {
+   "title": "Send run-status table of all 48 simulations",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 45,
+   "detail": "Me will send the group a status table of all 48 CaCl2 runs with the 16 submitted so far."
+  },
+  {
+   "title": "Approve GPU quote collection",
+   "kind": "open",
+   "owner": "Supervisor",
+   "at": 34,
+   "detail": "The Supervisor will review the quotes Radek is collecting for four 48 GB cards and bring a decision back to the group."
+  },
+  {
+   "title": "Scratch staging in job templates",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 36,
+   "detail": "Me will add node-local scratch staging to the Slurm templates and owes Jonas a job-array version with dataset staging."
+  },
+  {
+   "title": "RDF walkthrough with Filip",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 40,
+   "detail": "Me will sit down with Filip tomorrow to plot the calcium-chloride RDF from the test run and check axes and units."
+  },
+  {
+   "title": "Read the bilayer concentration from the density profile",
+   "kind": "decided",
+   "owner": "Tomáš",
+   "at": 14,
+   "detail": "The bulk calcium concentration will be read from the density far from the membrane, not from the number of ions added."
+  }
+ ],
+ "summary": "At the second group meeting of the semester, Tomáš presented his equilibrated POPC/POPS 4:1 bilayer (128 lipids, 64 per leaflet) and the group discussed how to define the CaCl2 concentration, agreeing the bulk concentration must be read from the density far from the membrane; Me promised an ion-counting script and asked what makes POPS negatively charged. Me explained the four independent replicas per condition with standard-error-over-replicas error bars for the CaCl2 project and reported the first 16 runs (0.5 mol/kg, all four charge scalings) submitted, each 200 ns run taking about ten hours on one GPU. Me also reported on the meeting with Radek: two-day queue waits from fairshare, fixed job templates defaulting to one GPU, quotes being collected for four 48 GB cards pending the Supervisor's approval, and a request for everyone to stage I/O to node-local scratch. Filip's 10 ns test box ran without crashing, and Me will plot the calcium-chloride RDF with him tomorrow, while Tomáš writes to Petra about titration concentrations and Me will send the run-status table tonight.",
+ "id": "2026-09-08-1000",
+ "title": "Group meeting: first systems and the replica question",
+ "kind": "group",
+ "threads": [
+  "cacl2",
+  "ecc",
+  "gpu"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-09-01-1000",
+  "2026-09-03-1100",
+  "2026-09-07-0930"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:06:21"
+}

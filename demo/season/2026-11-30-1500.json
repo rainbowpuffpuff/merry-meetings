@@ -1,0 +1,259 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "So, I think everyone is on. Marta, thanks for joining, I know it's late in your afternoon too. We wanted to go through your ITC numbers and what we have from the simulations."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Happy to. I finally have the fits done, so I can give you actual binding constants, not just the raw heats."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Great. So where did you land? Last time you said the binding to the POPS vesicles looked stronger and endothermic."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Yes, that's confirmed. For pure POPC the fit is weak and frankly borderline, but for the 20 percent POPS vesicles I get a clear binding constant, and the whole titration is endothermic, so the enthalpy is unfavourable and the binding is driven by entropy."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That matches what we see qualitatively, at least in the sense that calcium really likes sitting on the mixed membrane. Full-charge calcium even more, almost glued to it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, can I ask something basic? When you say endothermic binding driven by entropy, what is actually happening there? I never quite get the physical picture."
+  },
+  {
+   "speaker": "Marta",
+   "text": "No, it's a fair question. When the calcium binds, it has to lose its water shell, and the lipids lose some water too. That released water gains entropy, and apparently that outweighs the enthalpy you pay for breaking those water-ion interactions."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, okay, so it's not the calcium-lipid contact itself that pays, it's the dehydration cost versus the water getting freed. That makes sense, thank you."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And in the simulations you can almost watch that, the calcium arrives with its hydration shell and then the water gets squeezed out one by one before it bridges two serines."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So the real question for this call is how we compare numbers. Marta, how do you want to line up your binding constants with what Tomáš and Me have?"
+  },
+  {
+   "speaker": "Marta",
+   "text": "For that I need the calcium activity, or at least the free calcium concentration, as a function of total added calcium. That's the x-axis of my isotherm, and in your simulations the total is fixed by how much salt you put in the box, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, exactly. The total is fixed, so I computed the free concentration from the density profile far from the membrane, where the profile flattens out, and took that as the bulk concentration."
+  },
+  {
+   "speaker": "Marta",
+   "text": "That's the correct way to do it. And how far away from the membrane are you when you say far?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The box is about nine nanometres in z, so the slab is roughly two nanometres in the middle with basically no calcium bound there. I integrate the number density in that region and convert to mol per litre, and the error bar is from the block variation over the trajectory."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Good, and that's in millimolar I assume, that's what I work in."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I'll make sure the table says mM. I did the calc in SI internally but the output I'll give you will be mM, no funny units, I promise. We've had one unit disaster already this year with angstroms."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] The famous angstrom bug. We don't talk about that."
+  },
+  {
+   "speaker": "Marta",
+   "text": "No, please, keep talking about it, that's how I trust your unit checks. So how many points do you have on the simulated isotherm? I have maybe twelve calcium concentrations per lipid ratio in the titration."
+  },
+  {
+   "speaker": "Me",
+   "text": "So far we have three salt concentrations for the mixed membrane, the ones I set up after our November call. Each is one run of two hundred nanoseconds plus the equilibration, so three points, and Tomáš has the pure POPC series on top of that."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Three points is thin for an isotherm, I won't lie. But if the full-charge and scaled-charge versions both give three points, that's six, and it's enough to say something about the trend."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "We can add a fourth concentration, I think. Me, what would that cost us on the cluster now?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Each membrane run is roughly a day and a half on one GPU with the new cards, so two more runs, full and scaled, is about three days wall time if the queue is kind. I can submit this week."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's do that. One more point at higher calcium would also help you, Marta, to see whether the simulated curve saturates the way your ITC saturates?"
+  },
+  {
+   "speaker": "Marta",
+   "text": "It would, because my isotherm saturates quite early, and I'd love to know whether that's the membrane running out of binding sites or the free calcium just getting consumed. The simulation can actually distinguish those."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It can, we can count bound calcium per leaflet directly and see whether the serine sites are all bridged or not."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Now, the obvious question. A joint paper. Do we want to write this up together with Marta's ITC as the experimental anchor?"
+  },
+  {
+   "speaker": "Marta",
+   "text": "I'd like that very much. My part is done in the lab, it's the interpretation that needs your side."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I suggest we wait for the reviews of the current paper first. That one went in a week ago, and if the reviewers want extra simulations I'd rather know before we commit to a timeline for this one."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Nothing back yet, right? I keep checking the status like every hour, which is stupid."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Nothing yet, it's far too early. So let's say we start drafting this joint one in January, once we know where we stand. In the meantime we collect the pieces."
+  },
+  {
+   "speaker": "Marta",
+   "text": "January works for me. And I'll send you my ITC fit parameters and the spectra I promised by the end of this week, that's still the plan."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Then the concrete next step on our side is the isotherm comparison itself."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Yes. Me, could you send me the simulated binding isotherm as a table? Free calcium in millimolar, bound calcium per lipid, with whatever uncertainties you have."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can do that. I'll put together a table with the free concentration in mM, the bound calcium per lipid and per POPS, and the block error bars, for both charge models. I'll send it tonight or tomorrow morning at the latest."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Perfect. Then I can overlay it with my titration curves before we talk again, so we're looking at the same picture."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "One thing I should add, when we compare to Marta's numbers, is that our scaled-charge calcium binds less in absolute terms. So the full-charge model probably overshoots her binding constant."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Interesting, because if the scaled charges come closer to my ITC, that's actually a nice result, not a failure of the simulation."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's exactly the story we'd like to tell. Marta, when you get the table, flag any point that looks wildly off, and then let's set the next call once you've had a chance to plot things."
+  },
+  {
+   "speaker": "Marta",
+   "text": "Agreed. I'll aim to have the overlay done within a week or so of getting the table. Thanks everyone, this was useful."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Thanks Marta. Tomáš, Me, let's sync tomorrow about the two extra runs, and Me, sorry, don't forget the table for Marta."
+  },
+  {
+   "speaker": "Me",
+   "text": "It's top of my list. I'll send it as a plain CSV plus the plot, both with mM on the axis, checked twice."
+  }
+ ],
+ "sections": [
+  {
+   "title": "ITC binding constants vs simulations",
+   "at": 1,
+   "detail": "Marta presents fitted ITC binding constants: pure POPC weak, 20% POPS clear and endothermic, i.e. entropy-driven via water release."
+  },
+  {
+   "title": "Bulk concentration from density profiles",
+   "at": 8,
+   "detail": "Me explains deriving free calcium concentration from the flat region of the density profile about 2 nm from the membrane, in mM with block error bars."
+  },
+  {
+   "title": "Simulated isotherm size and extra runs",
+   "at": 16,
+   "detail": "The binding curve currently rests on three salt concentrations per charge model; two extra runs at higher calcium will be submitted, about a day and a half per run."
+  },
+  {
+   "title": "Joint paper timing",
+   "at": 21,
+   "detail": "A joint experimental-simulation paper is agreed in principle, but drafting waits until January pending reviews of the submitted membrane paper."
+  },
+  {
+   "title": "Table handover and next call",
+   "at": 26,
+   "detail": "Me promises a CSV table of the simulated isotherm in mM with error bars, and Marta will overlay it with her ITC curves."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send simulated binding isotherm table",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me promises to send Marta a CSV and plot with free calcium in mM, bound calcium per lipid and per POPS, with block error bars, by tomorrow morning."
+  },
+  {
+   "title": "Submit two extra runs at higher calcium",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me will submit full-charge and scaled-charge membrane runs at a fourth, higher salt concentration this week, about three days of GPU wall time."
+  },
+  {
+   "title": "Send ITC fit parameters and spectra",
+   "kind": "others",
+   "owner": "Marta",
+   "at": 23,
+   "detail": "Marta will send her ITC fit parameters and the spectra by the end of the week as previously promised."
+  },
+  {
+   "title": "Overlay simulated isotherm with ITC curves",
+   "kind": "others",
+   "owner": "Marta",
+   "at": 33,
+   "detail": "Marta will overlay Me's table with her titration curves within about a week of receiving it and flag any outliers."
+  },
+  {
+   "title": "Start drafting joint paper",
+   "kind": "decided",
+   "owner": "",
+   "at": 22,
+   "detail": "The joint paper with Marta's ITC as experimental anchor will be drafted starting January, after reviews of the current paper arrive."
+  },
+  {
+   "title": "Do reviewers want extra simulations",
+   "kind": "open",
+   "owner": "",
+   "at": 21,
+   "detail": "It is unresolved what the reviewers of the submitted membrane paper will request, which affects the joint paper timeline."
+  }
+ ],
+ "summary": "On this video call Marta presented her ITC fits: pure POPC binding is weak and borderline, while 20% POPS vesicles show a clear, endothermic and thus entropy-driven binding constant, explained by water release on calcium dehydration. Me described computing the free calcium concentration from the flat bulk region of the density profile about 2 nm from the membrane, in mM with block error bars, and asked Marta to explain the physical picture of endothermic binding. The simulated isotherm currently rests on three salt concentrations per charge model, each a 200 ns run, and two extra runs at higher calcium (full and scaled charges, about a day and a half per GPU) will be submitted this week. A joint paper was agreed in principle but drafting was deferred to January pending reviews of the paper submitted on 23 November, which has no reviews back yet. Me promised to send Marta the simulated binding isotherm as a CSV table and plot with mM axes and error bars by tomorrow morning, and Marta will send her ITC fit parameters and spectra by the end of the week and then overlay both datasets.",
+ "id": "2026-11-30-1500",
+ "title": "Collaboration call with Marta: binding constants and a joint paper",
+ "kind": "collaboration",
+ "threads": [
+  "itc",
+  "ecc"
+ ],
+ "participants": [
+  "Marta",
+  "Supervisor",
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-11-11-1300",
+  "2026-11-23-1300"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:23:09"
+}

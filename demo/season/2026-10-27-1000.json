@@ -1,0 +1,351 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Good morning everyone. Let's start, we have a fair bit to get through today."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Morning. The coffee machine ate my coin again, by the way. Third time this month."
+  },
+  {
+   "speaker": "Radek",
+   "text": "I'll put a note on it. Again."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It's character building. Anyway, I heard the last CaCl2 runs finished?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes! All 48 are done as of Friday. Three concentrations, four charge scalings, four replicas each, 200 nanoseconds per run. That's 9.6 microseconds total."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Excellent. Show us what you've got."
+  },
+  {
+   "speaker": "Me",
+   "text": "So here are the Ca-Cl radial distribution functions. Each panel is one concentration, 0.5, 1.0 and 2.0 mol per kilogram, and the colours are the charge scalings: full charges, then 0.85, 0.80 and 0.75."
+  },
+  {
+   "speaker": "Me",
+   "text": "The r axis is in nanometres, the y axis is g of r, dimensionless. The error bars are the standard error over the four replicas."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Sorry, one second. Your contact peak, the first one. It sits at 2.7 nanometres?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, around there, why?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Because that's impossible. A calcium and a chloride in direct contact are about 0.27 nanometres apart, not 2.7. A whole water molecule fits in ten times that."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Factor of ten... that smells like angstroms."
+  },
+  {
+   "speaker": "Me",
+   "text": "Oh no. Oh no, that's exactly it. MDAnalysis returns distances in angstrom, not nanometres, and my plotting code just relabelled the axis. [laughs] I've been sitting here with a plot telling us calcium and chloride are bonded across two and a half nanometres."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "The angstrom bug! Classic. I did that once with a cutoff, wondered why my water was a vacuum."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "So the physics is fine, only the axis. The peak position is actually where it should be, at 0.27."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, once I divide by ten it's exactly the literature contact distance. I'm annoyed and relieved at the same time. One nanometre equals ten angstroms, so it's a clean fix."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good catch, Lenka. This is why we look at each other's plots. Now, how many runs is each curve actually averaging over?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Each curve is the average over the four replicas, and the shaded band is plus minus one standard error across those four. So per point, four independent 200-nanosecond trajectories, and that's for every combination of concentration and scaling."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the trend across scalings, what do we see?"
+  },
+  {
+   "speaker": "Me",
+   "text": "With full charges the contact peak is noticeably higher, especially at 2 mol per kilogram, and at that concentration we even see small clusters, calcium ions bridging several chlorides. Scaling to 0.85 and below brings the contact peak down progressively."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's very consistent with what I see at the membrane. Full-charge calcium overbinds like crazy, and ECC-type scaling, so charges around 0.75, brings it much closer to experiment."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Sorry, when you say ECC, what exactly does the scaling represent? Physically, I mean."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It's an electronic continuum correction. You scale the ion charges by roughly one over the square root of the electronic dielectric constant of water, about 1.78, which gives about 0.75. It mimics electronic polarization in a mean-field way, since a fixed-charge model can't do it explicitly."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Ah, okay. So it's not arbitrary, the 0.75 has a reason."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right, the intermediate values like 0.85 and 0.80 are more exploratory, but the 0.75 endpoint has that justification."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And what about the second peak, the solvent-shared one? Is it moving with scaling, or just the height?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Mostly the height. The solvent-shared peak around 0.5 nanometres is there in all of them, but the balance shifts: scaled charges have relatively more solvent-shared and solvent-separated pairs, fewer contact pairs."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's actually relevant for me, since I'm fitting sigma and epsilon against solution properties. If the pairing structure changes that much with scaling, the parameters and the charges are entangled."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's a good point to keep in mind for your December plans, Ana. Did you compute the potentials of mean force as well?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, w of r equals minus kT times the natural log of g of r. At room temperature kT is about 2.48 kilojoules per mole, so a factor of two in g of r is roughly 1.7 kilojoules per mole in the PMF. I can show those next week with the corrected axis."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Please also state on the slide what temperature you assumed for the conversion. 298? And I'd put the contact-pair fraction somewhere visible, with the standard error, not just the raw curves."
+  },
+  {
+   "speaker": "Me",
+   "text": "298 kelvin, yes. And I'll add the contact-pair fraction, defined as the running coordination number integrated up to the first minimum of g of r. I just need to pick the minimum consistently across the systems, maybe the same cutoff for all."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good. And please, no more naked axes. Units on everything."
+  },
+  {
+   "speaker": "Me",
+   "text": "Noted. [laughs] After today, believe me, I'm going to build a unit check straight into the plotting code."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "What would that check actually do?"
+  },
+  {
+   "speaker": "Me",
+   "text": "A sanity assertion: the code knows the expected range of the axis, so if the first RDF peak lands outside, say, 0.2 to 0.7 nanometres, it raises an error instead of quietly drawing a plot with a wrong label. Same idea for the PMF, kilojoules per mole, order of magnitude one to ten, not thousands."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "You could also just do the conversion in one place, a single function that takes angstrom from MDAnalysis and returns nanometres, and ban raw distances everywhere else."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's cleaner, yes. I'll refactor it tonight so there's exactly one conversion point, plus the assertion as a backstop. I'll push it to the repository and tag a version."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. Filip, this affects you directly, doesn't it?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, I'm reusing the same pipeline for MgCl2, same grid: three concentrations, four scalings, four replicas, 200 nanoseconds. So the fix comes to me for free, which is nice."
+  },
+  {
+   "speaker": "Me",
+   "text": "The MgCl2 branch is in the shared repository already, by the way. The pipeline now takes the ion as a parameter instead of hard-coding calcium, so it won't silently give you empty RDFs."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I saw, thanks. I have the 0.5 mol per kilogram system built, I'm just double-checking the topology before we submit the first four replicas."
+  },
+  {
+   "speaker": "Me",
+   "text": "Send it over once you're happy and I'll review it before anything goes to the queue. Then we stage it: first the low concentration, then the rest."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good plan. And the science question there is different, right? Magnesium is the opposite case in a way."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Right, magnesium holds its first hydration shell so tightly that water exchange happens on microsecond timescales, so contact pairs with chloride should barely form in 200 nanoseconds. The question is whether the charge scaling shifts that at all."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, when you say water exchange, you mean a water molecule in the shell around the magnesium actually leaving and being replaced? That takes a whole microsecond?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, exactly. The smaller the ion, the stronger it pulls on the oxygens, so the whole shell is nearly frozen on our simulation timescale. That's why chloride basically can't get in to touch it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that makes the convergence question interesting. If nothing exchanges, four times 200 nanoseconds may just be watching the initial configuration."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Which is exactly why we do the staged runs and look carefully at the first results before committing the full 480 GPU-hours. Good."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "By the way, the new GPUs are glorious. My training runs are noticeably faster since the installation, so, small public thank-you to whoever fought the delivery delay."
+  },
+  {
+   "speaker": "Me",
+   "text": "That was Radek's daily phone calls, I believe. And Tomáš, didn't you re-benchmark the membrane system?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, about two and a half times faster than before on the new hardware, so the equilibration repeats I still want to do are suddenly cheap. I might redo one set with better statistics."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Then the paper is on track for the twenty-third of November, yes?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "On track. I want one more look at the order parameters against Petra's NMR data, then it's mostly writing."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I can re-check the comparison figure this week, the experimental uncertainties are about plus or minus 0.02 on S_CH, so we should show that band too, not just points."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Before we wrap up, I have a small logistics thing. My next emulator round will be about sixty short simulations again, as a Slurm array. I'll throttle it this time, twenty at a time with percent twenty in the array spec, so I don't flood the queue again."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Thank you. Alright, let's summarize: Me fixes the axis and adds the automatic unit check, PMFs and contact-pair fractions with error bars for next week. Filip sends the topology, Me reviews, then the first four MgCl2 runs. Tomáš and Lenka finish the comparison figure. Anything else? No? Then thanks everyone, good meeting."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks, all. I have the room booked at eleven, so I'll run."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll send the corrected plots to the channel this afternoon, with nanometres, I promise. Actually nanometres this time."
+  }
+ ],
+ "sections": [
+  {
+   "title": "CaCl2 complete and the angstrom bug",
+   "at": 0,
+   "detail": "All 48 CaCl2 runs are finished and Me presents the RDFs, until Lenka spots that the contact peak at '2.7 nm' reveals MDAnalysis angstroms plotted on a nanometre axis."
+  },
+  {
+   "title": "Charge-scaling trend and statistics",
+   "at": 16,
+   "detail": "Each curve averages four replicas with standard-error bars; full charges overestimate contact pairing and form clusters at 2 mol/kg, scaled charges reduce pairing."
+  },
+  {
+   "title": "PMFs, units and the plotting fix",
+   "at": 26,
+   "detail": "Me presents PMF plans (kT about 2.48 kJ/mol at 298 K), Lenka demands units and error bars everywhere, and Me promises a single conversion function plus an automatic sanity assertion in the plotting code."
+  },
+  {
+   "title": "MgCl2 handover and closing items",
+   "at": 34,
+   "detail": "Filip reuses the refactored pipeline for MgCl2, GPU benchmarks and the paper deadline are confirmed, and Ana plans a throttled 60-job Slurm array."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Fix RDF axis units and republish plots",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 15,
+   "detail": "Divide MDAnalysis angstrom distances by ten and resend all CaCl2 RDF plots with correct nanometre axes this afternoon."
+  },
+  {
+   "title": "Add automatic unit check to plotting code",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Refactor to a single angstrom-to-nanometre conversion function and add sanity assertions on peak positions and PMF magnitudes; push and tag tonight."
+  },
+  {
+   "title": "Show PMFs and contact-pair fractions next week",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Present potentials of mean force at 298 K and contact-pair fractions with standard errors, using a consistent first-minimum cutoff."
+  },
+  {
+   "title": "Review Filip's MgCl2 topology before submission",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 39,
+   "detail": "Me reviews the MgCl2 topology for the 0.5 mol/kg system before the first four replicas are submitted."
+  },
+  {
+   "title": "Filip prepares the first MgCl2 system",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 38,
+   "detail": "Filip finalises the 0.5 mol/kg MgCl2 system on the same three-concentration by four-scaling by four-replica grid."
+  },
+  {
+   "title": "Throttle the next emulator Slurm array",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 45,
+   "detail": "Ana will run the next ~60-simulation round as a Slurm array throttled to 20 concurrent jobs."
+  },
+  {
+   "title": "Re-check order-parameter comparison figure",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 44,
+   "detail": "Lenka re-checks the comparison with Petra's NMR data, including the +/-0.02 experimental uncertainty band."
+  },
+  {
+   "title": "Whether charge scaling shifts MgCl2 pairing",
+   "kind": "open",
+   "owner": "",
+   "at": 41,
+   "detail": "Open question whether scaling Mg2+ charges changes the near-absent Mg-Cl contact pairing within 200 ns windows."
+  },
+  {
+   "title": "Staged MgCl2 submission decided",
+   "kind": "decided",
+   "owner": "",
+   "at": 42,
+   "detail": "The group stages MgCl2 runs starting with 0.5 mol/kg before committing the full ~480 GPU-hours."
+  }
+ ],
+ "summary": "At the 27 October meeting Me presented the completed 48 CaCl2 simulations (3 concentrations x 4 charge scalings x 4 replicas, 200 ns each, 9.6 microseconds total). Lenka caught the contact peak at '2.7 nm', revealing that MDAnalysis returns angstroms while the axis said nanometres; after laughter the fix was a clean factor of ten, putting the contact peak at 0.27 nm. Each curve averages the four replicas with standard-error bars; full charges overestimate contact pairing and form small clusters at 2 mol/kg, while scaling toward 0.75 reduces it, consistent with Tomáš's membrane overbinding results. Me promised to fix the axis, refactor to a single unit-conversion function with automatic sanity assertions, and present PMFs (kT about 2.48 kJ/mol at 298 K) and contact-pair fractions next week. Filip will reuse the now ion-parameterised pipeline for MgCl2, with Me reviewing his topology before the staged 0.5 mol/kg runs; Ana planned a throttled 60-job Slurm array, and Tomáš's paper remains on track for 23 November.",
+ "id": "2026-10-27-1000",
+ "title": "Group meeting: CaCl2 results and the angstrom bug",
+ "kind": "group",
+ "threads": [
+  "cacl2",
+  "tools"
+ ],
+ "participants": [
+  "Ana",
+  "Filip",
+  "Jonas",
+  "Lenka",
+  "Me",
+  "Radek",
+  "Supervisor",
+  "Tomáš"
+ ],
+ "related": [
+  "2026-10-20-1100",
+  "2026-10-22-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:39:49"
+}

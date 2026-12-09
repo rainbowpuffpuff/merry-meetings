@@ -1,0 +1,249 @@
+{
+ "lines": [
+  {
+   "speaker": "Radek",
+   "text": "Morning. So, the four new GPUs went into the server on Friday, drivers updated over the weekend. They're visible in Slurm as of this morning."
+  },
+  {
+   "speaker": "Me",
+   "text": "Nice, that was fast. I thought delivery was supposed to take another week or so."
+  },
+  {
+   "speaker": "Radek",
+   "text": "The vendor moved earlier than promised for once. Power supply turned out to be fine for all four, by the way, so no ugly surprises there."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Excellent, excellent. My training runs will finally stop being embarrassing."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good news to start the week with. Did you get a chance to benchmark them?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, on Saturday I ran one of Tomáš's membrane systems, the 128-lipid POPC bilayer, before and after. On the new cards it does about two and a half times more nanoseconds per day than on the old ones."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Two and a half times. And what does that actually mean, in nanoseconds per day? Sorry, I never remember your units on this."
+  },
+  {
+   "speaker": "Me",
+   "text": "It's the standard speed measure, how much simulated time you get per wall-clock day. So if he was getting, say, around 40 ns/day on the old hardware, he'd be somewhere near 100 now. Same system, same settings, single GPU."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And what does that mean for the paper timeline? Tomáš's calcium membrane runs are done, but there will be revision runs eventually."
+  },
+  {
+   "speaker": "Me",
+   "text": "Well, if reviewers ask for extra salt concentrations or longer trajectories, what used to be a two-week turnaround is now under a week. That's assuming he gets a GPU when he wants one, of course."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Which brings us to the fair-use rule. Two GPUs per person during working hours, more allowed at nights and weekends. That's confirmed and I've put it on the wiki page for the new server."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I promise to behave. Mostly. [laughs] No, honestly, I'll stick to two during the day and fire the big training jobs overnight."
+  },
+  {
+   "speaker": "Radek",
+   "text": "I'll believe it when I see the sacct numbers. The last person who said 'mostly' filled the queue for two days."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That was one time! And it was a legitimate parameter sweep."
+  },
+  {
+   "speaker": "Me",
+   "text": "Speaking of which, Jonas, are you running your training through the new PyTorch Apptainer image, or bare on the host?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Through the image, as agreed. It took me an hour to get the GPU passthrough working in Slurm, but it works. Um, one thing, my dataset preprocessing writes a lot of temporary files, where should that go?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Node-local scratch, definitely. Stage everything in, stage out once at the end. Don't hammer the shared storage like some people's trajectory collections."
+  },
+  {
+   "speaker": "Me",
+   "text": "That was me, and I've compressed everything, thank you very much. 400 gigabytes down to 40."
+  },
+  {
+   "speaker": "Radek",
+   "text": "I know, I know, I'm just enjoying it. [laughs] Actually, Me, one real request: could you add the new GPUs to the Slurm job templates? People will just copy the old templates and then wonder why their jobs land on the old nodes."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, I'll update the templates in the group package repo tonight, the batch and array ones. Should I keep a generic gres=gpu:1 version plus a new-server-specific one, or just switch everything over?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Keep both. Generic by default, and one that explicitly targets the new server for people who want the fast cards. I'll send you the exact node names after this."
+  },
+  {
+   "speaker": "Me",
+   "text": "Perfect. And while I'm at it I'll finish that container how-to for the wiki, I promised that back when we ordered the cards and it's half-written."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Jonas, how is the potential training going now, apart from hardware envy?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Better. The committee idea from that talk we had a couple of weeks ago, running three models and using the spread as an uncertainty, that's working. Three models training at once is exactly the kind of thing where the two-GPU rule hurts a bit, but overnight is fine."
+  },
+  {
+   "speaker": "Me",
+   "text": "Can I ask a dumb chemistry question, since you mentioned the training data? You said DFT forces of water with ions, what ions exactly are in there?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Mostly sodium and chloride so far, some fluoride. The idea is to move to divalent ones later, calcium and magnesium, but they're harder to converge in the electronic structure calculations."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and the cutoff thing, that your network only sees, what, five or six angstroms around each atom?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "About six angstroms, yeah. So long-range electrostatics is missing, which is the known problem everyone in the field is chewing on. The committee spread at least tells us when the model is guessing."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And roughly how much slower is this than a classical force field run? Just so I can plan."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "About a hundred times slower than GROMACS with a normal force field. So a 200-nanosecond run like Me's calcium thing is, um, not realistic yet. Short bursts of nanoseconds, that's what it's for now."
+  },
+  {
+   "speaker": "Me",
+   "text": "For the record, if you ever want to validate against my CaCl2 data, the trajectories are all there, xtc, one frame per ten picoseconds. Happy to give you the radial distribution function scripts."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That would actually be great, let's talk after the meeting."
+  },
+  {
+   "speaker": "Radek",
+   "text": "One more housekeeping thing, we have maintenance in mid-December, so anything long you want running before the holidays, plan it in before that. I'll send the exact dates when I have them."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Noted. Okay, so, to summarize: the GPUs are in, benchmark looks good, two per person during the day, Me updates the templates and the wiki how-to, Jonas behaves."
+  },
+  {
+   "speaker": "Me",
+   "text": "Templates and how-to tonight, and I'll tag the release of the group package so the figures stay reproducible, that was the other thing I still owed from October."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. I'll email the node names and the maintenance dates, then I have to go, the coffee machine on the third floor is apparently making noises again."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Again? That thing breaks more often than my training runs."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "[laughs] Thanks everyone, let's call it a meeting."
+  }
+ ],
+ "sections": [
+  {
+   "title": "New GPUs installed and benchmark",
+   "at": 0,
+   "detail": "Radek confirms the four 48 GB GPUs are installed with updated drivers, and Me reports Tomáš's membrane system runs about 2.5 times faster."
+  },
+  {
+   "title": "Fair-use rule and Jonas's workloads",
+   "at": 10,
+   "detail": "Two GPUs per person during working hours is confirmed on the wiki; Jonas promises overnight training runs through the PyTorch container."
+  },
+  {
+   "title": "Job templates and Jonas's potentials",
+   "at": 16,
+   "detail": "Radek asks Me to update the Slurm templates for the new server, and Jonas describes his committee-based uncertainty approach and training data."
+  },
+  {
+   "title": "Wrap-up and December maintenance",
+   "at": 30,
+   "detail": "Radek warns of mid-December maintenance and the meeting closes with a recap of tasks."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Update Slurm job templates for the new GPUs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me will add generic and new-server-specific GPU templates to the group package repo tonight."
+  },
+  {
+   "title": "Write the container how-to for the wiki",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Me finishes the half-written Apptainer how-to promised in October."
+  },
+  {
+   "title": "Tag a release of the group package",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Me will tag a release so the CaCl2 paper figures remain reproducible."
+  },
+  {
+   "title": "Send node names and maintenance dates",
+   "kind": "others",
+   "owner": "Radek",
+   "at": 19,
+   "detail": "Radek will email the new server's Slurm node names and the December maintenance dates."
+  },
+  {
+   "title": "Share RDF scripts and trajectories with Jonas",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 28,
+   "detail": "Me offers Jonas the CaCl2 xtc trajectories and radial distribution function scripts for validation."
+  },
+  {
+   "title": "Fair-use rule of two GPUs during working hours",
+   "kind": "decided",
+   "owner": "",
+   "at": 10,
+   "detail": "Confirmed and documented on the wiki, with more GPUs allowed nights and weekends."
+  },
+  {
+   "title": "Long-range electrostatics in Jonas's potential",
+   "kind": "open",
+   "owner": "",
+   "at": 24,
+   "detail": "The six-angstrom cutoff means long-range electrostatics is missing, an open problem Jonas notes the field is working on."
+  }
+ ],
+ "summary": "At this Monday cluster meeting on 2 November, Radek reports that the four new 48 GB GPUs are installed in the existing server with updated drivers and are visible in Slurm. Me's benchmark shows Tomáš's 128-lipid membrane system running about 2.5 times faster, which the Supervisor notes could cut revision-run turnaround from two weeks to under a week. The fair-use rule of two GPUs per person during working hours is confirmed on the wiki, with Jonas promising to run his committee-based MLP training jobs overnight through the new PyTorch Apptainer image, using node-local scratch for preprocessing. Radek asks Me to update the Slurm job templates with the new GPUs, and Me promises generic and server-specific templates, the overdue container how-to, a tagged release of the group package, and RDF scripts for Jonas. Radek flags mid-December maintenance and will send node names and exact dates.",
+ "id": "2026-11-02-1000",
+ "title": "Cluster meeting: the new GPUs are in",
+ "kind": "cluster",
+ "threads": [
+  "gpu",
+  "cluster"
+ ],
+ "participants": [
+  "Jonas",
+  "Me",
+  "Radek",
+  "Supervisor"
+ ],
+ "related": [
+  "2026-10-19-0930",
+  "2026-10-30-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:41:51"
+}

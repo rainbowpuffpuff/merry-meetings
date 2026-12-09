@@ -1,0 +1,330 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Morning. The coffee machine ate my two-crown coin again, so I'm running on the emergency espresso from the kitchen."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It did that to me on Friday too. I think you have to press the small button twice, then it forgives you."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "The tram was worse for me — some redirection at the bridge, we sat there for ten minutes. But hey, I'm here, the GPUs can't escape me."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, let's start. We have quite a full agenda today."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so first thing from my side. I want to propose that every figure in our papers gets its own script. One script per figure, and it only reads analysis tables — nothing re-runs a simulation, nothing computes anything heavy."
+  },
+  {
+   "speaker": "Me",
+   "text": "So the chain is: simulations, then analysis scripts that write tables, then one small plotting script per figure. Any figure can be rebuilt in about a minute, and if a reviewer asks for a colour change or a different axis, I rerun one script."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would have saved me last month, honestly. I regenerated one panel by hand three times because I kept tweaking the density profiles."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I like it, but I want it written down that all distance axes are in nanometres. We saw what happened with the angstrom thing."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes — the units assertion is already in there, actually. The table headers say what the columns are, in nm and kJ/mol, and the plot script asserts it before drawing. If someone hands it angstroms, it just refuses."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And for Tomáš's paper, each panel needs to say how many replicas went into it and whether the error bars are block averages or replica standard errors. Can your scheme capture that?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I'll put it in the table itself — a column for the error type, so the figure script picks it up automatically and it goes in the caption. Then nobody has to remember."
+  },
+  {
+   "speaker": "Ana",
+   "text": "That's basically what I need too. My tables are getting wide, and right now my plots are made by copy-pasting numbers into a notebook, which I know is terrible."
+  },
+  {
+   "speaker": "Me",
+   "text": "Copy-paste is how the angstrom bug was born, kind of. I'll send you the template tonight, it's the same one Filip is using."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, can I ask a dumb question — what exactly is a figure script reading? Like, is the table one file per simulation?"
+  },
+  {
+   "speaker": "Me",
+   "text": "No, one table per analysis. So for my Ca-Cl stuff, one table with the g(r) values averaged over the four replicas at each concentration and charge scaling, with standard errors as extra columns. The figure script just plots columns."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Ana, you had something — the emulator?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes. So the sixty short simulations from the first round are done, and I trained the Gaussian-process emulator on them. Inputs are sigma and epsilon of the calcium Lennard-Jones, outputs are density and the osmotic coefficient."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And how did you validate it? This is the part a reviewer will jump on."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Leave-one-out, mostly. I hold out each of the sixty runs, refit, and predict the held-out one. For density the predictions are within the block-averaged standard errors, for the osmotic coefficient it's worse — maybe eight per cent off on a few points."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That suggests you need more points where the osmotic coefficient is sensitive, or a smarter design for the next round. And how many runs per round are you planning?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "About sixty again, maybe seventy. It depends on what Me's job array can handle — it's throttled to twenty at a time right now."
+  },
+  {
+   "speaker": "Me",
+   "text": "We can push the throttle a bit if the queue is empty, but Radek asked us to stay polite. Also, each run writes to node-local scratch and only the results table comes back, so storage is fine."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Keep it at twenty during the day. Me, how many GPU hours did the first round cost, do you know?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Roughly forty GPU hours total for the sixty runs — they're short boxes. I can pull the exact number from sacct today and send it to you."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Please do, I need it for the hardware report anyway."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Speaking of hardware, since the new GPUs went in, my DFT calculations are still sitting in the queue. I've got one big array job with, um, two-hundred-something configurations and it's just — nothing moves."
+  },
+  {
+   "speaker": "Me",
+   "text": "Is it one job per configuration, or one job doing all of them?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "One job doing a whole batch of them, with a --time of like four days. So the scheduler has to find one long slot."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the problem. Split it into one short job per configuration, as an array — say --array with a limit of ten at a time, each with a few hours. Short jobs backfill into gaps, so you'll get most of them through much faster."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Oh. That's actually embarrassingly parallel, each configuration is independent, I just bundled them because the input files were together."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll send you a split script tonight — it writes one input file per configuration, reads the parameter table, and you just sbatch it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "You're the best. I'll even wear the ugly sweater in your honour. Wait, no, that's December, forget I said that."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Noted anyway. [laughs]"
+  },
+  {
+   "speaker": "Filip",
+   "text": "So, um, my equilibration finally works. The minimisation and then NVT, NPT — I had skipped the minimisation at first, and GROMACS was throwing LINCS warnings at me, which took embarrassingly long to figure out."
+  },
+  {
+   "speaker": "Me",
+   "text": "Classic. Bad start structure, no minimisation, LINCS screams. Everyone does it once."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Now I have one magnesium chloride run going and it looks stable, so my question is — how many replicas should I do? For the CaCl2 work it was four per condition, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Four, yes — that's what we have for calcium: three concentrations times four charge scalings times four replicas, forty-eight runs. Same structure would make the magnesium comparison clean, but there's a catch with magnesium."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The water exchange around Mg2+ is very slow. On microsecond timescales — that's the literature problem, right? You might need much longer runs, or you just won't see contact pairs form in two hundred nanoseconds."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So the Mg-Cl contact pair basically doesn't happen on our timescale?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Hardly. The hydration shell of magnesium is very rigid, so the chloride can't get in. That's the physics people cite, at least."
+  },
+  {
+   "speaker": "Me",
+   "text": "Can I ask a plain question — when you say water exchange, you mean a water molecule in the shell around the magnesium leaves and another one comes in? And that's slow compared to calcium?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly that. Calcium exchanges in nanoseconds or faster, magnesium in microseconds. It's one of those orders-of-magnitude differences between two ions in the same column of the periodic table."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK, so then I'd say: start with four replicas at two hundred nanoseconds, same as calcium, so the pipeline and the tables match, and we look at the g(r) and decide whether we need longer runs. If the contact peak is just noise, we talk about a microsecond run or two instead of more replicas."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Sensible. Replicas for the statistics first, length as a second decision once you see what you actually observe."
+  },
+  {
+   "speaker": "Filip",
+   "text": "And the g(r) — I should plot the Mg-Cl distance in nanometres like the calcium one, with the contact peak region marked?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, same axes as mine, r in nm, contact region around 0.27, solvent-shared around 0.5 — though for magnesium the contact peak may be nearly flat, which is itself the result. I'll extend the pipeline to the magnesium naming this week and send you the branch."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And put the standard error over replicas as a shaded band, not tiny error bars. It's much more readable when the effect is small."
+  },
+  {
+   "speaker": "Filip",
+   "text": "OK, shaded band, nm, replica standard error. I'll write that down."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Tomáš, quick status for the membrane paper — figures on track?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, I'm reblocking now, and with the new GPUs my benchmark bilayer runs about two and a half times faster, so the remaining replicas should be done well before the end of November target."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Then we're on schedule. Let me just note who's doing what — Me sends the figure-script template, the sacct GPU hours, and Jonas's split script; Ana designs round two; Filip sets up his four replicas."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Can you send the template first, actually? I promised myself I'd stop copy-pasting numbers this week."
+  },
+  {
+   "speaker": "Me",
+   "text": "Tonight, I promise, template first, then the rest tomorrow morning."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I have to run to the NMR lab at half past — but yes, that all sounds good."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Thanks everyone. Same time next week."
+  }
+ ],
+ "sections": [
+  {
+   "title": "One script per figure",
+   "at": 4,
+   "detail": "Me proposes a figure pipeline where each figure is rebuilt by a single script reading analysis tables, with units asserted and error-bar metadata stored in the tables."
+  },
+  {
+   "title": "Ana's emulator and queue costs",
+   "at": 15,
+   "detail": "Ana presents the first Gaussian-process emulator trained on 60 simulations and its leave-one-out validation, with GPU-hour accounting requested by the Supervisor."
+  },
+  {
+   "title": "Jonas's queue problem",
+   "at": 24,
+   "detail": "Jonas's DFT batch job is stuck in the queue and Me proposes splitting it into a throttled array of short per-configuration jobs."
+  },
+  {
+   "title": "Filip's MgCl2 replicas",
+   "at": 36,
+   "detail": "Filip's equilibration works after fixing a skipped minimisation, and the group advises four replicas first, with slow water exchange around Mg2+ limiting contact pairs."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send figure-script template",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 13,
+   "detail": "Me promises to send the one-script-per-figure template to Ana and Filip tonight."
+  },
+  {
+   "title": "Put replica count and error type in tables",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 10,
+   "detail": "Me will add columns for replica count and error-bar type so figure captions pick them up automatically."
+  },
+  {
+   "title": "Report exact GPU hours via sacct",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me will pull the exact GPU hours of Ana's first round from sacct and send them to the Supervisor."
+  },
+  {
+   "title": "Write DFT split script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 31,
+   "detail": "Me promises a script that splits Jonas's DFT batch into one input per configuration as a Slurm array."
+  },
+  {
+   "title": "Design round two of simulations",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 19,
+   "detail": "Ana will design the next round of about sixty to seventy simulations, adding points where the osmotic coefficient is sensitive."
+  },
+  {
+   "title": "Extend pipeline to MgCl2",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 46,
+   "detail": "Me will extend the CaCl2 analysis pipeline to magnesium naming and send Filip the branch this week."
+  },
+  {
+   "title": "Number of MgCl2 replicas vs run length",
+   "kind": "open",
+   "owner": "",
+   "at": 43,
+   "detail": "Whether microsecond-long runs are needed instead of more replicas depends on what the first Mg-Cl g(r) runs show."
+  },
+  {
+   "title": "Four replicas per condition for MgCl2",
+   "kind": "decided",
+   "owner": "",
+   "at": 43,
+   "detail": "Filip will start with four replicas at 200 ns per condition, matching the calcium setup."
+  }
+ ],
+ "summary": "At the 13 October meeting Me proposed a one-script-per-figure pipeline reading analysis tables, with automatic units assertions (nm, kJ/mol) and stored error-bar metadata, and promised templates to Ana and Filip. Ana showed her first Gaussian-process emulator trained on the 60 simulations, validated by leave-one-out — good for density, about eight per cent off for the osmotic coefficient — with the next round of about sixty to seventy runs to stay throttled at twenty concurrent jobs. Jonas's multi-day DFT batch job was stuck in the queue, and Me suggested splitting it into a short-job array, promising the split script. Filip's equilibration now works after fixing skipped minimisation LINCS warnings; he will run four replicas at 200 ns for MgCl2, with the group noting that slow water exchange around Mg2+ (microsecond timescales) means Mg-Cl contact pairs may barely form, and longer runs may be needed. Tomáš's membrane benchmarks run about 2.5 times faster on the new GPUs, keeping the paper on schedule for the end-of-November target.",
+ "id": "2026-10-13-1000",
+ "title": "Group meeting: one script per figure",
+ "kind": "group",
+ "threads": [
+  "tools",
+  "paper",
+  "bayes",
+  "ml"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-09-21-1100",
+  "2026-10-09-1130",
+  "2026-10-12-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:23:27"
+}

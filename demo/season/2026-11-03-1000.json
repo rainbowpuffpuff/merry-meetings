@@ -1,0 +1,308 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Morning. Anyone else get stuck behind the tram works at the river? Took me twenty minutes longer than usual."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I walked, it was fine. But did anyone else notice the coffee machine is doing that clicking thing again?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It clicked at me on Friday, then gave up and produced hot water. Very symbolic."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Not here today, sorry, only in spirit. Wait, I am here — but I'll be brief, I have a storage ticket after this."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's start. Filip, the new GPUs went in yesterday — are your runs on them already?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes — so, the MgCl2 replicas. I started them yesterday afternoon on the new server, following Me's templates."
+  },
+  {
+   "speaker": "Me",
+   "text": "Eight jobs, one array, 20 percent jobs... sorry, eight separate jobs, one per replica, two concentrations first. They're on the new GPUs since yesterday evening."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How long per run?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Benchmark says about nine hours for 200 nanoseconds, so the first batch should be done by tomorrow morning. Filip gets two GPUs during the day, the rest overnight, so it's fair to everyone."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Overnight is fine for me, my job array runs whenever there's space."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, one question — for MgCl2 do we expect the same contact peak as calcium? I read the water around magnesium exchanges really slowly."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the interesting part, right? Can I ask a plain question — what exactly is 'inner-sphere' versus 'outer-sphere' in this context? I keep seeing it in the papers Filip sent me."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Inner-sphere is when the ion and its ligand touch directly, outer-sphere is when a water sits in between. Basically your contact pair and your solvent-shared pair."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so it's the same CIP and SSIP classification we use for calcium. Good, then the pipeline doesn't need new logic, just the atom selections."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Exactly. Though with magnesium, um, people say on microsecond timescales the water exchanges, so 200 nanoseconds might not be enough to see pairing at all."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's the scientific point of the extension — if pairs hardly form in our window, we say that, with error bars. Filip, how many replicas are you doing?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Four per concentration, like the CaCl2 setup, so sixteen runs at 200 nanoseconds if we do both concentrations."
+  },
+  {
+   "speaker": "Me",
+   "text": "Same box recipe as mine — about five nanometre cube, four thousand waters — so the comparison to calcium is clean. I'll adapt the analysis scripts this week; mostly it's just swapping element names in the selections."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Lenka, you had the order-parameter comparison to show?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes. So this is Tomáš's POPC and POPS systems, alpha and beta carbons, compared with Petra's deuterium NMR titrations. The scaled-charge calcium lands within the NMR uncertainty for POPC, which is about plus minus 0.02."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And the full-charge ones overshoot badly — basically the electrometer is saturated, the headgroup order parameters move way more than the NMR ever shows."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The POPS mixture is less clean. There's one system where I think the run drifted — the box dimensions and the, um, the order parameters for that leaflet look off compared to the other replica."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Which one is it?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The pure POPC with full charges, second replica, the one near the end of the trajectory. The alpha values jump around fifty nanoseconds from the end."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Me, could you rerun that one? Extend it or restart from the checkpoint before the jump — I can send you which frame."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure. Can I get the job ID and the frame number? I'll restart from the checkpoint, run maybe fifty extra nanoseconds, and also check the box — if the pressure coupling went weird that would show up in the density too."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I'll send it right after the meeting. Also, the bound-calcium counting — the per-leaflet script works, I ran it on everything, and the cutoff table you promised at 3.0, 3.5 and 4.0 angstroms is basically stable, so thanks for that."
+  },
+  {
+   "speaker": "Me",
+   "text": "Glad it holds. One thing for the figure — the axis. Should I plot bound calcium per lipid on the x-axis and the order-parameter change on the y? And in what units on the y — absolute S_CH or the difference from zero calcium?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The difference, definitely, that's what Petra's titration gives us. And label the y-axis clearly, the NMR gives the magnitude only, so we show the magnitude of the change with her uncertainty as a band."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Tomáš, how is the writing going, given the deadline?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Methods and results drafts are done, discussion is half written. The counting figure and this order-parameter figure are the last two, I think."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I want to remind everyone — the paper goes out on the 23rd of November. That's a Monday. So Tomáš, Lenka, Me — figures need to be final by the Wednesday before, the 18th, so we have time to read the whole thing."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I can have my NMR comparison section written by the end of next week."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And I should ask Petra for her final titration numbers, the current ones are from her draft. I'll email her today."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Ana, where do we stand on the fitting?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "So, good news — the emulator passes leave-one-out validation. If I hold out one of the sixty training simulations, the emulator predicts its density and osmotic coefficient with errors about the same size as the scatter between the runs themselves."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the number I wanted — so the emulator error is now below the simulation noise, and we can trust the MCMC on top of it."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes. Which means the first real posterior is maybe a week away. The plan is still sigma and epsilon of calcium, against density and osmotic coefficient targets."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "For the uninitiated — sigma is how fat the ion is and epsilon how sticky it is, right? [laughs] I always forget which is which."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes, size and well depth. And I expect sigma to be pinned down well and epsilon to be the difficult one, because density barely depends on it."
+  },
+  {
+   "speaker": "Me",
+   "text": "When you're ready for the MCMC runs, tell me — the job array template with the throttling flag, I can set it up so you don't submit six hundred jobs at once like last time and make Radek grumpy."
+  },
+  {
+   "speaker": "Radek",
+   "text": "I heard my name. Ana, the array cap of twenty concurrent jobs exists for a reason. Otherwise, the new GPUs are behaving, the queue looks healthy."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I can confirm, my overnight committee training is humming along on the new server. Roughly a hundred times slower than a classical force field and still faster in queue than the old setup."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Jonas, how is the committee uncertainty looking — do the models disagree where you'd expect?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Disagreement is biggest for the calcium—chlorine configurations, which is exactly where I need more DFT data. I'll show it properly next week, I promise, with the slides that don't crash."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Jonas, if your committee gives forces, maybe later we can use them as a sanity check for the regions where my emulator is confident."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Careful, don't oversell — my models are water with ions at small cells, not bulk solutions. But let's talk."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. So, to summarise: Filip's magnesium runs are going, Tomáš sends the drifted replica to Me today, figures by the 18th, paper out on the 23rd, and Ana's posterior next week. Anyone need anything else?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Only the coffee machine. And I'm saying nothing about December yet, it's too early."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll get the restart going as soon as Tomáš's email lands, and Filip's analysis scripts by Thursday. I have to run to the cluster room now, actually."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Thanks. I'll check the first magnesium outputs in the morning and bring a preliminary RDF if it's ready."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Filip's MgCl2 runs on the new GPUs",
+   "at": 6,
+   "detail": "Filip's sixteen MgCl2 replicas follow the CaCl2 setup and are running on the newly installed GPUs with the fair-use rule."
+  },
+  {
+   "title": "Lenka's order-parameter comparison and the drifted replica",
+   "at": 16,
+   "detail": "Scaled-charge calcium matches Petra's NMR within uncertainty; one full-charge POPC replica drifted and Tomáš asks Me to rerun it."
+  },
+  {
+   "title": "Paper deadline reminder",
+   "at": 27,
+   "detail": "The Supervisor sets figures-final by 18 November for the paper going out on 23 November."
+  },
+  {
+   "title": "Ana's emulator passes leave-one-out validation",
+   "at": 34,
+   "detail": "The Gaussian-process emulator now predicts held-out simulations within run-to-run scatter, clearing the way for the first posterior."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Restart the drifted full-charge POPC replica",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me will restart the second full-charge POPC replica from the checkpoint and run about fifty extra nanoseconds after Tomáš sends the job ID and frame."
+  },
+  {
+   "title": "Adapt CaCl2 analysis scripts to MgCl2",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 14,
+   "detail": "Me promised to adapt the RDF and pipeline scripts for magnesium by Thursday, mostly element-name changes in the selections."
+  },
+  {
+   "title": "Prepare the order-parameter figure with correct axes",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me will make the figure of order-parameter change versus bound calcium per lipid with the NMR uncertainty band, using the change from zero calcium on the y-axis."
+  },
+  {
+   "title": "Send final NMR titration numbers request",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 29,
+   "detail": "Tomáš will email Petra today for her final titration numbers for the paper."
+  },
+  {
+   "title": "Set up Ana's MCMC job array with throttling",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 39,
+   "detail": "Me offered to prepare the array template with the concurrency cap so Ana's next round doesn't flood the queue."
+  },
+  {
+   "title": "First Bayesian posterior",
+   "kind": "open",
+   "owner": "Ana",
+   "at": 36,
+   "detail": "Ana expects the first posterior on sigma and epsilon within about a week, with epsilon anticipated to be weakly constrained."
+  },
+  {
+   "title": "Jonas's committee-uncertainty slides",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 44,
+   "detail": "Jonas will present his committee disagreement analysis, biggest for calcium–chlorine configurations, next week."
+  }
+ ],
+ "summary": "At the weekly meeting on 3 November, Filip's MgCl2 extension of the CaCl2 pipeline started on the newly installed 48 GB GPUs, sixteen 200 ns replicas mirroring Me's setup, with the caveat that Mg2+ water exchange is microsecond-slow so contact pairing may be rare in the window; Me will adapt the analysis scripts by Thursday. Lenka showed the order-parameter comparison: scaled-charge calcium agrees with Petra's NMR within about 0.02 while full charges overshoot, and one full-charge POPC replica drifted, so Tomáš asked Me to restart it from the checkpoint with about fifty extra nanoseconds. Ana's Gaussian-process emulator passed leave-one-out validation with errors at the level of run-to-run scatter, clearing the way for the first MCMC posterior on sigma and epsilon next week, with Me offering a throttled Slurm array template. The Supervisor reminded everyone that the paper goes out on 23 November, with all figures final by Wednesday the 18th, and Jonas reported his committee-based MLP training running overnight on the new server with disagreement largest for calcium–chlorine configurations.",
+ "id": "2026-11-03-1000",
+ "title": "Group meeting: GPUs, MgCl2 and the paper deadline",
+ "kind": "group",
+ "threads": [
+  "gpu",
+  "paper",
+  "bayes",
+  "cacl2"
+ ],
+ "participants": [
+  "Ana",
+  "Filip",
+  "Jonas",
+  "Lenka",
+  "Me",
+  "Radek",
+  "Supervisor",
+  "Tomáš"
+ ],
+ "related": [
+  "2026-10-28-1100",
+  "2026-10-29-1400",
+  "2026-11-02-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:43:31"
+}

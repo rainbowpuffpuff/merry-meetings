@@ -1,0 +1,259 @@
+{
+ "lines": [
+  {
+   "speaker": "Tomáš",
+   "text": "Okay, so, good afternoon everyone. Um, before we start, did anyone else fight with the coffee machine on the third floor? It ate my coin again."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It ate two of mine on Friday. I've given up, I bring a thermos now."
+  },
+  {
+   "speaker": "Ana",
+   "text": "At least the weather is nice for once. I walked here from the tram and didn't freeze."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Enjoy it while it lasts. Alright, Tomáš, journal club. The floor is yours."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks. So today I want to present a paper on calcium binding to phosphatidylserine-containing membranes, combining simulations and experiments. It's quite close to what I do, so, um, I'll try to be critical about it."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The setup is molecular dynamics of POPC membranes with twenty percent POPS, so similar to my four-to-one mixture, and calcium chloride added at different concentrations. On the experimental side they had binding measurements and some spectroscopic data."
+  },
+  {
+   "speaker": "Me",
+   "text": "Can I stop you already? What exactly is POPS again, in one sentence? I keep mixing up the lipid names."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Phosphatidylserine. It's a lipid with a net negative headgroup, because of a carboxylate group. POPC is the neutral, zwitterionic one. That's why calcium likes the POPS."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right. So the main finding is that calcium binds strongly, and they claim it forms these bridging structures, one calcium connecting two serine headgroups, or a serine and a phosphate. And this bridging drives clustering of the charged lipids."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "They compute a binding constant from the simulations, and on the experimental side they get something comparable, I mean within a factor of two, which they present as good agreement."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, a chemistry-free question. A binding constant usually means molecule A binds molecule B, one to one. But the membrane is a surface, right? There's no fixed number of binding sites. What does a binding constant even mean here?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good question, actually. Um. So they define it per lipid, effectively. They take the number of bound calciums per, per unit area of membrane, and relate it to the bulk concentration far from the bilayer, and fit something like a Langmuir isotherm with a fixed number of sites."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Which is already an approximation, because calcium bridging means one ion occupies two lipids, so the stoichiometry isn't one to one. The Langmuir picture can be quite misleading for that."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, they discuss that a bit. And they also did a binding free energy, um, a PMF for pulling a calcium from bulk to the membrane surface. The well is about, I don't remember exactly, something like minus thirty kJ/mol."
+  },
+  {
+   "speaker": "Me",
+   "text": "Thirty kJ/mol, that's roughly twelve kT at room temperature, so a pretty deep well. How long were these simulations? Because if the binding is that strong, you need long runs to see it equilibrate."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "So that was one of my criticisms. I think they had, um, it was around one microsecond per concentration, but only one or two runs per condition. For strong binding and slow exchange, that's on the edge."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the other thing, which I checked carefully, is the force field. They used full charges for calcium, no electronic continuum correction. So my guess is the overbinding is substantial."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly. Their binding constant is probably an upper bound. With full charges, calcium sits basically glued to the carboxylates, we've all seen this. And they compare to experiment, which is real, so the agreement within a factor of two might actually be luck, offsetting errors."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "This is exactly the scaled-charge story. The electronic continuum correction scales the ion charges by roughly nought point seven five, that's one over the square root of the electronic dielectric constant, and it adds the electronic polarization of water in a mean-field way."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "A non-polarizable model with full charges overestimates ion pairing in bulk and overestimates binding at charged membranes. The paper's agreement with experiment doesn't prove their model is right, it's the right physics being probed but likely the wrong magnitude."
+  },
+  {
+   "speaker": "Ana",
+   "text": "How did they estimate their uncertainties? Because if they have one or two runs per concentration, there's no replica spread. Did they at least do block averaging?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "They split each trajectory into blocks and used the block-to-block spread, so a block-averaged error bar. That's better than nothing, but if binding is slow, the blocks are correlated and the error bar is too small."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yeah, that's my worry. With Bayesian fitting I've learned the hard way, if the data are correlated, your uncertainty is fiction. A single long run tells you about one trajectory, not about the distribution."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can relate to that from the CaCl2 runs. I've got four replicas per condition, and even with two hundred nanoseconds each, the fraction of contact pairs still moves between replicas. The standard error over replicas is honestly bigger than any block estimate within one run."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How much bigger, roughly?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Um, I'd have to check, but I remember the contact pair fraction at two mol/kg with full charges, the replicas disagree by, I don't know, maybe a few percent absolute. The clustering makes it worse, you get one aggregate forming in one run and not another."
+  },
+  {
+   "speaker": "Ana",
+   "text": "So how many runs do you think the paper would need to be convincing?"
+  },
+  {
+   "speaker": "Me",
+   "text": "For strong binding I'd want at least four independent replicas, like Tomáš has, and a convergence check on something like the bound-ion count per leaflet over time. If that hasn't plateaued, the binding constant is noise."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's a fair point. In my own runs I do see the bound calcium per lipid still drifting a bit in the first fifty nanoseconds or so, so I always discard that part."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And one more thing about the experiment side. They compare to a binding constant, but the measurement technique matters. If it's calorimetry, the fit assumes a model, enthalpy, stoichiometry, all at once, and the uncertainty on the binding constant is often larger than people admit."
+  },
+  {
+   "speaker": "Ana",
+   "text": "This is why I like the direct approach: compare an observable, not a fitted constant. Like what we're doing with Petra's order parameters, that's a model-free signal of bound charge."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Exactly, the electrometer. The alpha and beta headgroup order parameters of phosphatidylcholine respond roughly linearly to bound charge, so you measure binding directly, no isotherm model needed."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Which is what I want to do with my POPC and four-to-one POPC/POPS systems, compare the change in S_CH with the bound calcium per lipid from the simulations. Petra's data from the call in September will anchor it."
+  },
+  {
+   "speaker": "Me",
+   "text": "By the way, the comparison plots from that call are coming along. I've got the CSV parser working and the plot with millimolar on the x-axis, dimensionless S_CH on the y-axis. I still owe you the block-averaging check, I'll finish that this week."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would be great. And the box-dimension readout too, because Petra asked whether the bulk concentration we quote actually matches hers."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, the density far from the membrane, I remember. I'll add that readout to the script tonight, it's just a small change to the analysis package, and I'll send you the updated figures."
+  },
+  {
+   "speaker": "Ana",
+   "text": "While we're at it, how are the GPUs? Is the queue still terrible?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Still about a day, day and a half for GPU jobs. The new ones aren't here yet, so we're all squeezing the same nodes. Tomáš's replicas, my runs, Ana's job arrays, everyone's waiting."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Tell me about it. My sixty-simulation rounds are throttled to twenty at a time, which is fine, but each round takes forever when the queue is like this."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Alright, let's wrap up. Tomáš, thanks, good critical presentation. So take-home: the paper shows the physics, calcium bridging serines, but full charges mean overbinding and the error bars are probably too optimistic."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "For your comparison, replica counts and convergence checks matter. Me will finish the plots with the block-averaging and the concentration readouts. Anything else? No? Okay, thanks everyone."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks, all. I have to run, I have a submission window for the cluster before five."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and introduction",
+   "at": 0,
+   "detail": "Coffee machine complaints and weather, then Tomáš introduces the paper on calcium binding to PS-containing membranes."
+  },
+  {
+   "title": "Paper findings and binding constants",
+   "at": 6,
+   "detail": "Calcium bridging of POPS headgroups, a Langmuir-style binding constant, and a deep PMF well, with Me asking what a binding constant means for a surface."
+  },
+  {
+   "title": "Full charges overbind",
+   "at": 16,
+   "detail": "Lenka notes the paper uses full-charge calcium and likely overbinds; the Supervisor connects it to the scaled-charge ECC story."
+  },
+  {
+   "title": "Uncertainties and single runs",
+   "at": 21,
+   "detail": "Ana probes the error estimation; discussion of block averaging, correlated data, replica spread, and the value of model-free observables like order parameters."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Finish block-averaging convergence check for Petra comparison",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Me promised to complete the block-averaging convergence check on the order parameter comparison this week."
+  },
+  {
+   "title": "Add box-dimension and bulk concentration readout",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me promised to add the density-far-from-membrane concentration readout to the analysis script tonight and send updated figures to Tomáš."
+  },
+  {
+   "title": "Send updated comparison plots with mM axis",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Me has the CSV parser and millimolar-axis plot working and will send updated figures to Tomáš."
+  },
+  {
+   "title": "How many replicas are needed for convincing binding constants",
+   "kind": "open",
+   "owner": "",
+   "at": 26,
+   "detail": "The group discussed but did not fix a standard for how many replicas and how much equilibration a binding study requires."
+  },
+  {
+   "title": "Compare simulated S_CH changes against bound calcium per lipid",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 31,
+   "detail": "Tomáš plans to compare changes in headgroup order parameters with bound calcium per lipid, anchored by Petra's NMR data."
+  },
+  {
+   "title": "Paper uses full charges and likely overbinds",
+   "kind": "decided",
+   "owner": "",
+   "at": 18,
+   "detail": "The group concluded the paper's full-charge model probably overestimates binding and its agreement with experiment may be fortuitous."
+  }
+ ],
+ "summary": "At the 5 October journal club Tomáš presented a simulation-plus-experiment paper on calcium binding to POPC membranes with 20% POPS, covering calcium bridging of serine headgroups, a Langmuir-style binding constant, and a PMF well of roughly minus thirty kJ/mol. Me asked what a binding constant means for a surface and pointed out that a twelve-kT well requires long runs; the paper had only one or two microsecond-scale trajectories per condition. Lenka and the Supervisor argued the full-charge calcium model likely overbinds, connecting it to the scaled-charge ECC story. Ana probed the uncertainty estimation, leading to discussion of block averaging, correlated data, and Me's experience with replica spread in the CaCl2 runs. The group endorsed model-free observables, like Petra's headgroup order parameters as an electrometer, for Tomáš's comparison. Me promised to finish the block-averaging check this week and to add the box-dimension and bulk concentration readout to the analysis script tonight; the GPU queue remains about a day and the new GPUs have not arrived.",
+ "id": "2026-10-05-1330",
+ "title": "Journal club: calcium and phosphatidylserine membranes",
+ "kind": "journal_club",
+ "threads": [
+  "ecc",
+  "nmr"
+ ],
+ "participants": [
+  "Tomáš",
+  "Supervisor",
+  "Lenka",
+  "Ana",
+  "Me"
+ ],
+ "related": [
+  "2026-09-17-1400",
+  "2026-09-23-1600"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:13:19"
+}

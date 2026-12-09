@@ -1,0 +1,218 @@
+{
+ "lines": [
+  {
+   "speaker": "Lenka",
+   "text": "Oh good, you're here. The coffee machine ate my coin again, by the way. Do you have a minute?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Always. It only does tea at this point anyway, I think. What's up?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I wanted to ask about your calcium chloride runs. How many are actually finished now?"
+  },
+  {
+   "speaker": "Me",
+   "text": "So of the 48 total, I've got 32 done. The first sixteen, the 0.5 mol/kg ones, went in on the eighth of September, and the rest have been trickling through the queue."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Right, the queue. And each one is 200 nanoseconds? Is that enough for ion pairing, do you think?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the question, isn't it. Let me show you something, I have the plots on my laptop."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Go on then."
+  },
+  {
+   "speaker": "Me",
+   "text": "So this is the contact-pair fraction, the fraction of calcium ions that have a chloride within, um, the first minimum of the radial distribution function. The black line is the running average over time, and these blocks are 20-nanosecond block averages."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Okay. And the axis is in nanoseconds here, yes?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, time in nanoseconds on the x-axis and the fraction, dimensionless, on the y. I learned my lesson about axes, believe me."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "[laughs] Yes, I remember the 2.7-nanometre peak. So the block averages, they wobble a bit at the start and then settle?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Mostly. At 0.5 mol/kg they settle after about 50 nanoseconds and then just fluctuate around a mean. But I don't actually know what chemists mean exactly by 'converged' — is there a rule, or is it a judgement call?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It's a judgement call, but the honest version is: different observables converge at different speeds."
+  },
+  {
+   "speaker": "Me",
+   "text": "Meaning what, in practice?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "So something local, like a radial distribution function or a coordination number, averages out quickly, because a calcium ion sees many waters and many chlorides in a short time. But a count of how many contact pairs exist, or anything that depends on ions finding each other and staying together, that's slower, because it's a rare-event thing."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, okay, so the pair fraction is actually one of the slow ones. That's slightly annoying, since it's kind of my headline number."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It is, so show it with error bars and block averages, and don't oversell it. The other thing I'd check is the 2 mol/kg runs for clustering."
+  },
+  {
+   "speaker": "Me",
+   "text": "Clustering meaning calcium-chloride lumps forming, not a clustering algorithm?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, physical clusters, aggregates. In concentrated solutions you can get little ion clumps that live a long time, and if one forms in your box, the contact-pair fraction jumps and stays high, and 200 nanoseconds may not be enough to average over that."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's a good point. I did see something like that at the full-charge 2 mol/kg — the last 40 nanoseconds of one replica sit noticeably above the others."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Then definitely look at those runs separately. And how many independent replicas do you have per condition, four?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Four per condition, so three concentrations times four charge scalings times four replicas, and the error bars are standard errors across those four. Which with n equals four is, um, honest but not luxurious."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It's fine, it's what everyone does. Just don't call the error bars 'the error' in the paper, call them the standard error over four replicas."
+  },
+  {
+   "speaker": "Me",
+   "text": "Noted. And with the storage outage on the twenty-fourth, twelve runs got restarted from checkpoints, so some of them have a restart seam — I should check the block averages don't hide anything there either."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good. What I'd suggest is making block averages part of the standard report for every observable, not just the pair fraction. Then a reader can judge convergence themselves."
+  },
+  {
+   "speaker": "Me",
+   "text": "That I can do. I'll add block-average panels to every analysis report the pipeline spits out — the g of r's, the coordination numbers, the PMF, all of it. I'll push it tonight or over the weekend."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Perfect. And the PMF, that's minus kT times the natural log of g of r, yes? At room temperature kT is about 2.5 kilojoules per mole."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, 2.48 at 298 Kelvin, so the contact peak in g of r around 0.27 nanometres maps to a well of — I'll put both on the same plot with clearly labelled axes so nobody has to do the conversion in their head."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "You've learned your lesson. [laughs] Right, I should run, Petra emailed about the NMR titration and I want to answer before the weekend. Thanks for the plots!"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure. I'll send you the block-average figure once it's in the report so you can see the 2 mol/kg story yourself."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, do. Good luck with the queue!"
+  },
+  {
+   "speaker": "Me",
+   "text": "Thanks. Enjoy what's left of the coffee machine's goodwill."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "[laughs] It's decaf at this hour anyway."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and status of the CaCl2 runs",
+   "at": 0,
+   "detail": "Lenka catches Me by the coffee machine and asks how many of the 48 simulations are done (32) and whether 200 ns is enough."
+  },
+  {
+   "title": "Block averages of the contact-pair fraction",
+   "at": 6,
+   "detail": "Me shows block averages and asks what chemists mean by converged."
+  },
+  {
+   "title": "Convergence depends on the observable",
+   "at": 10,
+   "detail": "Lenka explains local observables converge fast but pair fractions are slow, and asks to check 2 mol/kg for clustering."
+  },
+  {
+   "title": "Promise and wrap-up",
+   "at": 22,
+   "detail": "Me promises block-average panels in every analysis report and will send Lenka the figure."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Add block-average panels to every analysis report",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 23,
+   "detail": "Me will add block-average panels for g(r), coordination numbers and PMF to all pipeline reports, to be pushed over the weekend."
+  },
+  {
+   "title": "Inspect 2 mol/kg full-charge runs for clustering",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me will look separately at the full-charge 2 mol/kg replicas, where one replica sits high in the last 40 ns, for physical ion clusters."
+  },
+  {
+   "title": "Check block averages across restart seams",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Me will verify that the twelve runs restarted from checkpoints after the storage outage show no artefacts in their block averages."
+  },
+  {
+   "title": "Send Lenka the block-average figure",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me will send Lenka the block-average figure for the contact-pair fraction once it is in the report."
+  },
+  {
+   "title": "Is 200 ns enough for the contact-pair fraction?",
+   "kind": "open",
+   "owner": "",
+   "at": 2,
+   "detail": "Whether 200 ns suffices depends on the observable and on clustering at high concentration; the question stays open pending the cluster check."
+  },
+  {
+   "title": "Report error bars as standard error over four replicas",
+   "kind": "decided",
+   "owner": "",
+   "at": 20,
+   "detail": "Error bars will be labelled as the standard error over four replicas, not 'the error'."
+  }
+ ],
+ "summary": "A short corridor chat on Friday 2 October about whether 200 ns is enough for the CaCl2 ion-pairing study. Of the 48 planned 200 ns runs (3 concentrations x 4 charge scalings x 4 replicas), 32 are finished; twelve were restarted from GROMACS checkpoints after the 24 September storage outage. Me shows 20 ns block averages of the contact-pair fraction and asks what 'converged' means; Lenka explains that local observables like g(r) converge quickly while pair fractions and clustering are slower, and asks Me to check the 2 mol/kg full-charge runs for long-lived ion clusters, where one replica already sits high over the last 40 ns. Me promises to add block-average panels to every pipeline analysis report, to check the restarted runs for restart artefacts, and to send Lenka the figure; error bars stay defined as standard errors over the four replicas.",
+ "id": "2026-10-02-1500",
+ "title": "Corridor chat: is 200 ns enough?",
+ "kind": "corridor",
+ "threads": [
+  "cacl2"
+ ],
+ "participants": [
+  "Lenka",
+  "Me"
+ ],
+ "related": [
+  "2026-10-01-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:18:59"
+}

@@ -1,0 +1,209 @@
+{
+ "lines": [
+  {
+   "speaker": "Radek",
+   "text": "Morning. Don't touch the coffee machine, it ate my coin and gave nothing back. Again."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Morning. Um, before anyone else gets here, I think I owe you an apology, Radek."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Let me guess. Six hundred jobs?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes. I submitted the whole array at once yesterday afternoon. I didn't think about, I mean, I just clicked submit."
+  },
+  {
+   "speaker": "Me",
+   "text": "I saw the queue this morning. It was basically all your job names, as far as the eye could see."
+  },
+  {
+   "speaker": "Radek",
+   "text": "For about an hour nothing else in the group started. Jonas's overnight training jobs, Tomáš's membrane runs, everything sat pending behind her wall of jobs."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Oh no. I'm really sorry, I just, the emulator round was ready and I sent all of it."
+  },
+  {
+   "speaker": "Radek",
+   "text": "How the scheduler sees it: six hundred pending jobs with the same submit time and the same priority. Fairshare alone can't fix that. Everything else with lower priority starves."
+  },
+  {
+   "speaker": "Me",
+   "text": "So it's not even that they all ran, it's just that they all sat at the front of the queue?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Exactly. Some ran, most waited, but they pushed everyone's pending jobs behind them. It's the starvation problem the throttle exists for."
+  },
+  {
+   "speaker": "Radek",
+   "text": "The fix is easy. In the array directive you write --array=1-600%20. The percent twenty means at most twenty running at once, the rest wait their turn politely."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Twenty at the same time? That's, that would have been enough for me anyway, the rounds only need about sixty simulations and they're short."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll add the %20 to the job-array template tonight so nobody can submit an unthrottled array by accident. Ana, how long does one of your short runs actually take?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "On one GPU, about two hours each, and I need the densities and osmotic coefficients, so the whole round is a day or two of wall time."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Twenty concurrent is reasonable for her. Me, for the template, what's reasonable across the whole group? I'd say ten to twenty for big arrays, depending on the run length."
+  },
+  {
+   "speaker": "Me",
+   "text": "Makes sense. And I can put a comment in the header with the fair-use rule, two GPUs per person during working hours, so it's right there where people write their submits."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. And stage the input to node-local scratch, copy results back at the end, you know the drill. Six hundred jobs all writing trajectories to project space at once is my next nightmare."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Sorry, quick question, Me. When you say stage to scratch, in the template, is that already in there or do I write that myself?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It's in there, the sbatch script copies the input files to scratch at the start and copies the outputs back with a trap. I'll double-check your submission script tonight anyway, send it to me."
+  },
+  {
+   "speaker": "Ana",
+   "text": "I will, thank you. Um, one more thing, for the osmotic coefficient analysis, the semipermeable walls one, you did the plotting for that before, right? What units were on the axis?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Osmotic coefficient itself is dimensionless, and the distance along the box axis is in nanometres, GROMACS units. The wall positions I read from the flat-bottom potential section of the mdp file."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Right, so I just need to make sure my figure says nm and not angstrom, like the, what was it, the bug with the Ca-Cl peak?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, exactly that bug. MDAnalysis gives you angstrom and matplotlib happily labels it whatever you tell it. I'll add a units check to the plotting script so it errors out if the axis says nm but the data is in angstrom."
+  },
+  {
+   "speaker": "Radek",
+   "text": "On that note, my bicycle got a flat tyre in the rain on Wednesday, so I'm in a mood this week in general, and six hundred jobs did not improve it."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Oh no, in this weather? At least it wasn't snowing yet."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yet. It's coming, I can feel it in my knee. Anyway, if the queue looks reasonable by Monday I'll forget the whole thing."
+  },
+  {
+   "speaker": "Ana",
+   "text": "The runs from the first batch that did start are fine, so I don't need to resubmit. From now on, twenty at a time, I promise."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, I'll do the template, the units check, and have a look at your script tonight. And I'll send you the sacct command so you can check your own GPU hours before you submit the next round."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Perfect. Thanks, both of you. And sorry again, Radek."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Just remember the queue is a shared apartment, not your personal one. Now someone kick the coffee machine before the ten o'clock people arrive."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk",
+   "at": 0,
+   "detail": "Radek grumbles about the broken coffee machine and later mentions his flat bicycle tyre in the rain."
+  },
+  {
+   "title": "The 600-job incident",
+   "at": 3,
+   "detail": "Ana's unthrottled 600-job array clogged the queue for about an hour, starving everyone else's pending jobs."
+  },
+  {
+   "title": "Throttling fix",
+   "at": 10,
+   "detail": "Radek explains the scheduler's view and prescribes --array=1-600%20, with twenty concurrent jobs agreed as reasonable."
+  },
+  {
+   "title": "Template and units",
+   "at": 15,
+   "detail": "Me promises template updates, scratch staging, and a units check on plotting after Ana asks about axis units."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Add %20 throttle to job-array template",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 11,
+   "detail": "Me will add the %20 concurrency throttle to the Slurm job-array template tonight."
+  },
+  {
+   "title": "Review Ana's submission script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Ana will send her submission script and Me will check the scratch staging and copy-back logic."
+  },
+  {
+   "title": "Add units check to plotting script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me will make the plotting script fail if axis labels say nm while data is in angstrom."
+  },
+  {
+   "title": "Throttle future arrays to twenty",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 24,
+   "detail": "Ana commits to submitting future emulator rounds with at most twenty concurrent array jobs."
+  },
+  {
+   "title": "Send sacct command for GPU-hour checks",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me will send Ana the sacct command so she can check her GPU hours before submitting."
+  },
+  {
+   "title": "Reasonable concurrent-job count for template",
+   "kind": "decided",
+   "owner": "",
+   "at": 13,
+   "detail": "Agreed that ten to twenty concurrent jobs is reasonable for large arrays, twenty for Ana's short runs."
+  }
+ ],
+ "summary": "Friday corridor chat by the coffee machine: Ana submitted a 600-job Slurm array at once, clogging the queue and starving everyone else's jobs for about an hour. Radek explains how the scheduler treats 600 same-priority pending jobs and prescribes --array=1-600%20 throttling; twenty concurrent jobs is agreed as reasonable, and Ana apologises and commits to it. Me promises to add the %20 throttle and a fair-use comment to the job-array template tonight, review Ana's submission script (including node-local scratch staging), add a units check to the plotting script after a discussion of nm versus angstrom axes, and send Ana the sacct command for GPU-hour checks. Radek's flat bicycle tyre in the rain provides the small talk, and the coffee machine is broken as usual.",
+ "id": "2026-11-13-1000",
+ "title": "Corridor chat with Radek and Ana: 600 jobs at once",
+ "kind": "corridor",
+ "threads": [
+  "cluster",
+  "bayes"
+ ],
+ "participants": [
+  "Ana",
+  "Me",
+  "Radek"
+ ],
+ "related": [
+  "2026-11-02-1000",
+  "2026-11-10-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:42:57"
+}

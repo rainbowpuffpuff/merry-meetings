@@ -1,0 +1,238 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Thank you, Mateo, that was a very clear talk. Maybe I can open with a practical question: how much more expensive are these Drude models compared to, say, just scaling the charges, like the electronic continuum correction people do?"
+  },
+  {
+   "speaker": "Mateo",
+   "text": "Roughly a factor of three to five versus the same non-polarizable model. You add a Drude particle on each polarizable atom and you have to integrate them, and typically you drop to a 1 femtosecond time step."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And does that extra cost pay off for something like calcium binding to a membrane? Because our experience with scaled charges is that they already fix the overbinding reasonably well."
+  },
+  {
+   "speaker": "Mateo",
+   "text": "For a monovalent salt in bulk water, honestly, scaled charges get you surprisingly far. The polarizable model earns its keep when the environment changes a lot, so binding to a negatively charged surface, or an interface, where the local dielectric response is what's doing the work."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That's exactly our case, calcium on phosphatidylserine headgroups. So it might be worth a small comparison system."
+  },
+  {
+   "speaker": "Me",
+   "text": "Can I ask a practical one? You mentioned the 1 femtosecond time step. Is that just because of the Drude springs, or is it also the constraint setup?"
+  },
+  {
+   "speaker": "Mateo",
+   "text": "Mostly the springs. The Drude particles are light, so if you take a bigger step they start oscillating and you get heating in the Drude subsystem."
+  },
+  {
+   "speaker": "Me",
+   "text": "And you keep them cold with a separate low-temperature thermostat, right? Is there a rule of thumb for how cold, like something in kelvin?"
+  },
+  {
+   "speaker": "Mateo",
+   "text": "Yes, a cold thermostat, typically around 1 kelvin on the Drude degrees of freedom. The atoms themselves sit at room temperature; only the springs are frozen, effectively."
+  },
+  {
+   "speaker": "Me",
+   "text": "OK, that makes sense. So the same box would just be maybe four times more GPU-hours for us. I can estimate that on the cluster if anyone wants numbers."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I wanted to ask about validation. Did anyone compare these polarizable models against membrane order parameters? We work a lot with the headgroup alpha and beta carbons of POPC, the so-called electrometer."
+  },
+  {
+   "speaker": "Mateo",
+   "text": "There is some work on lipid bilayers with polarizable models, including Drude variants. The headgroups are actually one of the harder tests, because the choline and phosphate region is very heterogeneous."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Because that's the thing, the alpha and beta order parameters respond to bound charge, so if your model binds calcium differently, you see it directly in the NMR splittings. We have experimental data with uncertainties around plus or minus 0.02."
+  },
+  {
+   "speaker": "Mateo",
+   "text": "Then you're in a good position, because that's a very sensitive observable. I'd expect the full-charge models to overshoot the response and the polarizable ones to be closer, though I don't want to promise numbers from memory."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That's consistent with what we see with scaled charges at least. The sign issue is always annoying though, NMR gives us only magnitudes for those splittings."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, quick question, when you say the alpha and beta carbons, um, are those just two specific carbons in the headgroup, or is it like a whole choline fragment?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Two specific ones, the carbons next to the phosphate and next to the nitrogen in the choline. They tilt differently when charge binds, so together they triangulate the bound charge."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah OK. And in our plots we show the change in S_CH, dimensionless, right, not the splitting itself? I keep mixing the units there."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The splitting is in kilohertz and proportional to the order parameter, so we convert. On the plot axis it's just S_CH, dimensionless, minus 0.02 error bars. I'll send you the conversion we agreed on with Petra's data."
+  },
+  {
+   "speaker": "Me",
+   "text": "Thanks, and I'll add it to the comparison script tonight so the axis is definitely dimensionless."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So, I have to ask the awkward question. Machine-learned potentials, message-passing networks trained on DFT, do you think they'll just replace all of this? I mean, why mess around with springs on charges if the network learns polarization from data?"
+  },
+  {
+   "speaker": "Mateo",
+   "text": "[laughs] You're asking the wrong person if you want a diplomatic answer, but I'll try. I think they're complementary, at least for the next few years."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "The cutoff problem is what bothers me. My networks have a local cutoff of maybe 5 or 6 angstroms, so long-range electrostatics is just, gone, unless you bolt something on top."
+  },
+  {
+   "speaker": "Mateo",
+   "text": "Exactly, and that's where Drude models are honest. You also have the Thole screening, which dampens the short-range charge-induced-dipole interaction so you don't get the polarization catastrophe."
+  },
+  {
+   "speaker": "Me",
+   "text": "What's the polarization catastrophe exactly? Sounds dramatic."
+  },
+  {
+   "speaker": "Mateo",
+   "text": "Two induced dipoles too close together polarize each other more and more, the induction doesn't converge, and the energy runs away. Thole screening smears the charges a bit so the interaction is finite at short distance."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so a bit like why you can't just put point charges on top of each other. OK."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "But a network could in principle learn that short-range damping, no? It sees the DFT forces, which are finite."
+  },
+  {
+   "speaker": "Mateo",
+   "text": "It can, and people do train on data with, um, converged DFT. But then you pay maybe a hundredfold over a classical force field, and your committee of models tells you where it's uncertain, not where it's wrong."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Fair. The committee part is true, we see that too, the spread grows in places the training set never visited."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So maybe the lesson for us is: scaled charges as the workhorse, one small polarizable test system if we want the reference, and keep an eye on the learned potentials."
+  },
+  {
+   "speaker": "Mateo",
+   "text": "That's how I'd do it in your position. And for divalent ions specifically, I would not trust a purely local model near a membrane without checking against something."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "We could ask Petra whether she has NMR data at a concentration where the full-charge and scaled-charge predictions really separate. That would be the cleanest test."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good idea. Mateo, thank you again, and thanks everyone for the questions. Jonas, don't scare the speaker away from classical models entirely."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "[laughs] No promises. Me, if you do that GPU-hour estimate, I'd like to see it, I'm curious how it compares to my network runs."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, I'll put the numbers together this week, it's just sacct plus a scaling guess for the smaller time step."
+  },
+  {
+   "speaker": "Mateo",
+   "text": "Happy to share parameter files and setup notes if you go ahead with the test system. Enjoy the rest of your stay in Prague."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Cost of polarization",
+   "at": 0,
+   "detail": "The Supervisor asks about the cost and benefit of Drude models versus scaled charges for calcium binding to membranes."
+  },
+  {
+   "title": "Time step and Drude stability",
+   "at": 5,
+   "detail": "Me asks about the 1 fs time step and the cold low-temperature thermostat on the Drude particles."
+  },
+  {
+   "title": "Validation against membrane NMR",
+   "at": 11,
+   "detail": "Lenka asks about validation against POPC headgroup order parameters and the electrometer idea."
+  },
+  {
+   "title": "ML potentials versus polarizable models",
+   "at": 20,
+   "detail": "Jonas asks whether machine-learned potentials will replace polarizable models; Thole screening and the polarization catastrophe come up."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Estimate GPU hours for a Drude test",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 10,
+   "detail": "Me will use sacct plus a scaling estimate to work out the cost of a small polarizable test system and share it with Jonas."
+  },
+  {
+   "title": "Send dimensionless S_CH axis update",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 19,
+   "detail": "Me will update the comparison script tonight so the order-parameter axis is dimensionless S_CH."
+  },
+  {
+   "title": "Send splitting-to-order-parameter conversion",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 18,
+   "detail": "Lenka will send Me the conversion used with Petra's NMR splittings and order parameters."
+  },
+  {
+   "title": "Check Petra's NMR for a discriminating concentration",
+   "kind": "open",
+   "owner": "Lenka",
+   "at": 30,
+   "detail": "It is unresolved whether Petra has NMR data at a concentration where full-charge and scaled-charge predictions clearly separate."
+  },
+  {
+   "title": "Small polarizable test system",
+   "kind": "decided",
+   "owner": "Supervisor",
+   "at": 29,
+   "detail": "The group decides on scaled charges as the workhorse with one small Drude test system as a reference."
+  },
+  {
+   "title": "Share Drude parameter files",
+   "kind": "others",
+   "owner": "Mateo",
+   "at": 34,
+   "detail": "Mateo offers to share parameter files and setup notes if the group sets up the test system."
+  }
+ ],
+ "summary": "After Mateo's seminar on Drude polarizable models, the group discussed the three-to-fivefold cost and the 1 fs time step with a cold about 1 K thermostat on the Drude particles. Mateo argued polarizable models matter most in heterogeneous environments like calcium binding to charged membranes, while scaled charges suffice for bulk monovalent salts. Lenka raised validation against POPC headgroup alpha and beta order parameters, the electrometer, with NMR uncertainties of about plus or minus 0.02, and explained to Me that alpha and beta are two specific headgroup carbons. Jonas asked whether machine-learned potentials with their 5-6 angstrom cutoffs would replace polarizable models; Mateo answered diplomatically, and Thole screening against the polarization catastrophe was explained. Me promised to fix the plot axis to dimensionless S_CH tonight and to estimate GPU hours for a small Drude test system; the group decided on scaled charges as the workhorse plus one polarizable reference system, and Lenka will check with Petra for a discriminating NMR concentration.",
+ "id": "2026-09-23-1600",
+ "title": "Seminar Q&A: polarizable Drude models for ions",
+ "kind": "seminar",
+ "threads": [
+  "seminar",
+  "ecc"
+ ],
+ "participants": [
+  "Mateo",
+  "Supervisor",
+  "Lenka",
+  "Jonas",
+  "Me"
+ ],
+ "related": [
+  "2026-09-17-1400"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:11:52"
+}

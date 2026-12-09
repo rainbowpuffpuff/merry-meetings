@@ -1,0 +1,274 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Hi Petra, can you hear me okay? The connection in the seminar room is terrible today, so I joined from my desk."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Loud and clear. Hi everyone. Sorry I can't be there in person, the tram works are a nightmare this week."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "No problem, we're used to it. So, Petra, you said you have new titration data for us?"
+  },
+  {
+   "speaker": "Petra",
+   "text": "Yes! I finished the CaCl2 titrations on pure POPC and on the POPC/POPS four-to-one mixture. Deuterium NMR on the headgroups, so alpha and beta deuterons, up to about 1 mol per kilogram calcium chloride."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's great, that's exactly the range we simulated. What did you see?"
+  },
+  {
+   "speaker": "Petra",
+   "text": "So on pure POPC, adding calcium the beta splitting goes up and the alpha splitting goes down, the usual electrometer response. In the POPS mixture the shifts are bigger and the response is less linear, it seems to saturate above roughly half a mol per kilogram."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Saturation would be consistent with the binding sites filling up. Did you measure the pure POPC in the same buffer, so we can subtract?"
+  },
+  {
+   "speaker": "Petra",
+   "text": "Same buffer, same temperature, 298 kelvin. The relative changes should be quite clean, I'd say plus minus 0.02 on the order parameter, as usual for us."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, can I ask a dumb question? You keep saying quadrupolar splitting. What actually is that, and how does it become an order parameter?"
+  },
+  {
+   "speaker": "Petra",
+   "text": "Not dumb at all. The deuterium nucleus has a quadrupole moment, and the C-D bond couples to the electric field gradient, which splits the NMR line. The splitting is proportional to the order parameter of that C-D bond."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the order parameter itself is an average over orientations, three cos squared theta minus one, divided by two, where theta is the angle between the C-D bond and the membrane normal."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so it's like an angular average, and the splitting is just your experimental handle on it. Got it."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Exactly. One caveat: NMR gives you the magnitude, not the sign. The acyl-chain values are negative, so people plot minus S, but for the headgroup alpha and beta we mostly track changes."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the alpha carbon is negative and the beta positive, which is why they move in opposite directions when cations bind."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right, so now the comparison. I ran the same systems, POPC and the four-to-one POPC/POPS mixture, 128 lipids, with full-charge calcium and with the scaled-charge, ECC version, charges multiplied by 0.75."
+  },
+  {
+   "speaker": "Me",
+   "text": "And the runs are the ones we set up the counting for. Bound calcium within 0.35 nm of a carboxylate or phosphate oxygen, per lipid, per leaflet, with 50-nanosecond block averages."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, the counting script Me wrote works nicely. So, the punchline: with scaled charges the beta-carbon order parameter change follows Petra's titration quite well. With full charges the change is way too big, almost double the experimental shift."
+  },
+  {
+   "speaker": "Petra",
+   "text": "That's very encouraging. And the alpha carbon?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The alpha is the stubborn one. It moves in the right direction but less than in your data, especially in the mixture. We're still chasing convergence on that."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the run from last week, the one I'm redoing longer. The calcium density near the phosphates was still drifting after 300 nanoseconds, so the block averages weren't stable."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "This is why I keep saying we need to see error bars on every point. How many replicas are behind each simulated point, Tomáš?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Two for most conditions, one for a couple of the pure POPC salt concentrations. I know, I know, we said we need a second replica there."
+  },
+  {
+   "speaker": "Petra",
+   "text": "How many simulations in total, and how long is each one? I should know that when people ask me about the modelling part."
+  },
+  {
+   "speaker": "Me",
+   "text": "So per system it's one 500-nanosecond production run per replica at the moment, most of them twice. In total across both membranes and both charge models it's, um, about sixteen trajectories, roughly 8 microseconds of sampling. Plus my bulk CaCl2 set, which is separate, 48 runs of 200 nanoseconds."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Eight microseconds total, that's substantial. And the error bars on your order-parameter changes?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Standard error over the 50-nanosecond blocks, and where we have two replicas, over replicas too. I can put the block count in the figure caption so it's explicit."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Please. And one thing for the axes, since I'll check: the order parameter is dimensionless, but if you plot bound calcium per lipid, say so explicitly, per lipid, not per leaflet or per POPS."
+  },
+  {
+   "speaker": "Me",
+   "text": "Noted, bound calcium per lipid on the x-axis, and I'll make sure the salt concentration axis says mol per kilogram, not molar, since that's what you use in the titrations."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Actually, Petra, in the mixture, do you want the bound calcium normalised per POPS lipid as well? Calcium bridges two serines sometimes."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Both would be nice if it's easy, per total lipid for the comparison with POPC, and per POPS as a supplementary axis."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It's easy, the script already splits it by lipid type. I'll rerun the counting on all trajectories this week and bring the table on Tuesday."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can extend the figure script tonight so it plots order-parameter change versus bound calcium per lipid with your uncertainty of plus minus 0.02 as a shaded band, Petra, and I'll add the per-POPS axis option."
+  },
+  {
+   "speaker": "Petra",
+   "text": "That would be perfect. Then I'd like these data in the paper, if that's the plan."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It is the plan. The paper goes out on the 23rd of November, Tomáš first author, so we'd fold your titration data in as the main experimental comparison."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Happy to be on it. I'll send the raw splittings as a table this week, with temperatures and concentrations, and you convert to order-parameter changes on your side?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, I'll do the conversion, we've done it the same way before. Send them in whatever units your spectrometer software spits out, I'll handle kilohertz to order parameter."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Good. One last question, the bulk concentration in your simulations. In the experiment I know exactly what I pipetted."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "We read it from the calcium density in the middle of the box, far from the membrane, since binding eats a chunk of what we put in."
+  },
+  {
+   "speaker": "Me",
+   "text": "I wrote that into the analysis already, mid-box density over the same 50-nanosecond blocks, so each point has its own effective bulk concentration. I'll match the plotting to that."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Great. Then send me the draft figures when they exist, I'd like to sanity-check the NMR side before it goes out."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "We will. Okay, I have to run to the instrument room. Thanks Petra, this was really useful."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Thanks everyone, bye!"
+  }
+ ],
+ "sections": [
+  {
+   "title": "Petra's new NMR data",
+   "at": 2,
+   "detail": "Petra presents new CaCl2 titration data for POPC and POPC/POPS 4:1 headgroup alpha and beta order parameters, with a saturating response in the mixture."
+  },
+  {
+   "title": "What is a quadrupolar splitting",
+   "at": 8,
+   "detail": "Me asks what a quadrupolar splitting is; Petra and Lenka explain the deuterium NMR measurement and how it maps to the orientational order parameter."
+  },
+  {
+   "title": "Scaled versus full charges",
+   "at": 14,
+   "detail": "Tomáš reports that scaled-charge calcium reproduces the beta-carbon trend while full charges overshoot, with the alpha carbon still problematic."
+  },
+  {
+   "title": "Simulation details and the paper",
+   "at": 21,
+   "detail": "Me answers questions about run counts and lengths, plot-axis conventions are fixed, and Petra's data are agreed to be included in the 23 November paper."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Extend figure script with NMR uncertainty band and per-POPS axis",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 29,
+   "detail": "Me promised to update the standalone figure script tonight to plot order-parameter change versus bound calcium per lipid with Petra's ±0.02 uncertainty and a per-POPS axis option."
+  },
+  {
+   "title": "Label axes explicitly",
+   "kind": "decided",
+   "owner": "",
+   "at": 26,
+   "detail": "Axes will state bound calcium per lipid explicitly and salt concentration in mol/kg, matching the experimental convention."
+  },
+  {
+   "title": "Petra sends raw splitting table",
+   "kind": "others",
+   "owner": "Petra",
+   "at": 32,
+   "detail": "Petra will send the raw quadrupolar splittings with temperatures and concentrations this week."
+  },
+  {
+   "title": "Convert splittings to order-parameter changes",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 33,
+   "detail": "Lenka will convert Petra's kilohertz splittings to order-parameter changes on the group's side."
+  },
+  {
+   "title": "Rerun counting on all trajectories",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 30,
+   "detail": "Tomáš will rerun the calcium counting on all trajectories, split by lipid type, and bring the table to the Tuesday meeting."
+  },
+  {
+   "title": "Second replica for pure POPC conditions",
+   "kind": "open",
+   "owner": "",
+   "at": 21,
+   "detail": "It remains unresolved which pure POPC salt concentrations get a second replica before the paper deadline."
+  },
+  {
+   "title": "Include Petra's data in the paper",
+   "kind": "decided",
+   "owner": "",
+   "at": 33,
+   "detail": "Petra's titration data will be the main experimental comparison in the paper going out on 23 November."
+  },
+  {
+   "title": "Finish the drifting rerun",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me is redoing the system whose calcium density near the phosphates was still drifting, aiming at stable block averages."
+  }
+ ],
+ "summary": "In a video call on 5 November, Petra presented new deuterium NMR titration data for POPC and POPC/POPS 4:1 headgroup alpha and beta order parameters with CaCl2 at 298 K, uncertainty about ±0.02, with a saturating response in the mixture. Me asked what a quadrupolar splitting is and how it maps to the order parameter, and Petra and Lenka explained the C-D measurement and the orientational average. Tomáš reported that scaled-charge (ECC, 0.75) calcium reproduces the beta-carbon trend while the full-charge model overshoots it nearly twofold, though the alpha carbon still responds too weakly. Me answered Petra's questions about run counts (about sixteen membrane trajectories of 500 ns each, roughly 8 microseconds total, plus the separate 48-run bulk set) and promised to extend the figure script tonight with the NMR uncertainty band, a per-POPS normalisation option, explicit per-lipid and mol/kg axis labels, and mid-box bulk concentrations per block. Petra will send the raw splittings this week, Lenka will convert them, Tomáš will rerun the counting on all trajectories, and it was agreed Petra's data go into the paper targeted for 23 November, with a second replica for some pure POPC conditions still open.",
+ "id": "2026-11-05-1300",
+ "title": "Collaboration call with Petra: order parameters versus simulations",
+ "kind": "collaboration",
+ "threads": [
+  "nmr",
+  "ecc",
+  "paper"
+ ],
+ "participants": [
+  "Petra",
+  "Lenka",
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-10-14-1000",
+  "2026-10-29-1400",
+  "2026-11-03-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:22:42"
+}

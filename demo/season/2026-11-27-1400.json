@@ -1,0 +1,204 @@
+{
+ "lines": [
+  {
+   "speaker": "Jonas",
+   "text": "Oh, perfect timing. Quick question about the holidays — how many GPU jobs am I actually allowed to queue over Christmas?"
+  },
+  {
+   "speaker": "Me",
+   "text": "So the fair-use rule is two GPUs per person during working hours, but over the holidays that's basically suspended — Radek said holiday jobs go in from the nineteenth or twentieth, after the maintenance."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Nice, because my training keeps crashing anyway. If it's going to run unsupervised for a week, I want it to actually use the queue."
+  },
+  {
+   "speaker": "Me",
+   "text": "Just don't be greedy — queue maybe, um, four or five and let them run. If you take ten GPUs and someone checks the queue from home, Radek will notice."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Four it is. Wait, actually, are you doing Secret Santa this year?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Secret Santa? I've never done that, how does it work?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It's easy — Lenka puts everyone's name in a hat, you draw one person, and you buy them something small. The limit is three hundred crowns."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Three hundred crowns? That's... quite specific. Can I do something handmade, or does it have to be bought?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I think handmade counts, as long as it's roughly that value. Ask Lenka, she's organising it — she'll have rules about wrapping paper too, knowing her."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "She did say there's a prize for the ugliest sweater on the tenth, by the way. Ugly sweater day, my idea, obviously."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I saw the note on the board. What counts as ugly enough to win?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "You're talking to the reigning favourite. I already own one with a reindeer on it, and the nose blinks."
+  },
+  {
+   "speaker": "Me",
+   "text": "It blinks? On batteries?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "A small battery pack in the pocket, yes. Last year the lights survived the whole evening, so, engineering quality."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I don't own anything like that. I might have to knit something in two weeks, which will be uglier by accident than anything intentional."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's honestly the best strategy — unintentional ugliness is unbeatable. Okay, coffee?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Before that — a serious question. If my MgCl2 runs fail over Christmas and nobody's in the office, what happens? Do they just sit there broken for a week?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so the trick is a self-resubmitting job. Your script checks at the end whether the run finished, and if not it does sbatch on itself. You kill it by touching a stop file."
+  },
+  {
+   "speaker": "Filip",
+   "text": "A stop file — so like a file named stop in the working directory, and the script checks if it exists before resubmitting?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. I promised Jonas the same pattern for his training — checkpoint every epoch, resubmit, stop file to end it. I'll send you both a template tonight, it's the same skeleton."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That would be great, actually. And GROMACS restarts from the checkpoint anyway with -cpi, right? Filip's crashes would just continue?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, mdrun -cpi state.cpt picks up from the last checkpoint, so a crashed run costs you at most whatever the checkpoint interval was. I'd set it to every fifteen minutes or so for long runs."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. And for the multi-microsecond runs you were going to estimate — did you get the GPU hours?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Draft numbers, yes: the 200-nanosecond runs took about ten hours each, so, um, three microseconds per replica would be around 150 hours, times four replicas times whatever concentrations — it adds up fast. I'll send the table with the script."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Thanks. Because right now in 200 nanoseconds I get basically zero Mg-Cl contact pairs, and I don't want to claim they never form if I just haven't simulated long enough."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the right worry — the water exchange around Mg2+ is on microsecond timescales, so the runs have to match that. Which I only know because you explained it to me, so don't ask me what a ligand exchange is."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Now the real test. The machine was fixed yesterday — does it still work?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Let's see... [pause] It's making the right noises. Actual hot liquid, in a cup. I give it until Monday."
+  },
+  {
+   "speaker": "Filip",
+   "text": "If it survives until the sweater day, that's my Christmas miracle. Thanks for the script in advance!"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Reindeer sweater, four GPUs, blinking nose. December is going to be great. Back to the office — I have an out-of-memory crash to reproduce."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Holiday GPU queue",
+   "at": 0,
+   "detail": "Me explains the fair-use rule is relaxed over the holidays but recommends Jonas queue only about four or five GPU jobs after the maintenance window."
+  },
+  {
+   "title": "Secret Santa and ugly sweaters",
+   "at": 6,
+   "detail": "Jonas explains the 300-crown Secret Santa to Filip and shows off his blinking-reindeer sweater ahead of ugly sweater day on 10 December."
+  },
+  {
+   "title": "Self-resubmitting jobs over Christmas",
+   "at": 15,
+   "detail": "Filip worries about unattended failures; Me describes a self-resubmitting Slurm script with a stop file and GROMACS checkpoint restart, promising templates to both Filip and Jonas."
+  },
+  {
+   "title": "MgCl2 run-length estimate",
+   "at": 20,
+   "detail": "Me shares draft GPU-hour numbers for multi-microsecond MgCl2 runs, motivated by the slow water exchange around Mg2+."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send self-resubmitting job script template",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me promises to send Jonas and Filip a self-resubmitting Slurm script with checkpointing and a stop file tonight."
+  },
+  {
+   "title": "Send GPU-hour estimate for MgCl2",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Me will send Filip a table of GPU-hour estimates for multi-microsecond MgCl2 runs, roughly 150 hours per 3-microsecond replica."
+  },
+  {
+   "title": "Queue about four GPU jobs for the holidays",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 3,
+   "detail": "Jonas decides to queue around four GPU jobs once holiday submission opens after the maintenance."
+  },
+  {
+   "title": "Ask Lenka about Secret Santa rules",
+   "kind": "open",
+   "owner": "Filip",
+   "at": 9,
+   "detail": "Whether handmade gifts count under the 300-crown limit is unresolved; Filip should ask Lenka."
+  },
+  {
+   "title": "Decide on MgCl2 run length",
+   "kind": "open",
+   "owner": "Filip",
+   "at": 22,
+   "detail": "Filip must not conclude Mg-Cl contact pairs never form until runs match the microsecond water-exchange timescale."
+  }
+ ],
+ "summary": "A short Friday corridor chat by the newly repaired coffee machine. Me tells Jonas that holiday GPU jobs can be submitted from 19–20 December after maintenance, and Jonas decides to queue about four jobs. Jonas explains the 300-crown Secret Santa to Filip, who has never done it, and shows off his blinking-reindeer sweater for ugly sweater day on 10 December. Filip asks what happens to failed jobs when nobody is in the office, and Me describes a self-resubmitting Slurm script with a stop file plus GROMACS checkpoint restart via mdrun -cpi, promising to send the template to both Jonas and Filip tonight. Me also shares draft GPU-hour numbers for Filip's multi-microsecond MgCl2 runs (about 150 hours per 3-microsecond replica) and promises a full table. The coffee machine works, for now.",
+ "id": "2026-11-27-1400",
+ "title": "Friday corridor chat: Secret Santa and the holiday queue",
+ "kind": "corridor",
+ "threads": [
+  "xmas",
+  "ml",
+  "cluster"
+ ],
+ "participants": [
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-11-16-1100",
+  "2026-11-24-1000",
+  "2026-11-26-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:30:53"
+}

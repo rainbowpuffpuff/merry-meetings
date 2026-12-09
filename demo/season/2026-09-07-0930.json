@@ -1,0 +1,263 @@
+{
+ "lines": [
+  {
+   "speaker": "Radek",
+   "text": "Morning. Coffee machine's dead again, by the way, so it's the kettle or nothing."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I noticed. I brought a thermos, I'm learning."
+  },
+  {
+   "speaker": "Me",
+   "text": "Thanks for making time before the queue eats us all alive. Shall we start with the numbers?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yes. So, GPU jobs right now wait about two days on average before they start running. That's the whole story in one sentence."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Two days? My training jobs were starting overnight last month."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Fairshare. Slurm tracks how many GPU hours you've used recently and lowers your priority the more you burn. Your group used about four thousand GPU hours in August, so your priority dropped."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, I pulled the sacct numbers on Friday for exactly that. Roughly 4,100 group hours, and about 2,900 of those were Jonas's training runs."
+  },
+  {
+   "speaker": "Radek",
+   "text": "And a lot of the allocated GPU time was idle anyway, because the jobs were bottlenecked on CPU-side data loading, not on the card."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Guilty. Which brings me to the awkward part, I guess."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yes, the awkward part. I found jobs of yours asking for eight GPUs and actually using one. Seven cards sat reserved doing nothing while other people queued."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That was me copying a template and never changing the gres line. I'm sorry, that's, yeah, that's bad."
+  },
+  {
+   "speaker": "Me",
+   "text": "That one's on me too, the template I gave him had --gres=gpu:8 in a comment example, and it clearly wasn't clear enough."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Well, it's not the end of the world, but if you request resources you don't use, the scheduler can't give them to anyone else. Please fix it."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll fix all the job templates in the group repo tonight so they request exactly one GPU by default, and I'll add a check that warns if requested GPUs don't match what the job actually uses."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And I already added more loader workers after we talked on Friday, so the GPU is busy more of the time now."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. Second thing, storage. I'm seeing a lot of jobs reading trajectories straight off the NFS share, dozens of them at once."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's partly me, my analysis scripts read the xtc files in place. How bad is it?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Bad enough that everyone's I/O slows down, and there are no backups on project space, so treat it like it can vanish at any moment."
+  },
+  {
+   "speaker": "Me",
+   "text": "Understood. I'll update the templates to stage input files to node-local scratch at job start and copy results back once at the end. Same pattern I showed Filip at his onboarding last week."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "For my training, the dataset is like 200 gigabytes of DFT structures. Can I keep a copy on scratch permanently?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "No, scratch is wiped when the job ends. Stage what you need in, write checkpoints, copy them back out."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Okay, so I'd copy the dataset in for every job? That's a lot of copying."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can set it up so only the first job of an array copies the data, and the rest wait on a lock file. I've done something similar before, I'll send you the script tonight."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That would be great. Also, um, how do I check the memory a job actually used? I want to make sure I'm not over-requesting RAM too."
+  },
+  {
+   "speaker": "Me",
+   "text": "sacct with the --format flag, there's a MaxRSS column. I'm adding memory logging to your training script anyway, with a short test run, so we'll see the real peak."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Do that before you ask for more hardware, please. Speaking of which, the new GPUs."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, that was on our list. If we bought cards with big memory for the existing server, what kind of capacity are we talking about?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "I can collect quotes for cards with 48 gigabytes of memory each that fit the existing server. Four of them, say. But I need the Supervisor's approval before anything goes to purchasing."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "48 gigabytes would fit my whole model plus a big batch. And you said equivariant message-passing networks are memory hungry, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "They are, and yours especially with the committee of models for uncertainty. Question for you, Radek, would those nodes run an Apptainer image?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Apptainer is installed cluster-wide, yes, as long as the image itself lives on NFS and not in your home directory."
+  },
+  {
+   "speaker": "Me",
+   "text": "Then I'll build a group image with GROMACS and MDAnalysis and the plotting stack in it, so everyone runs the same versions. I'll put it in the project space once it's tested."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Can you include PyTorch and my CUDA build in the same image? Or is that asking for a monster image?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Probably a monster. Let's keep one image for simulations and analysis, and a separate one for training. I'll do the sim one first since that's what the whole group needs."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Fine by me. Just, whatever you run, stage to scratch. I've said it three times, I'll stop now."
+  },
+  {
+   "speaker": "Me",
+   "text": "No, it's fair. So to recap: I fix the GPU request in the templates tonight, add the memory logging to Jonas's script, and build the Apptainer image this week."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And I'll talk to the Supervisor about the GPU quotes, I owe him a progress update anyway. I mean, about the cards, the progress update is separate."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. Oh, and one chemistry question you asked me in the corridor, Jonas, no, I don't know what a serine is either, I'm IT."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] That's usually my line. Before I build that image, Radek, one thing, is there a quota on image size in project space?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Keep it under about ten gigabytes and we're friends. I have to run, the ticket queue doesn't take Mondays off."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Queue statistics and fairshare",
+   "at": 3,
+   "detail": "Radek presents two-day GPU queue waits and explains how fairshare lowered the group's priority after heavy August usage."
+  },
+  {
+   "title": "GPU over-requesting",
+   "at": 10,
+   "detail": "Radek calls out Jonas's jobs requesting eight GPUs while using one, and Me takes responsibility for the template and promises a fix."
+  },
+  {
+   "title": "Scratch staging and storage",
+   "at": 16,
+   "detail": "Radek asks for node-local scratch staging instead of many jobs reading trajectories over the unbacked-up NFS share."
+  },
+  {
+   "title": "New GPUs and Apptainer",
+   "at": 27,
+   "detail": "Radek offers to collect quotes for 48 GB cards for the existing server pending Supervisor approval, and Me asks about running an Apptainer image."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Fix GPU request in job templates",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 13,
+   "detail": "Me will update the group job templates tonight to default to one GPU and warn on mismatched usage."
+  },
+  {
+   "title": "Add memory logging to training script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me will add memory logging to Jonas's training script and run a short test to measure real peak usage."
+  },
+  {
+   "title": "Scratch staging in templates",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 18,
+   "detail": "Me will update templates to stage inputs to node-local scratch and copy results back once at job end."
+  },
+  {
+   "title": "Dataset staging script for job arrays",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 22,
+   "detail": "Me will send Jonas a script tonight so only the first job of an array copies his dataset, with a lock file for the rest."
+  },
+  {
+   "title": "Collect GPU quotes",
+   "kind": "others",
+   "owner": "Radek",
+   "at": 27,
+   "detail": "Radek can collect quotes for four 48 GB cards fitting the existing server, pending the Supervisor's approval."
+  },
+  {
+   "title": "Build Apptainer image with GROMACS and MDAnalysis",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 29,
+   "detail": "Me will build and test a group Apptainer image with GROMACS, MDAnalysis and the plotting stack, under about ten gigabytes."
+  },
+  {
+   "title": "Talk to Supervisor about GPU quotes",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 32,
+   "detail": "Jonas will raise the GPU quotes with the Supervisor during his progress update."
+  },
+  {
+   "title": "PyTorch image separation",
+   "kind": "decided",
+   "owner": "",
+   "at": 30,
+   "detail": "The group decided on separate Apptainer images for simulation/analysis and for training."
+  }
+ ],
+ "summary": "Cluster meeting with Radek on Monday 7 September: GPU jobs currently wait about two days, driven by fairshare after roughly 4,100 group GPU hours in August, of which about 2,900 were Jonas's training runs. Radek flagged that some of Jonas's jobs requested eight GPUs while using one, and Me took responsibility and promised to fix the templates to default to one GPU with a requested-versus-used check. Radek asked everyone to stage data to node-local scratch instead of many jobs reading trajectories over the unbacked-up NFS project space; Me promised scratch-staging templates, a job-array dataset staging script with a lock file for Jonas, and memory logging in the training script. On new hardware, Radek can collect quotes for four 48 GB cards fitting the existing server but needs the Supervisor's approval, which Jonas will raise. Me will also build an Apptainer image with GROMACS and MDAnalysis, kept separate from a future training image with PyTorch, and under about ten gigabytes.",
+ "id": "2026-09-07-0930",
+ "title": "Cluster meeting with Radek: GPU queue waits and scratch space",
+ "kind": "cluster",
+ "threads": [
+  "gpu",
+  "cluster"
+ ],
+ "participants": [
+  "Radek",
+  "Me",
+  "Jonas"
+ ],
+ "related": [
+  "2026-09-02-1400",
+  "2026-09-04-1230"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:04:51"
+}

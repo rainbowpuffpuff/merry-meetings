@@ -1,0 +1,253 @@
+{
+ "lines": [
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks for making time on short notice — I know you said tonight you'd rerun the replica, but I pulled the trajectory again this morning and I'm worried it's worse than just one bad replica."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, let's look at it together. Which system was it, the full-charge POPC one you flagged yesterday?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, that one, but also one of the POPC/POPS 4:1 replicas with full charges. The area per lipid keeps shrinking — it dropped from about 0.64 to 0.60 square nanometres over the run and it's still going down."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's a lot. Let me plot area per lipid versus time for all your replicas real quick, all in the same plot, square nanometres per lipid on the y-axis."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Please. And put a horizontal line at the value from the equilibrated part of the good replicas, so we can see how far the bad ones wandered."
+  },
+  {
+   "speaker": "Me",
+   "text": "Done... so, two of them drift, the rest are flat. That smells like an input problem rather than physics. Let me diff the .mdp files against one of the good runs."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I generated those with your Slurm template — I might have edited something by hand when I split the directory."
+  },
+  {
+   "speaker": "Me",
+   "text": "Found it. The pressure coupling section says isotropic instead of semi-isotropic. Pcouples are both 1.0 instead of 1.0 in xy and 0.0 along z, no, sorry — isotropic means the box shrinks the same in all directions, so it squeezes the normal direction too."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Ah. That would do it. With isotropic coupling the box can't keep the z dimension independent of the membrane plane, so the membrane gets compressed laterally as the box adjusts to the pressure."
+  },
+  {
+   "speaker": "Me",
+   "text": "Can you explain that a bit more? What does semi-isotropic actually mean for a membrane — why can't you just use isotropic like we do for the salt solutions?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Semi-isotropic means you couple x and y together, but z separately. The membrane is only a two-dimensional liquid in the plane — it flows in xy but resists along z, so the two directions need their own compressibility and pressure."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, and in my salt boxes there's no preferred direction, so isotropic is fine there."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly. If you couple all three together, the box normal shrinks with the plane whenever the lateral pressure fluctuates, the lipids get squeezed, and the area per lipid falls. Which is what we're seeing."
+  },
+  {
+   "speaker": "Me",
+   "text": "So how much is lost? These two runs are 200 nanoseconds each, so 400 nanoseconds total, and we'd have to restart from the equilibrated part before the drift, right?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I'd restart from the last checkpoint where the area was still in the normal range — maybe the first 60 nanoseconds of the POPC one and 40 of the POPS mix are usable, so we lose roughly 300 nanoseconds."
+  },
+  {
+   "speaker": "Me",
+   "text": "And how many replicas in total do you need before the paper deadline? You said figures are final on the 18th, that's Wednesday next week."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Two. The other replicas are fine. The question is whether rerunning two times roughly 200 nanoseconds each fits — can the new GPUs do that in a week?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Your membrane systems ran about two and a half times faster on the new 48-gigabyte cards after we installed them, so if a full 200-nanosecond run used to take about three days, we're looking at maybe a bit over a day per replica. Two replicas is definitely feasible."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's a relief. And the fair-use rule — two GPUs per person during working hours — I only need two, so I'm fine even in the daytime."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, and the queue is quiet right now. I'll fix the .mdp files, restart both from the last good checkpoints with mdrun -cpi, and submit tonight."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Can you also check the compressibility values while you're in there? For semi-isotropic it should be something like 3e-5 bar inverse in both directions — I want to make sure I didn't break that too when I edited."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll print the whole pressure-coupling block from a known-good replica and diff it line by line against the two broken ones, so nothing else hides in there."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Good. And tau-p — the coupling time constant — is 5 picoseconds in my good runs, I think."
+  },
+  {
+   "speaker": "Me",
+   "text": "It's 5 in the template, yes. One thing — while we're here, what exactly counts as the area per lipid in your plots? Box x times y divided by lipids per leaflet, so 64?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, box x times y, divided by 64 lipids in that leaflet. And for the mix, the same — it's per total lipid, POPC and POPS together, 51 plus 13."
+  },
+  {
+   "speaker": "Me",
+   "text": "Got it, so square nanometres per lipid, not per POPC. I'll make sure the axis label says that, because last time with the angstrom bug we learned the hard way that labels matter."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "[laughs] Please no more nanometres that are actually angstroms. Lenka would have our heads."
+  },
+  {
+   "speaker": "Me",
+   "text": "Speaking of which — I'll add a check to the pipeline so this doesn't happen again. Before any membrane run is submitted, the script validates that pcoupl-type is semi-isotropic and the compressibilities match the template, and it refuses to submit otherwise."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would have saved us a week. Can it also warn if the box z-dimension in the .gro differs by more than, say, a few percent from the reference? That would catch the shrinkage at the source."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can add that as a post-run check instead — compare the average box z from the trajectory against the equilibrated value and flag drift. The pre-run check can only look at the input files."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Both, ideally. Filip is extending the pipeline to MgCl2 anyway, so the more sanity checks it has, the better for him too."
+  },
+  {
+   "speaker": "Me",
+   "text": "True, though his boxes are homogeneous salt solutions, so his should stay isotropic. I'll make the check conditional on system type so it doesn't shout at him."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "One more thing — for the paper figure with the order parameters, should the restarted runs be marked as separate blocks in the block averaging, or concatenated with the pre-drift part?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Concatenated is fine as long as we drop everything after the drift started — the first 50 nanoseconds block will be excluded anyway by your block-averaging script, right? I can set the analysis to start at the first good block."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, start from the last good checkpoint plus a bit of extra equilibration, then your usual 50-nanometre, sorry, 50-nanosecond blocks with standard errors across replicas."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. So tonight: fix both .mdp files, restart both replicas from checkpoints, submit, and send you the job IDs. By tomorrow you'll have the area-per-lipid plot with the restarts included so we can confirm they stay flat."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Perfect. And the pressure-coupling check in the pipeline — when do you think?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll push it to the package this week, then Filip inherits it automatically. I'll ping you when it's in."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Great. I have to run to Petra's call at half past — send me the job IDs and I'll check the areas tomorrow morning. Thanks a lot."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Diagnosing the drift",
+   "at": 0,
+   "detail": "Tomáš reports shrinking area per lipid in two full-charge replicas; Me plots all replicas and finds isotropic instead of semi-isotropic pressure coupling in the input files."
+  },
+  {
+   "title": "Why membranes need semi-isotropic coupling",
+   "at": 8,
+   "detail": "Tomáš explains that x and y must be coupled separately from z because the membrane is a two-dimensional liquid in-plane, and Me contrasts with isotropic coupling for salt solutions."
+  },
+  {
+   "title": "Counting the damage and GPU feasibility",
+   "at": 15,
+   "detail": "About 300 nanoseconds across two replicas are lost; with the new GPUs running about 2.5 times faster, both reruns fit before the 18 November figure deadline."
+  },
+  {
+   "title": "Fixes and pipeline checks",
+   "at": 20,
+   "detail": "Me promises to fix the .mdp files, restart from checkpoints tonight, and add pre-run validation of pressure-coupling settings plus a post-run box-z drift check to the pipeline."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Rerun the two drifting replicas",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 20,
+   "detail": "Fix the .mdp files, restart both full-charge replicas from their last good checkpoints with mdrun -cpi and submit tonight, sending Tomáš the job IDs."
+  },
+  {
+   "title": "Diff pressure-coupling blocks against a good run",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Line-by-line comparison of the pressure-coupling settings (pcoupl-type, compressibilities, tau-p = 5 ps) against a known-good replica."
+  },
+  {
+   "title": "Add pressure-coupling check to the pipeline",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Pre-run validation refusing submission unless membrane runs have semi-isotropic coupling matching the template, conditional on system type so Filip's salt runs are exempt."
+  },
+  {
+   "title": "Add box-z drift check",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 27,
+   "detail": "Post-run check comparing average box z from the trajectory against the equilibrated reference to flag shrinkage."
+  },
+  {
+   "title": "Area-per-lipit plot with restarts",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 32,
+   "detail": "Send Tomáš the area-per-lipid plot (square nanometres per lipid, 64 per leaflet, 51 POPC + 13 POPS in the mix) including the restarted runs by tomorrow."
+  },
+  {
+   "title": "Set block averaging start for restarted runs",
+   "kind": "decided",
+   "owner": "",
+   "at": 30,
+   "detail": "Concatenate restarted trajectories with the pre-drift segment, dropping post-drift blocks, using the usual 50 ns block averages with standard errors across replicas."
+  },
+  {
+   "title": "Confirm the restarted replicas are stable",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 35,
+   "detail": "Tomáš will check tomorrow morning that the areas per lipid stay flat in the restarted runs."
+  }
+ ],
+ "summary": "In this 1:1 on 4 November, Tomáš and Me diagnosed two drifting full-charge membrane replicas (one POPC, one POPC/POPS 4:1) whose area per lipid shrank from about 0.64 to 0.60 nm² per lipid: Me found isotropic instead of semi-isotropic pressure coupling in the hand-edited input files. Tomáš explained that semi-isotropic coupling treats z separately from xy because the membrane is only a liquid in-plane. Roughly 300 ns are lost across two replicas, but with the new 48 GB GPUs running about 2.5 times faster, both reruns fit before the paper figures are final on 18 November. Me promised to fix the .mdp files, restart from the last good checkpoints with mdrun -cpi and submit tonight with job IDs to follow, and to add pre-run validation of pressure-coupling settings and a post-run box-z drift check to the pipeline, conditional on system type for Filip's MgCl2 runs. Analysis will concatenate pre-drift and restarted segments with 50 ns block averages and standard errors across replicas, and Tomáš will check the areas tomorrow morning.",
+ "id": "2026-11-04-1100",
+ "title": "Tomáš and Me: rerunning the drifting system",
+ "kind": "student",
+ "threads": [
+  "ecc",
+  "paper",
+  "tools"
+ ],
+ "participants": [
+  "Me",
+  "Tomáš"
+ ],
+ "related": [
+  "2026-10-29-1400",
+  "2026-10-30-1000",
+  "2026-11-03-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:53:31"
+}

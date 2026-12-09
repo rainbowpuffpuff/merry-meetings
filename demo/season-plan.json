@@ -1,0 +1,1605 @@
+{
+ "about": "Season plan for the Merry Meetings demo library: an invented computational biophysics/chemistry group in Prague, 1 Sep - 8 Dec 2026. Read by season.py. Everything here is fiction: no real people, institutes or published results.",
+ "world": [
+  "A computational biophysics and chemistry group at a research institute in Prague (never name the institute, a university, a company or any real person). Weekly group meeting on Tuesdays at 10:00 in the small seminar room. The coffee machine on the corridor breaks a lot.",
+  "Me is the group's research software engineer: builds the group's tools (analysis pipeline, Slurm job templates, plotting and figure scripts, a small Python package), and runs simulations and analysis on the cluster for the others. Me is NOT a chemist or biologist: Me asks plain questions when a chemistry or biology term comes up, and colleagues ask Me about methods, units on plot axes, how many runs were done, cluster jobs, scripts and parameters. Me often promises concrete help (\"I'll send you the script tonight\", \"I'll rerun that with...\").",
+  "Me's own project, CaCl2 ion pairing: 48 GROMACS simulations = 3 concentrations (0.5, 1.0 and 2.0 mol/kg) x 4 charge scalings (full charges 1.0, and scaled 0.85, 0.80, 0.75) x 4 replicas, 200 ns each (9.6 microseconds in total). Small cubic boxes of about 5 nm with roughly 4,000 water molecules, about 10 hours per run on one GPU. Analysis with MDAnalysis and matplotlib: Ca-Cl radial distribution functions g(r) with r in nm (contact ion pair peak near 0.27 nm, solvent-shared pair near 0.5 nm), potentials of mean force w(r) = -kT ln g(r) in kJ/mol (kT is about 2.48 kJ/mol at 298 K), fraction of contact pairs, coordination numbers. Error bars: standard error over the 4 replicas.",
+  "CaCl2 timeline: 8 Sep first 16 runs (0.5 mol/kg) submitted; 24 Sep a storage outage crashed 12 runs, restarted from GROMACS checkpoint files; 30 Sep 32 of 48 done; 23 Oct all 48 done; 27 Oct 'the angstrom bug': MDAnalysis returns distances in angstrom, the plot said nm, Lenka noticed a contact peak at '2.7 nm' (fixed: 0.27 nm). Result: full charges overestimate contact pairing and form small clusters at 2 mol/kg; scaled charges reduce contact pairing. In December the data are archived and a short paper is planned.",
+  "Tomáš (PhD, 3rd year): calcium binding to POPC and POPC/POPS 4:1 bilayers (128 lipids, 64 per leaflet) with full-charge versus scaled-charge (ECC) calcium. Full-charge calcium overbinds to the membrane. He compares headgroup alpha and beta carbon order parameters with Petra's NMR. Paper on scaled-charge calcium at membranes (Tomáš first author, with Lenka, Me and the Supervisor): planned at the meeting on 12 Oct with a target of 23 Nov; submitted on Monday 23 Nov; no reviews back by 8 Dec.",
+  "Ana (PhD, 2nd year): Bayesian fit of the Lennard-Jones sigma and epsilon of Ca2+ against densities and osmotic coefficients of CaCl2 solutions, with rounds of about 60 short simulations run as Slurm job arrays (pipeline built by Me), a Gaussian-process emulator and MCMC. Timeline: September, plumbing with Me; mid-October, the first 60 simulations and the emulator; 10 Nov, the first posterior (sigma well constrained, epsilon barely); December, adding the order-parameter response as a target, a model-discrepancy term and a prior sensitivity check.",
+  "Jonas (PhD, 2nd year): machine-learned potentials (an equivariant message-passing network) trained on DFT energies and forces of water with ions. GPU hungry, jokes a lot, big fan of the ugly sweater idea.",
+  "Filip: new master's student from 1 Sep, shy at first, works with Me; from October he extends Me's CaCl2 pipeline to MgCl2 (Mg-Cl contact pairs hardly form because water around Mg2+ exchanges very slowly, on microsecond timescales).",
+  "Lenka: postdoc, NMR order parameters and membranes, very precise about units and error bars, organises the Christmas party.",
+  "Radek: IT and cluster admin, dry humour, protective of the shared storage. The cluster: shared NFS storage with no backups of project space, node-local scratch for job I/O, Slurm. 7 Sep: GPU jobs wait about two days in the queue. 24 Sep: storage outage. 16 Oct: Me exceeds the disk quota with trajectories. 13 Nov: Ana submits 600 jobs at once. Maintenance 14-18 Dec, queue drained from 13 Dec.",
+  "GPU purchase: Radek collects quotes in September; on 29 Sep the group decides to buy four GPUs with 48 GB of memory each for an existing server; ordered 19 Oct, delivery delayed; installed 2 Nov (Tomas's membrane benchmark runs about 2.5 times faster). Fair-use rule: at most two GPUs per person during working hours. Never name a GPU vendor or model.",
+  "Collaborators: Petra (NMR lab elsewhere in Prague: deuterium NMR of POPC headgroups with CaCl2 titrations, also POPC/POPS mixtures); Marta (experimental lab: isothermal titration calorimetry, ITC, of calcium binding to POPC vesicles with 20 % POPS). Visiting speakers: Mateo (23 Sep, polarizable Drude models), Henrik (26 Oct, machine-learned potentials for salty water), Ingrid (25 Nov, specific ion effects at interfaces), Yusuf (3 Dec, neutron scattering of concentrated electrolytes).",
+  "Christmas (nobody mentions it before Lenka raises it on 24 Nov): party on Thursday 17 Dec at 6 pm in a restaurant near the tram stop, booked for 14; Secret Santa with a 300 crown limit; ugly sweater day on Thursday 10 Dec (Jonas's idea, Lenka organises, a prize for the ugliest one); end-of-year reviews 7-11 Dec."
+ ],
+ "science": [
+  "C-H order parameter S_CH = <3 cos^2(theta) - 1>/2, theta = angle between the C-H bond and the membrane normal. Measured by deuterium NMR quadrupolar splittings (deuterated lipids) or 13C-1H dipolar couplings. Acyl-chain S_CH values are negative, so plots often show -S_CH; NMR gives the magnitude, the sign needs separate experiments. Experimental uncertainty about +/- 0.02.",
+  "Headgroup alpha and beta carbons of phosphatidylcholine respond to bound charge (the 'electrometer' idea): binding of cations changes both order parameters roughly in proportion to the bound charge, so they measure binding.",
+  "ECC (electronic continuum correction): scale ionic charges by about 0.75 = 1/sqrt(eps_el), eps_el about 1.78 is the electronic (high-frequency) dielectric constant of water; it adds electronic polarization in a mean-field way. Non-polarizable full-charge models overestimate ion pairing and calcium binding to membranes.",
+  "POPC: zwitterionic phosphatidylcholine lipid. POPS: phosphatidylserine, net negative headgroup with a carboxylate; calcium can bridge two serines or a serine and a phosphate.",
+  "ITC measures the heat absorbed or released per injection of titrant; fitting gives a binding constant, enthalpy and stoichiometry. Calcium binding to PS-containing vesicles can be endothermic, i.e. entropy driven (release of water on dehydration). Simulations have a fixed amount of salt: the bulk concentration after binding must be read from the density far from the membrane.",
+  "Ion pairs: contact ion pair (CIP, direct contact), solvent-shared ion pair (SSIP, one water between), solvent-separated (2SIP). Coordination number = integral of 4 pi r^2 rho g(r) up to the first minimum. PMF w(r) = -kT ln g(r).",
+  "Units: GROMACS uses nm, ps and kJ/mol; MDAnalysis uses angstrom (1 nm = 10 angstrom). 1 eV = 96.485 kJ/mol; a force in eV/angstrom is 964.85 kJ/mol/nm.",
+  "Osmotic coefficient: how far the solvent activity (osmotic pressure) deviates from an ideal solution; measured by vapour pressure or isopiestic methods; simulated with semipermeable flat-bottom walls that keep ions in one region.",
+  "Lennard-Jones: sigma = size (distance where the potential crosses zero), epsilon = well depth in kJ/mol. Lorentz-Berthelot combining rules: arithmetic mean of sigmas, geometric mean of epsilons.",
+  "Bayesian fitting: prior, likelihood, posterior, MCMC, effective sample size, Gaussian-process emulator (surrogate) trained on simulations, model-discrepancy term, prior sensitivity.",
+  "Machine-learned potentials: equivariant message-passing networks (features rotate consistently with the molecule), trained on DFT energies and forces; local cutoff radius about 5-6 angstrom, so long-range electrostatics is missing unless added; committees of models give an uncertainty estimate; about a hundred times slower than a classical force field.",
+  "Drude polarizable models: a charged particle on a spring attached to each polarizable atom; extended Lagrangian with a cold thermostat for the Drudes; 1 fs time step; Thole screening avoids the polarization catastrophe.",
+  "Neutron scattering measures the structure factor S(q), related to g(r) by a Fourier transform; isotope substitution (for example chlorine isotopes) gives element-specific differences; q in inverse angstrom.",
+  "Dielectric spectroscopy sees ion pairs as dipoles that relax at GHz frequencies, and can distinguish contact, solvent-shared and solvent-separated pairs; different techniques disagree about how much contact pairing CaCl2 has.",
+  "GROMACS practice: LINCS warnings mean constraints fail, usually from a bad start structure, a skipped energy minimisation or a 4 fs time step without hydrogen mass repartitioning; equilibrate with minimisation, NVT, then NPT; restart crashed runs from the .cpt checkpoint with mdrun -cpi; compress trajectories (xtc, fewer frames). Block averaging for convergence.",
+  "Slurm: sbatch, --time, --mem, --gres=gpu:1, job arrays (--array=1-60%20 throttles to 20 at once), squeue, sacct for used GPU hours; stage files to node-local scratch, copy results back once."
+ ],
+ "style": [
+  "Time: the WORLD facts cover the whole season. On the meeting's date, only what happened before it is known: events dated later have not happened yet and must not be mentioned, planned or hinted at (no foreshadowing, no results before they exist).",
+  "Natural spoken English among colleagues, several of them non-native speakers: hesitations (um, so, I mean), false starts, interruptions (a line can stop with a dash and the next speaker cuts in), people agreeing briefly, a laugh written as [laughs] now and then.",
+  "Most lines are 1-3 sentences; a few explanations are longer (at most about 70 words).",
+  "Start with a little small talk (coffee, weather, the tram, the weekend, the heating), then the beats in order, and end naturally (someone has to go, a recap of who does what).",
+  "Real science at a believable depth; correct units. Refer to papers only generically ('the paper', 'this preprint'), never with author names. Do not present invented numbers as published results.",
+  "Never mention real people, real research groups, institutes, universities, companies, journals or product brand names. Prague is fine. Software names are fine (GROMACS, MDAnalysis, matplotlib, Python, Slurm, Git, Apptainer, PyTorch).",
+  "Only the listed participants speak, with exactly the given speaker labels. 'Supervisor' is always called that (people may address them as 'you'), never given a name."
+ ],
+ "kinds": {
+  "group": {
+   "minutes": 55,
+   "lines": 44,
+   "label": "weekly group meeting"
+  },
+  "one_on_one": {
+   "minutes": 30,
+   "lines": 34,
+   "label": "1:1 meeting between Me and the Supervisor"
+  },
+  "student": {
+   "minutes": 32,
+   "lines": 34,
+   "label": "1:1 working session between Me and a student or postdoc"
+  },
+  "journal_club": {
+   "minutes": 45,
+   "lines": 38,
+   "label": "journal club: one person presents a paper, then discussion"
+  },
+  "collaboration": {
+   "minutes": 40,
+   "lines": 38,
+   "label": "video call with an external collaborator"
+  },
+  "cluster": {
+   "minutes": 30,
+   "lines": 34,
+   "label": "meeting about the cluster and IT with the admin"
+  },
+  "seminar": {
+   "minutes": 22,
+   "lines": 32,
+   "label": "questions and answers after a seminar by a visiting speaker"
+  },
+  "corridor": {
+   "minutes": 7,
+   "lines": 26,
+   "label": "short corridor chat by the coffee machine"
+  },
+  "paper": {
+   "minutes": 45,
+   "lines": 40,
+   "label": "paper meeting"
+  },
+  "onboarding": {
+   "minutes": 50,
+   "lines": 40,
+   "label": "onboarding session for a new student"
+  },
+  "coreview": {
+   "minutes": 40,
+   "lines": 36,
+   "label": "meeting to co-review a manuscript"
+  },
+  "review": {
+   "minutes": 35,
+   "lines": 34,
+   "label": "end-of-year review"
+  },
+  "retro": {
+   "minutes": 45,
+   "lines": 40,
+   "label": "retrospective about the group's software tools"
+  }
+ },
+ "meetings": [
+  {
+   "id": "2026-09-01-1000",
+   "kind": "group",
+   "title": "Group meeting: back from summer, plans for the semester",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "onboard",
+    "cacl2",
+    "gpu",
+    "ecc",
+    "bayes",
+    "ml"
+   ],
+   "beats": [
+    "Holiday small talk (hiking in the mountains, a rainy seaside week); the Supervisor welcomes Filip, a new master's student who will work with Me on ion-pairing analysis.",
+    "Round of semester plans: Tomáš on calcium at POPC/POPS membranes with scaled charges, Ana on Bayesian fitting of Lennard-Jones parameters, Jonas on machine-learned potentials, Lenka on NMR order parameters as validation.",
+    "Me presents the CaCl2 ion-pairing plan: 48 simulations = 3 concentrations x 4 charge scalings x 4 replicas, 200 ns each; Ana asks why four scalings and not just full and 0.75.",
+    "Jonas complains that GPU jobs wait two days in the queue; the Supervisor asks Me to set up a meeting with Radek and to find out what new GPUs would cost.",
+    "Filip asks what he should read first; Lenka promises a reading list; Me offers an onboarding session tomorrow."
+   ]
+  },
+  {
+   "id": "2026-09-02-1400",
+   "kind": "onboarding",
+   "title": "Onboarding Filip: cluster account, Slurm and the group repository",
+   "participants": [
+    "Me",
+    "Filip"
+   ],
+   "threads": [
+    "onboard",
+    "cluster",
+    "tools"
+   ],
+   "beats": [
+    "Filip's cluster account works; Me explains login node versus compute nodes and why heavy work never runs on the login node.",
+    "A Slurm job template: --time, --mem, --gres=gpu:1, staging files to node-local scratch and copying results back once; Filip asks what happens if a job runs out of time (checkpoints).",
+    "The group Git repository: one folder per project, analysis scripts, the shared plotting style; Me asks Filip to never commit trajectories.",
+    "Me asks Filip what the difference is between a contact ion pair and a solvent-shared ion pair; Filip explains, a bit nervously but well.",
+    "First task for Filip: build a small 0.5 mol/kg CaCl2 box and run 10 ns; Me promises to review his input files on Friday."
+   ]
+  },
+  {
+   "id": "2026-09-03-1100",
+   "kind": "one_on_one",
+   "title": "1:1 with supervisor: designing the CaCl2 ion-pairing runs",
+   "participants": [
+    "Supervisor",
+    "Me"
+   ],
+   "threads": [
+    "cacl2"
+   ],
+   "beats": [
+    "Me asks what the electronic continuum correction physically means; the Supervisor explains electronic screening and why 0.75 = 1/sqrt(1.78).",
+    "Why four charge scalings (1.0, 0.85, 0.80, 0.75) and three concentrations (0.5, 1.0, 2.0 mol/kg): to see a trend, not just two points.",
+    "Four replicas of 200 ns instead of one 800 ns run: independent starting configurations give honest error bars; ion-pair lifetimes are short compared with 200 ns.",
+    "What to analyse: Ca-Cl RDF, contact versus solvent-shared pair fractions, potential of mean force; the Supervisor asks Me to keep units consistent (nm, kJ/mol) in every plot.",
+    "Me estimates the cost (about 10 GPU hours per run, so 480 GPU hours) and promises a table of all 48 runs with their status."
+   ]
+  },
+  {
+   "id": "2026-09-04-1230",
+   "kind": "corridor",
+   "title": "Corridor chat: broken coffee machine and GPU hours",
+   "participants": [
+    "Jonas",
+    "Me"
+   ],
+   "threads": [
+    "gpu",
+    "ml",
+    "tools"
+   ],
+   "beats": [
+    "The coffee machine is broken again; Jonas jokes about running on tea and DFT.",
+    "Jonas asks Me how many GPU hours the group used in August; Me checked with sacct: a lot of it was Jonas's training runs requesting GPUs they did not use.",
+    "Jonas asks whether his training could run on a smaller GPU; Me asks how much memory the model really needs.",
+    "Me promises a little script that reports the group's GPU usage per person and week."
+   ]
+  },
+  {
+   "id": "2026-09-07-0930",
+   "kind": "cluster",
+   "title": "Cluster meeting with Radek: GPU queue waits and scratch space",
+   "participants": [
+    "Radek",
+    "Me",
+    "Jonas"
+   ],
+   "threads": [
+    "gpu",
+    "cluster"
+   ],
+   "beats": [
+    "Radek shows queue statistics: GPU jobs wait about two days; he explains fairshare and why the group's priority dropped.",
+    "Some of Jonas's jobs asked for eight GPUs and used one; Radek is not amused; Me promises to fix the job templates to request one GPU.",
+    "Radek asks everyone to stage data to node-local scratch instead of reading trajectories over NFS from many jobs at once.",
+    "New GPUs: Radek can collect quotes for cards with large memory that fit the existing server, but needs the Supervisor's approval; Me asks about an Apptainer image with GROMACS and MDAnalysis."
+   ]
+  },
+  {
+   "id": "2026-09-08-1000",
+   "kind": "group",
+   "title": "Group meeting: first systems and the replica question",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "cacl2",
+    "ecc",
+    "gpu"
+   ],
+   "beats": [
+    "Tomáš has built a POPC/POPS 4:1 bilayer with 128 lipids; the group discusses how much CaCl2 to add and how to define the concentration.",
+    "Lenka asks Me how many replicas the CaCl2 runs have and why four; Me explains independent starts and error bars over replicas.",
+    "Me reports the first 16 runs (0.5 mol/kg, all four scalings) are submitted; Ana asks how long one 200 ns run takes (about 10 hours on one GPU).",
+    "Me reports on the meeting with Radek: queue waits, fixed job templates, quotes for GPUs coming.",
+    "Filip's 10 ns test box ran; the Supervisor asks him to look at the RDF with Me."
+   ]
+  },
+  {
+   "id": "2026-09-09-1500",
+   "kind": "journal_club",
+   "title": "Journal club: equivariant neural network potentials for water",
+   "participants": [
+    "Jonas",
+    "Supervisor",
+    "Lenka",
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "ml"
+   ],
+   "beats": [
+    "Jonas presents a paper on an equivariant message-passing potential trained on DFT for liquid water: what equivariance buys (features rotate with the molecule).",
+    "Me asks what 'many-body' means in this context and how the cutoff radius limits what the model can see.",
+    "The Supervisor asks about transferability to ions and interfaces; Jonas admits the paper tests only bulk water.",
+    "Ana asks about uncertainty: committees of models; Lenka asks about cost compared with classical force fields (about a hundred times slower).",
+    "Takeaway and who presents next time (Filip, on dielectric spectroscopy)."
+   ]
+  },
+  {
+   "id": "2026-09-10-1030",
+   "kind": "student",
+   "title": "Tomáš and Me: setting up the POPS bilayer analysis",
+   "participants": [
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "ecc",
+    "tools"
+   ],
+   "beats": [
+    "Me asks what POPS is and why a negative headgroup matters for calcium; Tomáš explains phosphatidylserine and the carboxylate.",
+    "Tomáš wants calcium density profiles along the membrane normal, centred on the bilayer in every frame; Me suggests MDAnalysis with per-frame centring.",
+    "Tomáš asks how many nanoseconds to skip as equilibration; Me proposes checking the area per lipid and the calcium density over time.",
+    "They agree on one shared analysis script in the group repository; Me promises the first version by Monday."
+   ]
+  },
+  {
+   "id": "2026-09-14-1300",
+   "kind": "corridor",
+   "title": "Corridor chat: the minus sign on the order parameter plot",
+   "participants": [
+    "Lenka",
+    "Me"
+   ],
+   "threads": [
+    "nmr",
+    "tools"
+   ],
+   "beats": [
+    "Lenka asks why the y-axis of Me's order-parameter plot is labelled -S_CH; Me copied it from an old script.",
+    "Me asks what an order parameter actually is; Lenka explains the C-H bond angle to the membrane normal and why acyl-chain values are negative.",
+    "Lenka asks Me to add the experimental values as grey bands of plus/minus 0.02.",
+    "Me promises a new version of the plot by tomorrow."
+   ]
+  },
+  {
+   "id": "2026-09-15-1000",
+   "kind": "group",
+   "title": "Group meeting: first CaCl2 runs and calcium sticking to POPS",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "cacl2",
+    "ecc",
+    "bayes",
+    "onboard"
+   ],
+   "beats": [
+    "Me shows the first Ca-Cl RDFs from the 0.5 mol/kg runs; the Supervisor asks what the x axis is in (nm) and how many runs went into each curve (four replicas averaged).",
+    "Tomáš shows that with full charges almost all calcium sticks to the POPS membrane; the Supervisor says this is the known overbinding that scaled charges should fix.",
+    "Ana outlines the Bayesian fitting plan and asks Me for help running many short simulations.",
+    "Filip's first RDF looks reasonable; Lenka asks him to explain the first peak to the group."
+   ]
+  },
+  {
+   "id": "2026-09-16-1500",
+   "kind": "corridor",
+   "title": "Corridor chat: molal, molar and Ana's parameter table",
+   "participants": [
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "bayes",
+    "tools"
+   ],
+   "beats": [
+    "Ana is drafting the parameter table for her first round of simulations and asks Me how many digits sigma and epsilon need and what units the columns should carry (nm and kJ/mol).",
+    "Me asks what the difference between molal and molar is; Ana explains mol per kg of water versus mol per litre of solution, and why simulations usually use molality.",
+    "Me suggests one row per simulation with a unique id that also names the folder on the cluster.",
+    "Me promises to check the table into the repository and write a validator that refuses wrong units."
+   ]
+  },
+  {
+   "id": "2026-09-17-1400",
+   "kind": "collaboration",
+   "title": "Collaboration call with Petra: NMR order parameters with calcium",
+   "participants": [
+    "Petra",
+    "Lenka",
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "nmr",
+    "ecc"
+   ],
+   "beats": [
+    "Petra's lab measures headgroup alpha and beta order parameters of POPC with CaCl2 titrations, and soon POPC/POPS mixtures.",
+    "Me asks what a deuterated headgroup is and why deuterium; Petra explains quadrupolar splittings.",
+    "Lenka explains the electrometer idea: the change in alpha and beta order parameters measures bound charge.",
+    "Data exchange: Petra will send CSV files with concentration in mM and the order parameters; Petra asks how many lipids per leaflet the simulations have (64).",
+    "Plan: compare simulated changes in S_CH against bound calcium per lipid."
+   ]
+  },
+  {
+   "id": "2026-09-18-1100",
+   "kind": "student",
+   "title": "Filip and Me: Python, MDAnalysis and units",
+   "participants": [
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "onboard",
+    "cacl2",
+    "tools"
+   ],
+   "beats": [
+    "Filip is new to Python; Me shows an MDAnalysis Universe, atom selections and the InterRDF analysis.",
+    "Units: MDAnalysis gives distances in angstrom, GROMACS writes nm; Me shows how to convert and label the axis; Filip asks what energy unit GROMACS uses (kJ/mol).",
+    "Me asks Filip what a coordination number is; Filip explains integrating g(r) to the first minimum.",
+    "Me promises to send Filip the plotting style file and a notebook with the RDF example."
+   ]
+  },
+  {
+   "id": "2026-09-21-1100",
+   "kind": "student",
+   "title": "Ana and Me: plumbing for the Bayesian fit",
+   "participants": [
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "bayes",
+    "tools",
+    "cluster"
+   ],
+   "beats": [
+    "Ana's goal: fit sigma and epsilon of calcium against densities and osmotic coefficients; each round needs about 60 short simulations.",
+    "Me suggests Slurm job arrays driven by a parameter table, one row per simulation, throttled with %20.",
+    "Me asks what epsilon means physically; Ana explains well depth versus sigma as size.",
+    "What to store per simulation (parameters, density, osmotic coefficient with error, a log); Me promises a template repository by Thursday."
+   ]
+  },
+  {
+   "id": "2026-09-22-1000",
+   "kind": "group",
+   "title": "Group meeting: Filip's first RDF and the parameter table",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "onboard",
+    "bayes",
+    "nmr"
+   ],
+   "beats": [
+    "Filip shows his first Ca-Cl RDF and coordination number from the 10 ns test box; the Supervisor asks him what the units on the x axis are and how many frames he used.",
+    "Ana presents the parameter table for 60 simulations; she asks Me how many jobs can run at once without annoying Radek.",
+    "Lenka recaps the call with Petra and the data format; Tomáš asks Me what the error bars on his density profiles represent.",
+    "Jonas asks whether Radek's GPU quotes have arrived; Me says next week."
+   ]
+  },
+  {
+   "id": "2026-09-23-1600",
+   "kind": "seminar",
+   "title": "Seminar Q&A: polarizable Drude models for ions",
+   "participants": [
+    "Mateo",
+    "Supervisor",
+    "Lenka",
+    "Jonas",
+    "Me"
+   ],
+   "threads": [
+    "seminar",
+    "ecc"
+   ],
+   "beats": [
+    "The Supervisor asks Mateo how much more expensive Drude models are than scaled charges, and whether the extra cost pays off for ion binding.",
+    "Me asks about the time step and stability: the cold thermostat on the Drude particles, 1 fs steps.",
+    "Lenka asks whether the model was validated against membrane order parameters.",
+    "Jonas asks whether machine-learned potentials will replace polarizable models; Mateo answers diplomatically; Thole screening and the polarization catastrophe come up."
+   ]
+  },
+  {
+   "id": "2026-09-24-0930",
+   "kind": "corridor",
+   "title": "Corridor chat with Radek: the storage outage",
+   "participants": [
+    "Radek",
+    "Me"
+   ],
+   "threads": [
+    "cluster",
+    "cacl2"
+   ],
+   "beats": [
+    "A storage server failed overnight; 12 of Me's CaCl2 runs crashed while writing.",
+    "Radek: restart them from the .cpt checkpoint files with mdrun -cpi, the checkpoints are fine.",
+    "Lesson: write to node-local scratch and copy back at the end; Me asks whether project space has backups (it does not).",
+    "Me promises to update the job template so others' runs survive the next outage."
+   ]
+  },
+  {
+   "id": "2026-09-25-1000",
+   "kind": "journal_club",
+   "title": "Journal club: ion pairing in CaCl2 from dielectric spectroscopy",
+   "participants": [
+    "Filip",
+    "Supervisor",
+    "Lenka",
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "cacl2",
+    "onboard"
+   ],
+   "beats": [
+    "Filip's first journal club: dielectric spectroscopy sees ion pairs as dipoles relaxing at GHz frequencies; contact, solvent-shared and solvent-separated pairs.",
+    "Me asks how the experimental pair populations compare with the peaks of an RDF.",
+    "The Supervisor notes that different experiments disagree about how much contact pairing CaCl2 has, which makes it a hard benchmark.",
+    "Lenka and Ana praise the talk; questions about concentration dependence; Filip relaxes."
+   ]
+  },
+  {
+   "id": "2026-09-29-1000",
+   "kind": "group",
+   "title": "Group meeting: deciding on the GPU purchase",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "gpu",
+    "cacl2"
+   ],
+   "beats": [
+    "Me presents Radek's quotes and a benchmark of Tomáš's membrane system in ns/day on the current GPUs.",
+    "Options: one large data-centre card or four cards with 48 GB each in the existing server; Jonas needs memory for training, Tomáš needs throughput.",
+    "Decision: four 48 GB cards; the Supervisor approves the budget from the grant and asks Me to coordinate with Radek.",
+    "Status: 12 crashed CaCl2 runs restarted; Ana's job-array template works."
+   ]
+  },
+  {
+   "id": "2026-09-30-1400",
+   "kind": "one_on_one",
+   "title": "1:1 with supervisor: first RDFs and potentials of mean force",
+   "participants": [
+    "Supervisor",
+    "Me"
+   ],
+   "threads": [
+    "cacl2"
+   ],
+   "beats": [
+    "32 of 48 runs done after the restarts; the Supervisor asks what the RDF x axis is in and how many runs each curve averages.",
+    "The potential of mean force w(r) = -kT ln g(r) in kJ/mol; the contact minimum is deeper with full charges.",
+    "Me asks what the second well, the solvent-shared pair, means physically.",
+    "Error bars as standard error over replicas; next: fraction of contact pairs versus concentration and scaling; Me promises the plot for next week."
+   ]
+  },
+  {
+   "id": "2026-10-01-1100",
+   "kind": "student",
+   "title": "Filip and Me: LINCS warnings and a blown-up box",
+   "participants": [
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "onboard",
+    "cacl2"
+   ],
+   "beats": [
+    "Filip's simulation crashed with LINCS warnings; Me reads the log with him.",
+    "The cause: a 4 fs time step without hydrogen mass repartitioning, and energy minimisation was skipped.",
+    "Me asks what a hydration shell is and why it matters for calcium; Filip explains.",
+    "Plan: minimisation, then NVT, then NPT equilibration; Me promises a checklist for new systems."
+   ]
+  },
+  {
+   "id": "2026-10-02-1500",
+   "kind": "corridor",
+   "title": "Corridor chat: is 200 ns enough?",
+   "participants": [
+    "Lenka",
+    "Me"
+   ],
+   "threads": [
+    "cacl2"
+   ],
+   "beats": [
+    "Lenka asks how many runs are finished and whether 200 ns is enough for ion pairing.",
+    "Me shows block averages of the contact-pair fraction; Me asks what chemists mean exactly by 'converged'.",
+    "Lenka: different observables converge at different speeds; check the 2 mol/kg runs for clustering.",
+    "Me promises to add block averages to every analysis report."
+   ]
+  },
+  {
+   "id": "2026-10-05-1330",
+   "kind": "journal_club",
+   "title": "Journal club: calcium and phosphatidylserine membranes",
+   "participants": [
+    "Tomáš",
+    "Supervisor",
+    "Lenka",
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "ecc",
+    "nmr"
+   ],
+   "beats": [
+    "Tomáš presents a paper on calcium binding to PS-containing membranes from simulations and experiments.",
+    "Me asks what a binding constant means when the membrane is a surface and not a molecule.",
+    "Lenka points out that the paper used full charges and probably overbinds; the Supervisor connects it to the scaled-charge story.",
+    "Ana asks how the authors estimated uncertainties; discussion of how much a single long run can tell."
+   ]
+  },
+  {
+   "id": "2026-10-06-1000",
+   "kind": "group",
+   "title": "Group meeting: calcium at POPS with scaled charges",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "ecc",
+    "nmr",
+    "tools",
+    "gpu"
+   ],
+   "beats": [
+    "Tomáš: scaled-charge calcium binds less and bridges serine carboxylates; binding per lipid is closer to what experiments suggest.",
+    "Petra's first data arrived; Lenka shows them next to the simulations.",
+    "Me has built an automated pipeline that runs density profiles and order parameters on the cluster after each run; Tomáš asks what the error bars in it are.",
+    "Jonas asks about the GPU order (not placed yet); the Supervisor announces a paper planning meeting next week."
+   ]
+  },
+  {
+   "id": "2026-10-08-1500",
+   "kind": "collaboration",
+   "title": "Collaboration call with Marta: planning ITC on POPS vesicles",
+   "participants": [
+    "Marta",
+    "Supervisor",
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "ecc",
+    "itc"
+   ],
+   "beats": [
+    "Me asks what ITC actually measures; Marta explains the heat per injection and what the fit gives.",
+    "Vesicles: POPC with 20 % POPS; Marta asks what calcium concentration the simulations have in mM.",
+    "The Supervisor raises the problem of total versus bulk concentration in a finite simulation box.",
+    "Plan: Marta runs titrations during October; Me will send the simulated binding curves."
+   ]
+  },
+  {
+   "id": "2026-10-09-1130",
+   "kind": "corridor",
+   "title": "Corridor chat: a poster abstract for the spring conference",
+   "participants": [
+    "Supervisor",
+    "Me"
+   ],
+   "threads": [
+    "tools",
+    "cacl2",
+    "paper"
+   ],
+   "beats": [
+    "The Supervisor suggests Me submit a poster abstract about the analysis pipeline and the CaCl2 results; deadline next Thursday.",
+    "Me is unsure what scientists expect from a software poster; the Supervisor says: what it does, how it is tested, one science result.",
+    "The Supervisor asks how many simulations and how much simulated time the pipeline has processed so far.",
+    "Me promises a draft abstract by Monday."
+   ]
+  },
+  {
+   "id": "2026-10-12-1000",
+   "kind": "paper",
+   "title": "Paper planning: scaled-charge calcium at membranes",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "paper",
+    "ecc",
+    "nmr"
+   ],
+   "beats": [
+    "Target: submit before the end of November; Tomáš first author.",
+    "Figure list: density profiles, change of order parameters versus bound calcium, binding snapshots, comparison with Petra's NMR.",
+    "Me owns the figure scripts; the Supervisor asks how many replicas each panel has and whether error bars are block averages or replica standard errors.",
+    "Lenka insists on nm on all distance axes and the same colours for the same systems; data will be deposited in a public repository.",
+    "Me asks what reviewers usually attack in such papers; the Supervisor: convergence and the choice of force field."
+   ]
+  },
+  {
+   "id": "2026-10-13-1000",
+   "kind": "group",
+   "title": "Group meeting: one script per figure",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "tools",
+    "paper",
+    "bayes",
+    "ml"
+   ],
+   "beats": [
+    "Me proposes a figure pipeline: one script per figure reading analysis tables, so any figure can be rebuilt in a minute.",
+    "Ana shows the first Gaussian-process emulator trained on 60 simulations; the Supervisor asks how it was validated.",
+    "Jonas's DFT data generation is stuck in the queue; Me suggests splitting it into smaller jobs.",
+    "Filip's equilibration now works; he asks Me how many replicas he should run."
+   ]
+  },
+  {
+   "id": "2026-10-15-1400",
+   "kind": "student",
+   "title": "Ana and Me: osmotic coefficients and the job array",
+   "participants": [
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "bayes",
+    "cluster"
+   ],
+   "beats": [
+    "Me asks what an osmotic coefficient is; Ana explains non-ideal solutions and the semipermeable-wall simulations.",
+    "Ana asks how many of the 60 simulations finished: 58, two failed on a broken node; Me adds an automatic retry.",
+    "How simulation noise enters the likelihood; Ana asks Me whether the errors are block averages.",
+    "Plan for the emulator and a second round of simulations; Me promises a status page of the runs."
+   ]
+  },
+  {
+   "id": "2026-10-16-1300",
+   "kind": "corridor",
+   "title": "Corridor chat with Radek: quota exceeded",
+   "participants": [
+    "Radek",
+    "Me"
+   ],
+   "threads": [
+    "cluster",
+    "cacl2"
+   ],
+   "beats": [
+    "Me's project space hit the quota with CaCl2 trajectories.",
+    "Radek: compressed xtc, no velocities, a frame every 10 ps is plenty for RDFs; Me asks how many frames an RDF really needs.",
+    "Long-term storage: tar archives, few big files instead of millions of small ones.",
+    "Me promises to clean up by Monday."
+   ]
+  },
+  {
+   "id": "2026-10-19-0930",
+   "kind": "cluster",
+   "title": "Cluster meeting: GPU order and container images",
+   "participants": [
+    "Radek",
+    "Me",
+    "Jonas"
+   ],
+   "threads": [
+    "gpu",
+    "cluster",
+    "ml"
+   ],
+   "beats": [
+    "The four GPUs are ordered; delivery three to four weeks; Radek must check the server's power supply.",
+    "An Apptainer image with GROMACS, MDAnalysis and matplotlib for the whole group; Jonas asks for PyTorch in a separate image.",
+    "Fair use once the GPUs arrive: at most two per person during working hours.",
+    "Me promises to write a short how-to for the container images."
+   ]
+  },
+  {
+   "id": "2026-10-20-1100",
+   "kind": "student",
+   "title": "Filip and Me: from CaCl2 to MgCl2",
+   "participants": [
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "onboard",
+    "cacl2",
+    "tools"
+   ],
+   "beats": [
+    "Filip's master's project takes shape: extend Me's CaCl2 pipeline to MgCl2 with the same concentrations.",
+    "Me asks why magnesium should behave differently from calcium; Filip explains the smaller ion and the tightly bound water.",
+    "Which parameters to change in the pipeline (ion names, charges, parameter files); Filip asks how many runs that would be.",
+    "Me promises to make the pipeline take the ion as a parameter."
+   ]
+  },
+  {
+   "id": "2026-10-22-1100",
+   "kind": "corridor",
+   "title": "Corridor chat: eV per angstrom to kJ per mol per nm",
+   "participants": [
+    "Jonas",
+    "Me"
+   ],
+   "threads": [
+    "ml",
+    "tools"
+   ],
+   "beats": [
+    "Jonas asks Me to double-check his unit conversion from DFT forces in eV per angstrom to GROMACS kJ/mol/nm (964.85).",
+    "Me asks what a single-point calculation is; Jonas explains.",
+    "A sign error in the forces once cost Jonas a week; Me suggests a unit test with a known molecule.",
+    "Me promises to write the unit test."
+   ]
+  },
+  {
+   "id": "2026-10-23-1530",
+   "kind": "corridor",
+   "title": "Corridor chat: the last CaCl2 run finishes",
+   "participants": [
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "cacl2",
+    "ecc"
+   ],
+   "beats": [
+    "Friday afternoon: the 48th CaCl2 run just finished and Me is relieved.",
+    "Tomáš asks how many GPU hours the whole set took and how long it took in calendar time including the outage.",
+    "Me asks Tomáš what a hydration free energy is and why people use it to fit ion parameters.",
+    "Tomáš asks Me to keep the plotting style identical for his paper figures; Me promises the style file."
+   ]
+  },
+  {
+   "id": "2026-10-26-1600",
+   "kind": "seminar",
+   "title": "Seminar Q&A: machine-learned potentials for salty water",
+   "participants": [
+    "Henrik",
+    "Supervisor",
+    "Jonas",
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "seminar",
+    "ml"
+   ],
+   "beats": [
+    "Jonas asks Henrik how his potentials handle long-range electrostatics with a local cutoff.",
+    "The Supervisor asks about transferability from bulk to interfaces.",
+    "Me asks how trained models are versioned and shared so others can reproduce results.",
+    "Ana asks about uncertainty estimates from committees; Henrik admits they are often overconfident."
+   ]
+  },
+  {
+   "id": "2026-10-27-1000",
+   "kind": "group",
+   "title": "Group meeting: CaCl2 results and the angstrom bug",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "cacl2",
+    "tools"
+   ],
+   "beats": [
+    "All 48 runs are done; Me presents RDFs for all concentrations and scalings.",
+    "Lenka notices the contact peak sits at 2.7 nm, which is impossible; Me realises MDAnalysis returned angstrom while the axis says nm; laughter, the fix is a factor of ten.",
+    "The Supervisor asks how many runs each curve averages; full charges overestimate contact pairing and form small clusters at 2 mol/kg, scaled charges reduce it.",
+    "Me promises an automatic unit check in the plotting code; Filip will reuse the pipeline for MgCl2."
+   ]
+  },
+  {
+   "id": "2026-10-29-1400",
+   "kind": "student",
+   "title": "Tomáš and Me: counting bound calcium per lipid",
+   "participants": [
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "ecc",
+    "nmr",
+    "paper"
+   ],
+   "beats": [
+    "How to define 'bound': a distance cutoff to carboxylate and phosphate oxygens; Tomáš asks Me which cutoff the code uses.",
+    "Me asks what the 'electrometer concept' is that everyone keeps mentioning; Tomáš explains.",
+    "Normalising per lipid and per leaflet; checking convergence over time.",
+    "Me promises the plot of order-parameter change versus bound calcium per lipid for the paper."
+   ]
+  },
+  {
+   "id": "2026-10-30-1000",
+   "kind": "corridor",
+   "title": "Corridor chat: numbers for the grant report",
+   "participants": [
+    "Supervisor",
+    "Me"
+   ],
+   "threads": [
+    "cacl2",
+    "gpu",
+    "tools"
+   ],
+   "beats": [
+    "The Supervisor needs numbers for a grant report by Monday.",
+    "How many simulations has the group run this year, how much simulated time, how many GPU hours; Me answers for the CaCl2 project (48 runs, 9.6 microseconds, about 480 GPU hours).",
+    "Me asks whether the report should mention the software tools.",
+    "Me promises a short table with all numbers by tonight."
+   ]
+  },
+  {
+   "id": "2026-11-02-1000",
+   "kind": "cluster",
+   "title": "Cluster meeting: the new GPUs are in",
+   "participants": [
+    "Radek",
+    "Me",
+    "Jonas",
+    "Supervisor"
+   ],
+   "threads": [
+    "gpu",
+    "cluster"
+   ],
+   "beats": [
+    "The four GPUs are installed; Radek updated the drivers.",
+    "Me's benchmark: Tomáš's membrane system runs about 2.5 times faster; the Supervisor asks what ns/day means for the paper timeline.",
+    "Fair-use rule confirmed; Jonas promises to behave.",
+    "Radek asks Me to add the new GPUs to the job templates."
+   ]
+  },
+  {
+   "id": "2026-11-03-1000",
+   "kind": "group",
+   "title": "Group meeting: GPUs, MgCl2 and the paper deadline",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "gpu",
+    "paper",
+    "bayes",
+    "cacl2"
+   ],
+   "beats": [
+    "Filip's MgCl2 runs started on the new GPUs.",
+    "Lenka shows the order-parameter comparison for POPS; Tomáš asks Me to rerun one system that drifted.",
+    "Ana's emulator passes leave-one-out validation.",
+    "The Supervisor reminds everyone: the paper goes out on 23 November."
+   ]
+  },
+  {
+   "id": "2026-11-04-1100",
+   "kind": "student",
+   "title": "Tomáš and Me: rerunning the drifting system",
+   "participants": [
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "ecc",
+    "paper",
+    "tools"
+   ],
+   "beats": [
+    "One of Tomáš's POPC/POPS systems drifts: the area per lipid keeps shrinking; Me finds isotropic instead of semi-isotropic pressure coupling in the input file.",
+    "Me asks what semi-isotropic pressure coupling means and why membranes need it; Tomáš explains.",
+    "How many nanoseconds are lost, and how many replicas need rerunning before the paper deadline; Tomáš asks Me whether the new GPUs make it feasible.",
+    "Me promises to rerun it tonight and to add a check of the pressure-coupling settings to the pipeline."
+   ]
+  },
+  {
+   "id": "2026-11-05-1300",
+   "kind": "collaboration",
+   "title": "Collaboration call with Petra: order parameters versus simulations",
+   "participants": [
+    "Petra",
+    "Lenka",
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "nmr",
+    "ecc",
+    "paper"
+   ],
+   "beats": [
+    "Petra's new data: changes of alpha and beta order parameters with CaCl2 for POPC and POPC/POPS.",
+    "Me asks what a quadrupolar splitting is and how it becomes an order parameter.",
+    "Scaled-charge calcium reproduces the trend of the beta carbon; the full-charge model changes it far too much.",
+    "Petra asks how many simulations and how long; Me answers; agreement to include her data in the paper."
+   ]
+  },
+  {
+   "id": "2026-11-06-1130",
+   "kind": "corridor",
+   "title": "Corridor chat: error bars and a broken axis",
+   "participants": [
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "paper",
+    "tools"
+   ],
+   "beats": [
+    "Tomáš wants a broken y-axis on the density profile; Me suggests an inset or a log scale instead.",
+    "Tomáš asks what exactly the error bars are (standard error over replicas); Me explains.",
+    "Deadline stress; Me offers to take over the supplementary figures."
+   ]
+  },
+  {
+   "id": "2026-11-09-1000",
+   "kind": "paper",
+   "title": "Paper sprint: figures and the supplement",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "paper",
+    "ecc"
+   ],
+   "beats": [
+    "Draft status: introduction done, results half done.",
+    "The Supervisor reads figure 3 and asks which units are on the axes; Me fixes the kJ/mol labels.",
+    "A supplementary table of all simulations: system, lipids, ions, length, replicas; Me will generate it from the run database.",
+    "Who writes what: Me the computational details, Lenka the NMR comparison, Tomáš the discussion."
+   ]
+  },
+  {
+   "id": "2026-11-10-1000",
+   "kind": "group",
+   "title": "Group meeting: Ana's first posterior",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "bayes",
+    "ml",
+    "cacl2"
+   ],
+   "beats": [
+    "Ana's first posterior: sigma well constrained, epsilon almost flat.",
+    "The Supervisor suggests more targets; Me asks how many more simulations that means.",
+    "Jonas: training is three times faster on the new GPUs.",
+    "Filip's first MgCl2 RDFs: hardly any contact pairs."
+   ]
+  },
+  {
+   "id": "2026-11-12-1530",
+   "kind": "one_on_one",
+   "title": "1:1 with supervisor: packaging the tools and what's next",
+   "participants": [
+    "Supervisor",
+    "Me"
+   ],
+   "threads": [
+    "tools",
+    "cacl2"
+   ],
+   "beats": [
+    "Me wants to turn the analysis pipeline into an installable package with tests and documentation.",
+    "The Supervisor asks whether the CaCl2 project should become a short paper; Me asks what a journal would expect for claims about ion pairing.",
+    "Me asks for a course on statistical mechanics basics; the Supervisor agrees.",
+    "The end-of-year review is scheduled for 7 December."
+   ]
+  },
+  {
+   "id": "2026-11-13-1000",
+   "kind": "corridor",
+   "title": "Corridor chat with Radek and Ana: 600 jobs at once",
+   "participants": [
+    "Radek",
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "cluster",
+    "bayes"
+   ],
+   "beats": [
+    "Ana submitted 600 jobs at once and the queue is clogged.",
+    "Radek asks for throttling with %20 in the array; Ana apologises.",
+    "Me adds the throttle to the template and asks Radek how many concurrent jobs are reasonable.",
+    "Small talk first: Radek's bicycle got a flat tyre in the rain.",
+    "Radek shows how the job array starved everyone else's jobs for an hour and explains how the scheduler sees 600 pending jobs."
+   ]
+  },
+  {
+   "id": "2026-11-16-1100",
+   "kind": "student",
+   "title": "Jonas and Me: out of memory on the new GPUs",
+   "participants": [
+    "Jonas",
+    "Me"
+   ],
+   "threads": [
+    "ml",
+    "gpu"
+   ],
+   "beats": [
+    "Jonas's training crashes out of memory even on 48 GB cards.",
+    "Batch size and the cutoff radius drive memory; mixed precision; Jonas asks Me how to log GPU memory over time.",
+    "Me asks what 'equivariant' means in plain words.",
+    "Me promises a job script that checkpoints every epoch and resubmits itself."
+   ]
+  },
+  {
+   "id": "2026-11-17-1000",
+   "kind": "group",
+   "title": "Group meeting: paper figures and missing contact pairs",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "paper",
+    "cacl2",
+    "bayes"
+   ],
+   "beats": [
+    "Paper status: the Supervisor asks Me how many figures are final and whether the error bars are now the same everywhere.",
+    "Filip's MgCl2 runs show almost no contact pairs; the Supervisor asks how long the runs were and how many.",
+    "Ana reports on the 600-job incident and the new throttled job arrays.",
+    "Jonas: the out-of-memory crashes are fixed by smaller batches and checkpointing."
+   ]
+  },
+  {
+   "id": "2026-11-17-1400",
+   "kind": "corridor",
+   "title": "Corridor chat: why Filip's RDF is noisy",
+   "participants": [
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "cacl2",
+    "onboard"
+   ],
+   "beats": [
+    "Filip's Mg-Cl RDF is noisy: a bin width of 0.001 nm and few ions.",
+    "Me suggests 0.005 nm bins and more frames.",
+    "Me asks why magnesium's hydration shell is so tight; Filip explains the slow water exchange and why contact pairs barely form in 200 ns.",
+    "Filip asks whether he should just run longer, and how many microseconds that would take; Me estimates the GPU hours.",
+    "Me promises to add bin width and number of frames to the plot legend automatically."
+   ]
+  },
+  {
+   "id": "2026-11-19-1000",
+   "kind": "journal_club",
+   "title": "Journal club: Bayesian calibration of force fields",
+   "participants": [
+    "Ana",
+    "Supervisor",
+    "Lenka",
+    "Jonas",
+    "Me"
+   ],
+   "threads": [
+    "bayes"
+   ],
+   "beats": [
+    "Ana presents a paper on Bayesian calibration of force-field parameters with emulators and a model-discrepancy term.",
+    "Me asks about MCMC diagnostics and the effective sample size.",
+    "The Supervisor on priors as hidden choices; Lenka asks whether NMR data can enter the likelihood.",
+    "Jonas asks whether the same machinery could tune machine-learned potentials."
+   ]
+  },
+  {
+   "id": "2026-11-20-1100",
+   "kind": "student",
+   "title": "Lenka and Me: reviewing the order-parameter script",
+   "participants": [
+    "Lenka",
+    "Me"
+   ],
+   "threads": [
+    "nmr",
+    "tools"
+   ],
+   "beats": [
+    "Code review of Me's order-parameter script before the paper uses it.",
+    "Lenka asks how hydrogens are handled; Me asks what a united-atom force field is.",
+    "Averaging over lipids and over time, and how the error is computed.",
+    "Lenka asks for a test against a published reference trajectory; Me promises it."
+   ]
+  },
+  {
+   "id": "2026-11-23-1300",
+   "kind": "paper",
+   "title": "Paper submission: last checks",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "paper",
+    "ecc"
+   ],
+   "beats": [
+    "Final pass through the figures.",
+    "The Supervisor asks Me once more how many simulations and how much total simulated time to state in the methods.",
+    "The data repository link and the code availability statement.",
+    "Submission at 4 pm; Lenka brought a cake.",
+    "Tomáš is nervous and keeps finding typos; Lenka checks that every distance axis says nm.",
+    "Suggested reviewers: people they have not co-authored with (no names spoken, they agree to pick them by e-mail); the cover letter.",
+    "Me double-checks that the repository contains the input files and analysis scripts for all simulations."
+   ]
+  },
+  {
+   "id": "2026-11-24-1000",
+   "kind": "group",
+   "title": "Group meeting: paper submitted, Christmas on the horizon",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "paper",
+    "xmas",
+    "cacl2",
+    "cluster"
+   ],
+   "beats": [
+    "Congratulations on the submission.",
+    "Next: should the CaCl2 project become a short paper?",
+    "Lenka raises the Christmas party and starts a date poll; Jonas proposes an ugly sweater day.",
+    "Filip's MgCl2 problem (contact pairs never form); a cluster maintenance in December is coming.",
+    "Ana asks Me whether the GPUs will be free during the holidays for her membrane runs.",
+    "The Supervisor asks Me to start planning the archiving of finished projects before the maintenance."
+   ]
+  },
+  {
+   "id": "2026-11-25-1100",
+   "kind": "corridor",
+   "title": "Corridor chat: Marta's data arrive",
+   "participants": [
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "itc",
+    "ecc"
+   ],
+   "beats": [
+    "Marta sent her raw NMR spectra and ITC fits; Tomáš is excited.",
+    "Her concentrations are in mM of total calcium in the cell; Tomáš asks Me how to compare them with the simulations, which are in mol/kg and have a finite box.",
+    "Me asks what a binding isotherm is; Tomáš explains.",
+    "Me promises a small conversion script and a plot of both on the same axes."
+   ]
+  },
+  {
+   "id": "2026-11-26-1100",
+   "kind": "cluster",
+   "title": "Cluster meeting: December maintenance and archiving",
+   "participants": [
+    "Radek",
+    "Me",
+    "Supervisor"
+   ],
+   "threads": [
+    "cluster",
+    "cacl2",
+    "xmas"
+   ],
+   "beats": [
+    "Maintenance 14-18 December with a storage upgrade; the queue is drained from the 13th.",
+    "Jobs over Christmas: submit after the maintenance; who needs GPUs over the holidays.",
+    "No backups on project space: archive important data; Me plans tar archives of the CaCl2 runs; the Supervisor asks how much data that is.",
+    "Me asks Radek how to verify that a tar archive is complete (checksums, listing it once).",
+    "Radek reminds everyone that the login node is not for analysis; the Supervisor asks Me to tell the students."
+   ]
+  },
+  {
+   "id": "2026-11-27-1400",
+   "kind": "corridor",
+   "title": "Friday corridor chat: Secret Santa and the holiday queue",
+   "participants": [
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "xmas",
+    "ml",
+    "cluster"
+   ],
+   "beats": [
+    "Jonas asks Me how many GPU jobs he may queue over Christmas.",
+    "Secret Santa: the 300 crown limit; Filip has never done it.",
+    "Ugly sweater ideas; Jonas already owns one with a blinking reindeer.",
+    "Filip asks Me how the holiday queue works if nobody is in the office to restart failed jobs; Me suggests self-resubmitting jobs with a stop file.",
+    "They try the newly repaired coffee machine; it works, for now."
+   ]
+  },
+  {
+   "id": "2026-11-30-1500",
+   "kind": "collaboration",
+   "title": "Collaboration call with Marta: binding constants and a joint paper",
+   "participants": [
+    "Marta",
+    "Supervisor",
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "itc",
+    "ecc"
+   ],
+   "beats": [
+    "Marta's ITC binding constants compared with the simulations.",
+    "Me asks what endothermic binding implies; entropy and water release.",
+    "Me computed the bulk calcium concentration from the density far from the membrane.",
+    "A joint paper; the Supervisor suggests waiting for the reviews of the current one.",
+    "Marta asks how many simulations the binding curve rests on and how long each was; Me answers.",
+    "Me promises to send Marta the simulated binding isotherm as a table with concentrations in mM."
+   ]
+  },
+  {
+   "id": "2026-12-01-1000",
+   "kind": "group",
+   "title": "Group meeting: Christmas party, ugly sweaters and reviews",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "xmas",
+    "bayes",
+    "cacl2"
+   ],
+   "beats": [
+    "Christmas party on Thursday 17 December, 6 pm, the restaurant near the tram stop.",
+    "Secret Santa with a 300 crown limit; ugly sweater day on Thursday 10 December.",
+    "End-of-year reviews 7-11 December; the Supervisor asks everyone to bring a short list.",
+    "Work: Ana is adding the order-parameter target; Me finished archiving the CaCl2 data.",
+    "Jonas announces he will judge the ugly sweaters 'scientifically', with a rubric; Lenka asks Me to make the voting form.",
+    "Filip asks what an end-of-year review is and whether he needs one as a master's student."
+   ]
+  },
+  {
+   "id": "2026-12-02-1600",
+   "kind": "corridor",
+   "title": "Corridor chat: the ugly sweater voting form",
+   "participants": [
+    "Lenka",
+    "Jonas",
+    "Me"
+   ],
+   "threads": [
+    "xmas"
+   ],
+   "beats": [
+    "Jonas presents his 'scientific' rubric for the ugly sweater contest: blinking lights, number of reindeer, knitting errors per square metre.",
+    "Lenka asks Me to build a voting form; how many votes per person, anonymous or not.",
+    "Jonas asks Me to plot the results with error bars; Lenka asks what the units would be; laughter.",
+    "Me promises the form by Wednesday evening and a live results page on the party projector."
+   ]
+  },
+  {
+   "id": "2026-12-03-1400",
+   "kind": "student",
+   "title": "Ana and Me: adding the order-parameter target",
+   "participants": [
+    "Ana",
+    "Me"
+   ],
+   "threads": [
+    "bayes",
+    "gpu",
+    "nmr"
+   ],
+   "beats": [
+    "Following the 1:1 on 2 December: the discrepancy term and the order-parameter target.",
+    "Me asks what the Lorentz-Berthelot combining rules are.",
+    "Membrane runs are expensive; GPU hours over Christmas; Ana asks Me how many membrane runs fit before the maintenance.",
+    "Ana asks how many simulations the order-parameter target adds per round and whether each needs four replicas; Me estimates GPU hours.",
+    "Me promises to run a pilot of three membrane systems before the maintenance and to set up the queue so they restart automatically."
+   ]
+  },
+  {
+   "id": "2026-12-03-1630",
+   "kind": "seminar",
+   "title": "Seminar Q&A: neutron scattering of concentrated electrolytes",
+   "participants": [
+    "Yusuf",
+    "Supervisor",
+    "Lenka",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "seminar",
+    "cacl2"
+   ],
+   "beats": [
+    "Me asks how neutron data are compared with simulated RDFs: S(q), Fourier transforms, angstrom versus nm.",
+    "Isotope substitution, explained by Yusuf.",
+    "The Supervisor asks about calcium-chloride contact pairs at 2 molal.",
+    "Filip asks about magnesium.",
+    "Small talk: the visitor's flight was late and the seminar room was cold.",
+    "Me asks about the error bars on experimental g(r) curves and how they would compare with the replica error bars in simulations."
+   ]
+  },
+  {
+   "id": "2026-12-04-1200",
+   "kind": "corridor",
+   "title": "Corridor chat: the party committee",
+   "participants": [
+    "Lenka",
+    "Tomáš",
+    "Me"
+   ],
+   "threads": [
+    "xmas"
+   ],
+   "beats": [
+    "The restaurant is booked for 14; vegetarian options.",
+    "Who brings music; ugly sweater prize categories.",
+    "Me volunteers a slideshow of 'the year in plots', including the angstrom bug.",
+    "Tomáš still has not bought a Secret Santa present and asks what you can get for 300 crowns.",
+    "Lenka asks Me whether the slideshow can include the plot of the GPU queue waits from September; plans for the ugly sweater day on Thursday."
+   ]
+  },
+  {
+   "id": "2026-12-04-1500",
+   "kind": "student",
+   "title": "Filip and Me: plans for the master's thesis",
+   "participants": [
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "onboard",
+    "cacl2"
+   ],
+   "beats": [
+    "Filip's thesis outline: CaCl2 versus MgCl2 ion pairing with scaled charges.",
+    "Me asks what inner-sphere and outer-sphere complexes are; Filip explains with magnesium as the example.",
+    "How many MgCl2 runs and how long, so contact pairs ever form: longer runs over Christmas on the new GPUs; Filip asks how many GPU hours he may use.",
+    "Me promises to set up self-resubmitting jobs that survive the maintenance and to review his first chapter in January."
+   ]
+  },
+  {
+   "id": "2026-12-07-1000",
+   "kind": "coreview",
+   "title": "Co-reviewing a manuscript on machine-learned potentials",
+   "participants": [
+    "Supervisor",
+    "Jonas",
+    "Me"
+   ],
+   "threads": [
+    "ml",
+    "paper"
+   ],
+   "beats": [
+    "The Supervisor got a review request and asks Jonas and Me to co-review; confidentiality.",
+    "Me checks code and data availability; Jonas checks the training data and validation.",
+    "Main points: no test of long-range electrostatics, no error bars.",
+    "Be constructive; the report is due next Friday.",
+    "Small talk: the Supervisor is wearing a Christmas tie early.",
+    "Me asks how much time reviewers usually spend on a review; the Supervisor explains how to structure a referee report.",
+    "Jonas asks Me to try installing their code from the repository to see whether it actually runs."
+   ]
+  },
+  {
+   "id": "2026-12-07-1400",
+   "kind": "review",
+   "title": "End-of-year review with the supervisor",
+   "participants": [
+    "Supervisor",
+    "Me"
+   ],
+   "threads": [
+    "xmas",
+    "tools",
+    "cacl2"
+   ],
+   "beats": [
+    "What went well: the pipeline, the CaCl2 project, the paper figures, the GPU purchase.",
+    "What was hard: the angstrom bug, the storage outage.",
+    "Goals for next year: the CaCl2 paper, releasing the Bayesian pipeline, teaching Filip.",
+    "Me asks for a chemistry course; reminder of ugly sweater day.",
+    "The Supervisor asks Me how many simulations Me ran for others this year; Me estimates from the job database.",
+    "The Supervisor suggests Me give a group seminar in January on the pipeline and good plotting habits."
+   ]
+  },
+  {
+   "id": "2026-12-08-1000",
+   "kind": "group",
+   "title": "Last group meeting before the holidays",
+   "participants": [
+    "Supervisor",
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "xmas",
+    "cluster",
+    "paper"
+   ],
+   "beats": [
+    "A round of highlights of the year.",
+    "Holiday cluster plan: who runs jobs over Christmas, maintenance 14-18 December.",
+    "Ugly sweater day on Thursday and the party on 17 December.",
+    "The Supervisor thanks everyone.",
+    "Each person names one highlight: Tomáš the submission, Ana the first posterior, Jonas the new GPUs, Filip his first journal club, Lenka the NMR comparison, Me the 48 runs (and the angstrom bug).",
+    "Jonas asks Me how many GPU hours he may use over the holidays; Radek's maintenance is mentioned; Me will set up the self-resubmitting jobs.",
+    "Lenka reminds people about Secret Santa presents and asks who still needs a sweater."
+   ]
+  },
+  {
+   "id": "2026-12-08-1300",
+   "kind": "corridor",
+   "title": "Corridor chat: cake, sweaters and the last jobs before maintenance",
+   "participants": [
+    "Radek",
+    "Jonas",
+    "Me"
+   ],
+   "threads": [
+    "cluster",
+    "xmas"
+   ],
+   "beats": [
+    "Leftover cake in the kitchen; Radek admits he owns an ugly sweater too, with a server rack on it.",
+    "Jonas asks how many jobs he may still submit before the queue is drained on 13 December; Radek explains what happens to running jobs.",
+    "Me asks Radek how to make the self-resubmitting jobs wait for the end of maintenance; a stop file and a dependency.",
+    "Radek reminds them that project space has no backups and asks whether the archives are done; Me confirms."
+   ]
+  },
+  {
+   "id": "2026-12-08-1500",
+   "kind": "retro",
+   "title": "Tools retrospective: what to build next year",
+   "participants": [
+    "Lenka",
+    "Tomáš",
+    "Ana",
+    "Jonas",
+    "Filip",
+    "Me"
+   ],
+   "threads": [
+    "tools"
+   ],
+   "beats": [
+    "Wishlist: a dashboard of running jobs, automatic analysis after each run, unit checks in plots.",
+    "Lenka wants the order-parameter tool with an experimental overlay; Ana wants automatic emulator retraining.",
+    "Votes; Me prioritises.",
+    "Small talk: some are already wearing Christmas jumpers a few days early.",
+    "Tomáš asks for a figure pipeline that also writes the caption with the number of replicas and the units; Jonas wants a GPU usage dashboard; Filip wants better onboarding notes.",
+    "Me sums up the top three for the first months of next year and who will test them."
+   ]
+  }
+ ]
+}

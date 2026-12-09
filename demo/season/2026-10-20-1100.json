@@ -1,0 +1,278 @@
+{
+ "lines": [
+  {
+   "speaker": "Filip",
+   "text": "So, is this the same table as last time? I keep losing track in this room."
+  },
+  {
+   "speaker": "Me",
+   "text": "Same table, yeah. At least the coffee machine decided to work today, that's the main thing."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I saw that, actually. First time in two weeks I got coffee without walking to the other corridor."
+  },
+  {
+   "speaker": "Me",
+   "text": "Enjoy it while it lasts. Okay, so, I wanted to sit down properly about your MgCl2 setup, now that the equilibration is finally running clean."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes. The two-femtosecond time step with the proper minimisation, NVT, NPT, that all works now. No more LINCS warnings."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, that was a nasty one. And thanks for not skipping the minimisation again."
+  },
+  {
+   "speaker": "Filip",
+   "text": "[laughs] Learned that lesson. So I wanted to talk about how the master's project is taking shape. The idea is to extend your CaCl2 pipeline to MgCl2."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, so same structure but swap the ion. Which concentrations were you thinking?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "The same three as yours. So 0.5, 1.0 and 2.0 mol/kg, so we can compare directly against calcium."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the clean way to do it, one variable at a time. And I guess full charges plus the scaled set, like 0.85, 0.80, 0.75?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, exactly the same grid, that's the point. Same box size, same water model, only calcium becomes magnesium."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, before we go further, chemistry question. Why should magnesium behave differently at all? It's the same charge, plus two, and honestly it's just a smaller calcium, no?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's exactly it, the size. The magnesium ion is smaller, so the electric field at its surface is much stronger, and the first hydration shell is bound much more tightly."
+  },
+  {
+   "speaker": "Me",
+   "text": "Tightly meaning what, the waters sit closer, or...?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Closer, and they basically don't leave. Water exchange around magnesium is on microsecond timescales. Around calcium a water molecule exchanges in, um, nanoseconds or tens of nanoseconds."
+  },
+  {
+   "speaker": "Me",
+   "text": "Microseconds. And our runs are 200 nanoseconds each, so in one run a first-shell water basically never leaves."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Basically never, yes. And that's the problem for ion pairing. A chloride can only form a contact pair with magnesium if a water leaves the first shell first."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so Mg-Cl contact pairs should barely form in our kind of simulations."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Right. In the literature people run microsecond simulations to see even a few exchange events. So the interesting question is whether we see the same charge-scaling trend as you saw with calcium, or basically nothing happening at all."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that's actually a nice, simple story either way. Now the practical part. What actually changes in the pipeline?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "The ion names in the topology, so CA2+ becomes MG2+, CL stays CL. The water model stays. And the parameter files, the .mdp files don't change at all."
+  },
+  {
+   "speaker": "Me",
+   "text": "And the Coulomb charges for the scaled set, we just apply the same factors to magnesium's plus two?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, same 0.85, 0.80, 0.75 scalings. The script you use to rewrite the topology, that should work if I just change the ion name."
+  },
+  {
+   "speaker": "Me",
+   "text": "In principle. The tricky bit is that right now the ion species is hard-coded in a few places, the analysis script especially, it selects atoms by name, CA2+ or whatever, in the RDF."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Ah, so if I forget to change that, the RDF would just be empty or crash."
+  },
+  {
+   "speaker": "Me",
+   "text": "Or worse, silently give you an empty selection and a plot full of zeros. That's exactly the kind of thing that bit us with the angstrom bug, the plot looks plausible until you read it carefully."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So, um, how many runs would this be in total? Same as yours?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Same grid, so three concentrations times four charge scalings times four replicas, that's 48 runs of 200 nanoseconds each."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Forty-eight. And about ten hours per run on one GPU, like yours?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Probably a bit less, same box size, but yeah, roughly. So around 480 GPU-hours total, and with the fair-use rule, two GPUs during working hours, that's a few weeks of wall time if we're patient."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's fine, I'm not in a hurry yet. Should I start with just one concentration like we said before, four replicas, and see?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd still do that, yes. Start with 0.5 mol/kg, four replicas, check that the RDF and the coordination numbers look sane, then submit the rest."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. And for the RDF plots, same axes as yours? r in nanometres on the x-axis."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, and I mean this sincerely after the angstrom bug, please check the contact peak lands near 0.27 nanometres, not 2.7. If magnesium contact pairs are rare the first-shell peak in the Mg-O water RDF is the thing to look at anyway."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Mg-O RDF for the hydration shell, and Mg-Cl for the pairs, however few there are. And coordination numbers from the integral up to the first minimum?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly, integral of 4 pi r squared rho g(r) up to the first minimum. The script already does that for Ca-Cl, we just need it to accept magnesium too."
+  },
+  {
+   "speaker": "Filip",
+   "text": "One thing I wanted to ask, coordination number, that's just, um, the average count of neighbours in the shell?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, average number of neighbours within the cutoff. For magnesium I'd expect something like six, a nice octahedral shell, but you'll see it in the data."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So what should we actually change first? I could go through the scripts this week."
+  },
+  {
+   "speaker": "Me",
+   "text": "Better if I do the refactoring. I'll make the whole pipeline take the ion as a parameter, so you call it with, like, --ion MG2+, and everything, setup, topology rewriting, analysis, picks it up. One name in one place instead of six scattered hard-coded ones."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That would help a lot. Then I just run it without touching the code."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the idea. I'll add MgCl2 to the versioned repository, I promised that already, and I'll have the parameterised version pushed by, let's say, Friday. Then you set up the first system and I'll review the topology before you submit anything."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Perfect. I'll prepare the 0.5 mol/kg system in the meantime, with the minimisation and equilibration protocol from last time."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good. And check the new-system checklist I sent you, the one with the frame stride and the units, before we fill the queue with forty-eight jobs."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I will. And Radek will be happier if we stage the I/O on node-local scratch, he mentioned that once."
+  },
+  {
+   "speaker": "Me",
+   "text": "The job templates already do that. Okay, I have to run, Lenka wanted help with a figure axis. So: I refactor, you build the first system, we meet again before you submit."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Sounds good. Thanks, this actually makes the project feel real now."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and project scope",
+   "at": 0,
+   "detail": "Coffee machine and table banter, then Filip frames his master's project as extending the CaCl2 pipeline to MgCl2 at the same three concentrations."
+  },
+  {
+   "title": "Why magnesium differs",
+   "at": 10,
+   "detail": "Filip explains the smaller ion binds its first hydration shell so tightly that water exchange takes microseconds, so Mg-Cl contact pairs barely form in 200 ns runs."
+  },
+  {
+   "title": "Pipeline changes and run count",
+   "at": 22,
+   "detail": "They work out what changes between CaCl2 and MgCl2 in the scripts and topology, and count 48 runs of 200 ns, about 480 GPU-hours."
+  },
+  {
+   "title": "Parameterisation plan and wrap-up",
+   "at": 36,
+   "detail": "Me takes on refactoring the pipeline to take the ion as a parameter, Filip prepares the first 0.5 mol/kg system, and they agree to review before submitting."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Parameterise pipeline by ion",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 36,
+   "detail": "Me will refactor the pipeline so the ion species is a single command-line parameter, pushed to the repository by Friday."
+  },
+  {
+   "title": "Add MgCl2 to versioned repository",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 37,
+   "detail": "Me adds the MgCl2 setup to the versioned pipeline repository as previously promised."
+  },
+  {
+   "title": "Review Filip's topology before submission",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 38,
+   "detail": "Me will check Filip's topology and setup before any production jobs are submitted."
+  },
+  {
+   "title": "Prepare 0.5 mol/kg MgCl2 system",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 39,
+   "detail": "Filip builds the first system, one concentration, four replicas, using the full minimisation and equilibration protocol."
+  },
+  {
+   "title": "Full 48-run grid vs staged start",
+   "kind": "decided",
+   "owner": "",
+   "at": 31,
+   "detail": "Start with 0.5 mol/kg and four replicas to validate, then submit the full 48-run grid (3 concentrations x 4 scalings x 4 replicas)."
+  },
+  {
+   "title": "Will MgCl2 show any charge-scaling trend",
+   "kind": "open",
+   "owner": "",
+   "at": 20,
+   "detail": "It is unclear whether charge scaling changes Mg-Cl pairing measurably given the microsecond water-exchange timescale."
+  }
+ ],
+ "summary": "Filip's master's project is now concrete: extend Me's CaCl2 pipeline to MgCl2 on the same grid, three concentrations (0.5, 1.0, 2.0 mol/kg) by four charge scalings (1.0, 0.85, 0.80, 0.75) by four replicas, 48 runs of 200 ns, roughly 480 GPU-hours. Filip explained that the smaller Mg2+ holds its first hydration shell so tightly that water exchange takes microseconds, so Mg-Cl contact pairs should barely form in 200 ns simulations, making the charge-scaling trend the real scientific question. The changes needed are mainly ion names and topology rewriting, but Me noted the analysis scripts hard-code the ion name and could silently produce empty RDFs. They decided to stage the runs, starting with 0.5 mol/kg and four replicas with the fixed equilibration protocol. Me promised to refactor the pipeline to take the ion as a parameter, add MgCl2 to the versioned repository by Friday, and review Filip's topology before any submission; Filip will prepare the first system in the meantime.",
+ "id": "2026-10-20-1100",
+ "title": "Filip and Me: from CaCl2 to MgCl2",
+ "kind": "student",
+ "threads": [
+  "onboard",
+  "cacl2",
+  "tools"
+ ],
+ "participants": [
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-10-01-1100",
+  "2026-10-13-1000",
+  "2026-10-16-1300"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:19:21"
+}

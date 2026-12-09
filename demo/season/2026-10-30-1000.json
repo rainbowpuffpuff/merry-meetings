@@ -1,0 +1,218 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Oh, good, you're here. The machine working today, or is it just hot water again?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It gave me an espresso an hour ago, so we're on the lucky side. For once."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, because I need to bother you before the weekend. The grant report deadline moved up — it's due Monday morning, and they want numbers on what the group has done with the compute time."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, the progress report. What kind of numbers do they want, exactly?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Simulation counts, total simulated time, GPU hours — the usual. The reviewers like to see that the allocation is being used. Can you give me a summary for your projects?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The big one this year is the CaCl2 project, that part I can do from memory. Forty-eight simulations total."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Forty-eight, okay. And the total simulated time?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Two hundred nanoseconds each, so 9.6 microseconds across the whole set. Three concentrations, four charge scalings, four replicas each."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, that's a nice number for the report. Nine point six microseconds sounds substantial."
+  },
+  {
+   "speaker": "Me",
+   "text": "And GPU hours — each run takes about ten hours on one GPU, so 48 times 10 is roughly 480 GPU hours for the production runs."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Is that all of it, or are there retries and equilibration on top? They sometimes ask for the accounting numbers."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good point. There were equilibration runs before production, plus the twelve runs we lost in the storage outage in September and restarted from checkpoints. I can pull the exact figure from sacct tonight — the 480 is just production, the real total will be a bit higher."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Please do, if it's quick. Even a rough correction would help — maybe say ten percent overhead?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd rather quote the real number than guess. sacct gives per-job GPU time, so it's one command and a bit of aggregation. I'll have it tonight."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. What about the box sizes, system composition? Do they want that level of detail?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I can put it in: cubic boxes of about five nanometres, roughly four thousand water molecules per system. It shows the systems are small but the ensemble is broad."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Hmm, small boxes — will that raise eyebrows? Five nanometres is tiny for some people."
+  },
+  {
+   "speaker": "Me",
+   "text": "For bulk ion pairing it's fine — you mostly need enough ion pairs for statistics, not a big box. And we have four replicas per condition, so the error bars come from those."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Fine, I'll mention the replicas. Now, should the others' numbers go in too? Tomáš's membranes, Jonas's training runs?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I can ask them, but they'd have to dig in their own sacct output. I can send you the command so they can run it themselves — one line with their user name."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, do that. One more thing — the pipeline itself. Should the report mention the software side, or is that out of scope?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That was actually my question. I'd argue for including it: we built a reusable analysis pipeline, Slurm job templates and a small Python package this year. Funding agencies usually like tools that outlive one project."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "True, and it justifies the software engineering position, doesn't it. Yes, put a short paragraph in — what the tools are, who uses them."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay. I'll write a few sentences: the analysis package, the job templates, and that Ana's Bayesian workflow and Filip's MgCl2 runs both build on it. Concrete users make it believable."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And maybe one line on the science outcome, so it's not just numbers — the charge-scaling result."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure. One sentence: full charges overestimate calcium–chloride contact pairing, scaled charges reduce it, consistent with what Tomáš sees at membranes. No numbers I can't back up."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Careful there — is 'contact pairing' the right term, or should I say ion pairing?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Contact ion pair is the standard term — direct Ca–Cl contact, as opposed to a solvent-shared pair with one water in between. I'll add a footnote so the non-specialist reviewers follow."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "You've thought about this more than I have. So: a table with the numbers, a tools paragraph, one outcome sentence — by tonight?"
+  },
+  {
+   "speaker": "Me",
+   "text": "By tonight, yes. A small table: runs, microseconds, GPU hours with and without overhead, plus the command for the others. I'll send it to you before I log off."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "You're a lifesaver. Then I just assemble it over the weekend and submit Monday. Thanks — and enjoy what's left of the coffee machine's good mood."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] I'll enjoy it while it lasts. Talk tonight."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Numbers for the report",
+   "at": 5,
+   "detail": "Me recites the CaCl2 project figures: 48 simulations, 9.6 microseconds, about 480 GPU hours of production."
+  },
+  {
+   "title": "Getting exact GPU accounting",
+   "at": 11,
+   "detail": "The Supervisor asks whether retries and equilibration count, and Me offers to pull exact usage from sacct rather than estimate."
+  },
+  {
+   "title": "Software tools in scope",
+   "at": 18,
+   "detail": "Me asks whether the report should mention the group's software tools; the Supervisor agrees to a short paragraph on the pipeline and its users."
+  },
+  {
+   "title": "Delivery and wrap-up",
+   "at": 26,
+   "detail": "They agree on the contents of the deliverable — table, tools paragraph, one outcome sentence — which Me will send tonight."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Compile report numbers by tonight",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 14,
+   "detail": "Me promises a short table with runs, total simulated time, and GPU hours with and without overhead, from sacct."
+  },
+  {
+   "title": "Send sacct command to colleagues",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 17,
+   "detail": "Me will send Tomáš and Jonas the one-line sacct command so they can report their own GPU hours."
+  },
+  {
+   "title": "Write software-tools paragraph",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Me drafts a paragraph on the analysis pipeline, Slurm templates and the group Python package, naming Ana's and Filip's projects as users."
+  },
+  {
+   "title": "Add outcome sentence and footnote",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me adds a one-sentence result on charge scaling with a footnote explaining contact ion pairs for non-specialists."
+  },
+  {
+   "title": "Assemble and submit report by Monday",
+   "kind": "others",
+   "owner": "Supervisor",
+   "at": 27,
+   "detail": "The Supervisor will assemble the report over the weekend and submit it Monday morning."
+  },
+  {
+   "title": "Colleagues' GPU hours",
+   "kind": "open",
+   "owner": "",
+   "at": 16,
+   "detail": "Tomáš's and Jonas's GPU-hour totals are not yet known and depend on them running the sacct command."
+  }
+ ],
+ "summary": "At the coffee machine on Friday 30 October, the Supervisor asks Me for numbers for the grant report due Monday. Me provides the CaCl2 project figures from memory: 48 simulations of 200 ns each, 9.6 microseconds total, and about 480 GPU hours of production runs, with small ~5 nm boxes of roughly 4,000 water molecules and four replicas per condition for error bars. Me offers to pull exact GPU hours including equilibration and the September outage restarts from sacct rather than estimate overhead. Me asks whether the software tools should be mentioned; the Supervisor agrees, so Me will draft a paragraph on the pipeline, Slurm templates and the group package, plus a one-sentence charge-scaling outcome with a footnote on contact ion pairs. Me promises to send the complete table, the sacct command for colleagues, and the text by tonight, and the Supervisor will assemble and submit the report over the weekend.",
+ "id": "2026-10-30-1000",
+ "title": "Corridor chat: numbers for the grant report",
+ "kind": "corridor",
+ "threads": [
+  "cacl2",
+  "gpu",
+  "tools"
+ ],
+ "participants": [
+  "Me",
+  "Supervisor"
+ ],
+ "related": [
+  "2026-10-19-0930",
+  "2026-10-22-1100",
+  "2026-10-27-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:40:44"
+}

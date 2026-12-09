@@ -1,0 +1,208 @@
+{
+ "lines": [
+  {
+   "speaker": "Lenka",
+   "text": "Oh good, you're both here. Is that machine working today or are we doing the kettle again?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It worked once this morning, then it made a sound like a dying node fan and gave up. Classic."
+  },
+  {
+   "speaker": "Me",
+   "text": "I got hot water from it on Monday, so statistically you're due a failure. [laughs]"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Fine, kettle it is. Actually, perfect timing, because Jonas has been telling me about his sweater rubric and I need you two to be serious for five minutes."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I am completely serious. So, the rubric. Category one: blinking lights, zero to five points, one point per independent blinking element."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Independent? What counts as independent, one battery pack or one LED?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "One independently controllable light source. If they all blink in sync, that's one point. It has to be earned."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's a very strict operational definition. I respect it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Category two: reindeer density. Number of reindeer per sweater, normalized per square metre of visible knitwear, because Filip is smaller than Radek and it has to be fair."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "How do you even measure the area? Do we estimate or do you bring a tape measure?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Estimate, obviously. Front plus back, arms excluded. Keep up."
+  },
+  {
+   "speaker": "Me",
+   "text": "Wait, what counts as a reindeer? Is a reindeer with a red nose still a reindeer, or is it a different species and therefore a separate category?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Um. A red-nosed one counts as one reindeer but gets a sub-bonus under blinking lights if the nose actually lights up. I'll add a footnote."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And the last one, the knitting errors per square metre. You cannot be judging people's actual knitting, Jonas."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Not flaws in execution — intentional errors! Like a penguin wearing sunglasses, a bauble with the wrong number of dimensions, a Christmas tree that's clearly a fractal. One point per error, judged by me."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Judged by you alone? That's a single-rater bias of epic proportions. We need a committee."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Fine, a committee of three, majority vote on disputed errors. Anyway — Me. We need a voting form. You built things before, can you do it?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, that's easy. But first: how many votes does each person get? One vote per category per sweater, or rank all the sweaters one to five?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Hmm. I'd say score each sweater from one to five in each category, that's simpler than ranking if someone has to leave early."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Scores, yes. And anonymous — I don't want Radek knowing I gave his moose sweater a two."
+  },
+  {
+   "speaker": "Me",
+   "text": "Wait, is a moose even in scope? You said reindeer. Is a moose a reindeer for scoring purposes?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It's... look, it's a northern ruminant with antlers, it counts at zero point five reindeer. Write that down."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "So anonymous, one-to-five scores per category. And I assume you'll want to plot the results, because everything you do ends up as a plot."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yes! Me, you have to plot it. Bar chart, per person, per category. With error bars. It's not science without error bars."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "What would the error bars even be, Jonas? What are the units on that axis?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Standard error over voters, obviously, in sweater points. [laughs]"
+  },
+  {
+   "speaker": "Me",
+   "text": "I mean, technically I could do standard deviation over voters per sweater. Units would be points, one to five scale, error bars plus minus one sigma. I can't believe I'm saying this seriously."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Don't encourage him. But if there's a projector at the party anyway, a live results page would be fun — scores updating as people vote."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, I can do that. Voting form by Wednesday evening, anonymous, one-to-five per category, and a little results page that refreshes — I'll run it on the group server and put it on the projector at the party Thursday."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And the moose-to-reindeer conversion factor goes in the methodology section."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Deal. Send us the link when it's live, and Me — thank you, I owe you a coffee. From the working machine, when it exists again."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the real prize for ugliest sweater. [laughs] Right, I have to run, Ana's waiting on an analysis script. Form tonight or tomorrow morning, I'll ping you both."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Coffee machine small talk",
+   "at": 0,
+   "detail": "Lenka, Jonas and Me meet at the broken coffee machine and decide on the kettle."
+  },
+  {
+   "title": "Jonas's scientific sweater rubric",
+   "at": 3,
+   "detail": "Jonas presents the rubric: blinking lights, reindeer per square metre, and intentional knitting errors, with a committee for disputed errors."
+  },
+  {
+   "title": "Voting form design",
+   "at": 14,
+   "detail": "Lenka and Jonas settle on anonymous one-to-five scores per category and ask Me to build the form."
+  },
+  {
+   "title": "Plotting with error bars",
+   "at": 20,
+   "detail": "Jonas insists on a bar chart with error bars; Lenka asks about units, and Me defines standard deviation over voters in points."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Build anonymous voting form",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me promises an anonymous form with one-to-five scores per category by Wednesday evening."
+  },
+  {
+   "title": "Live results page for party projector",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me will build a refreshing results page on the group server to show on the projector at the party on Thursday 17 December."
+  },
+  {
+   "title": "Rubric committee for disputed knitting errors",
+   "kind": "decided",
+   "owner": "Jonas",
+   "at": 13,
+   "detail": "Disputed intentional knitting errors will be decided by a committee of three by majority vote."
+  },
+  {
+   "title": "Moose-to-reindeer conversion factor",
+   "kind": "open",
+   "owner": "Jonas",
+   "at": 19,
+   "detail": "Jonas rules a moose counts as 0.5 reindeer for density purposes; the methodology footnote is still to be written."
+  },
+  {
+   "title": "Form link to be shared",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 27,
+   "detail": "Lenka asks Me to send her and Jonas the link once the voting form is live."
+  }
+ ],
+ "summary": "A short corridor chat by the broken coffee machine on Wednesday 2 December, mostly about the ugly sweater contest planned for Thursday 10 December. Jonas presented his scientific rubric: blinking lights scored per independently controllable light source, reindeer density per square metre of visible knitwear (arms excluded), and intentional knitting errors scored by a committee of three. Lenka and Jonas decided the voting should be anonymous with one-to-five scores per category, and Jonas asked Me to plot the results with error bars; Lenka's question about the units on the axis prompted laughter and Me's definition of standard deviation over voters in sweater points. Me promised to deliver the anonymous voting form by Wednesday evening and a live refreshing results page for the party projector on Thursday 17 December. Jonas's ruling that a moose counts as half a reindeer remains to be written up in the methodology footnote.",
+ "id": "2026-12-02-1600",
+ "title": "Corridor chat: the ugly sweater voting form",
+ "kind": "corridor",
+ "threads": [
+  "xmas"
+ ],
+ "participants": [
+  "Jonas",
+  "Lenka",
+  "Me"
+ ],
+ "related": [
+  "2026-12-01-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:56:03"
+}

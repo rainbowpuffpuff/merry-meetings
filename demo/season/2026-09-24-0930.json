@@ -1,0 +1,208 @@
+{
+ "lines": [
+  {
+   "speaker": "Radek",
+   "text": "Morning. Don't panic, but we've had a storage failure overnight."
+  },
+  {
+   "speaker": "Me",
+   "text": "Oh no. Which storage? Please tell me not the project space."
+  },
+  {
+   "speaker": "Radek",
+   "text": "The storage server itself. It's back up now, but anything that was writing at three in the morning got cut off."
+  },
+  {
+   "speaker": "Me",
+   "text": "I had sixteen calcium chloride runs going, the 0.5 mol per kilogram batch. How many of those were writing at that point?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "From the logs, twelve of them crashed mid-write. The other four finished or were between frames."
+  },
+  {
+   "speaker": "Me",
+   "text": "Twelve. Ugh. Are the output files corrupted, or just truncated?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Truncated, mostly. The important thing is the checkpoint files are fine — GROMACS writes those separately and they were on disk before the crash."
+  },
+  {
+   "speaker": "Me",
+   "text": "So I can restart from the checkpoints with mdrun -cpi?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yes, exactly. Point it at the .cpt and it continues from the last stored step. Just check each one says it's continuing, not starting from step zero."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, I'll resubmit all twelve this morning. I'll add, um, a bit of extra wall time in the Slurm script since they lost a few nanoseconds each."
+  },
+  {
+   "speaker": "Radek",
+   "text": "How far along were they, roughly?"
+  },
+  {
+   "speaker": "Me",
+   "text": "They were two-hundred-nanosecond runs, started on the eighth of September. I think most were past 150 nanoseconds by now, so it's not a disaster, just annoying."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Could have been worse. Did you see checkpoints being written every fifteen minutes, or did you set something longer?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Default, I think every fifteen minutes, and it appends. So worst case I lose fifteen minutes of a ten-hour run. I can live with that."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. Now, the real lesson: were those trajectories writing straight to the project space?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Guilty. The runs write .xtc and .log directly to my project directory on the shared filesystem. Is that what killed them?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "That's what corrupted the outputs when the server went down. The pattern I keep telling everyone: stage everything to node-local scratch and copy the results back only at the end of the job."
+  },
+  {
+   "speaker": "Me",
+   "text": "You're right, my own template doesn't do that, which is embarrassing because I'm the one who tells people to. I'll fix it this week."
+  },
+  {
+   "speaker": "Radek",
+   "text": "If the job dies, the scratch is lost but the checkpoints — well, if you copy checkpoints back periodically, you can restart. Full copies at the end, checkpoint sync, say, every hour."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, so copy the .cpt back every hour and the big files once at the end. Quick question while I'm here — does the project space actually have backups?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "No. That's the part people don't want to hear. Home directories are backed up, project space is not. Too much data, we can't afford it."
+  },
+  {
+   "speaker": "Me",
+   "text": "So if the server had died properly, my whole nine-point-six-microsecond dataset could have been gone. That's, um, that's a bit terrifying."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Welcome to research computing. Keep a copy of anything you can't regenerate — your analysis scripts, your parameter files, your checkpoints — somewhere else. Git for code, home for small files."
+  },
+  {
+   "speaker": "Me",
+   "text": "Scripts are in Git already, at least. I'll add the input .tpr files and the final checkpoints to the home backup, those are small, right? A few megabytes each."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yes, tiny compared to trajectories. Trajectories stay in project space only, that's the compromise we all live with."
+  },
+  {
+   "speaker": "Me",
+   "text": "Understood. So my plan: restart the twelve from checkpoints today, update the job template with scratch staging and hourly checkpoint copy-back, and push it to the group so Ana's next batch and Filip's magnesium runs survive the next outage."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Do that. And when Ana starts submitting her big job arrays, make sure her runs use the template too, because they'll hammer the shared storage otherwise."
+  },
+  {
+   "speaker": "Me",
+   "text": "She's doing sixty short runs per round, so yes, that's exactly who needs it. I'll send the updated template to everyone by tomorrow and ping her before her first real round."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Good. By the way, the coffee machine survived the outage, in case you were wondering."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] That's the redundant system that never fails. Okay, I'm off to resubmit the twelve — thanks for the quick fix."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Coffee machine: news of the outage",
+   "at": 0,
+   "detail": "Radek reports the overnight storage server failure and that twelve of Me's sixteen 0.5 mol/kg CaCl2 runs crashed mid-write."
+  },
+  {
+   "title": "Restarting from checkpoints",
+   "at": 6,
+   "detail": "Radek confirms the GROMACS checkpoint files are intact and Me can restart the twelve crashed runs with mdrun -cpi, resubmitting with extra wall time."
+  },
+  {
+   "title": "Scratch staging and no backups",
+   "at": 13,
+   "detail": "Radek explains the runs died because they wrote directly to shared project space, which has no backups, and prescribes node-local scratch staging with end-of-job copy-back."
+  },
+  {
+   "title": "Fixing the job template for the group",
+   "at": 24,
+   "detail": "Me plans to update the shared Slurm job template with scratch staging and hourly checkpoint sync, and to share it with Ana and Filip before their next runs."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Restart the 12 crashed CaCl2 runs from checkpoints",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 9,
+   "detail": "Resubmit all twelve interrupted 0.5 mol/kg runs with mdrun -cpi and extra wall time in the Slurm script."
+  },
+  {
+   "title": "Update the job template with scratch staging",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 15,
+   "detail": "Add node-local scratch staging, an hourly checkpoint copy-back, and a single end-of-job results copy to the group job template."
+  },
+  {
+   "title": "Back up inputs and checkpoints to home space",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 21,
+   "detail": "Copy .tpr inputs and final checkpoint files, a few MB each, to the backed-up home directory since project space is unbacked."
+  },
+  {
+   "title": "Send updated template to the group",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Push the updated template to everyone by tomorrow and ping Ana before her first sixty-run round so her array jobs use it."
+  },
+  {
+   "title": "Project space has no backups",
+   "kind": "decided",
+   "owner": "",
+   "at": 18,
+   "detail": "Confirmed policy: home directories are backed up but project space is not, so only regenerable data may live in project space."
+  },
+  {
+   "title": "How to protect long runs against future outages",
+   "kind": "open",
+   "owner": "",
+   "at": 13,
+   "detail": "Trajectories still live only in project space; a full protection scheme for large unregenerable data is unresolved."
+  }
+ ],
+ "summary": "On Thursday 24 September, Radek told Me by the coffee machine that an overnight storage server failure had crashed twelve of the sixteen ongoing 0.5 mol/kg CaCl2 runs (200 ns each, started 8 September) while writing trajectories. The GROMACS checkpoint files survived, so Me will restart all twelve with mdrun -cpi and resubmit with extra wall time. Radek diagnosed the root cause as writing directly to shared project space, which has no backups, and repeated the rule to stage all job I/O to node-local scratch and copy results back at the end, with hourly checkpoint sync. Me promised to update the group's Slurm job template accordingly, back up small .tpr and checkpoint files to home space, and send the template to the group — especially Ana before her sixty-run job arrays — by the next day.",
+ "id": "2026-09-24-0930",
+ "title": "Corridor chat with Radek: the storage outage",
+ "kind": "corridor",
+ "threads": [
+  "cluster",
+  "cacl2"
+ ],
+ "participants": [
+  "Radek",
+  "Me"
+ ],
+ "related": [
+  "2026-09-18-1100",
+  "2026-09-21-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:13:48"
+}

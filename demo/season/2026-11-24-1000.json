@@ -1,0 +1,325 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Good morning everyone. Before anything else, congratulations. The paper went in yesterday at four, so, well done all of you."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes! And the cheese cake was excellent, if I may say so."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks. It felt a bit strange this morning, you know, waking up and not having proofs to check."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Enjoy it while it lasts, the reviews will come eventually."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Nothing from the editors yet, obviously, it's been one day. Now, next item, the bulk CaCl2 data set. Me, that's forty-eight runs, nine point six microseconds in total, yes?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, three concentrations, four charge scalings, four replicas each, two hundred nanoseconds per run. All analysis is in the repo, g(r), PMFs, contact-pair fractions, coordination numbers."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Should this become a short paper? The result is clean, full charges overestimate contact pairing and you even see small clusters at two mol/kg."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It would fit nicely as a short methods-ish paper. And it connects to Tomáš's membrane story, the same overbinding theme."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That was my feeling too. One question though, Me, the error bars on the contact-pair fractions, those are standard errors over the four replicas, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, standard error over the four replicas, and the PMF error bars come the same way. I can show block averaging as well if a reviewer wants time convergence."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Sorry, quick chemistry question from me, not for Me for once. What exactly counts as a cluster, how many ions?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "There's no sharp definition, it's usually a connected group of three or more ions, so a calcium bound to two chlorides or more, at contact distance."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, so I'd need to define it in the script, something like ions within the first minimum of g(r), around zero point four nanometres maybe. I can write that up for the paper if we go ahead."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's say yes in principle. Me, could you sketch an outline by, say, mid-December? A short paper, four figures at most."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll draft an outline with the existing figures and send it round next week."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Now, before we get any deeper into science, we need to talk about Christmas."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Finally!"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I know we never mention it before I do, so, I'm doing it now. We need a date for the party. I was thinking a Thursday evening, the second or third week of December, a restaurant near the tram stop, I'd book for fourteen."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Fourteen of us? Are we that many?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Counting everyone, yes, fourteen. I'll put a poll in the group chat today, please answer by Friday."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "And I have a proposal. An ugly sweater day. One day, everyone comes in their most terrible sweater, and we vote, and the ugliest one wins a prize."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "[laughs] I'll organise it if you promise to actually wear one, Jonas. And end-of-year reviews are the week of the seventh, so we could do the sweater day on a Thursday that week or the week after."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "I already own three candidates. This is the best idea I've had all year."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Fine by me. Right, Filip, you had something on the magnesium data?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, so, the Mg-Cl radial distribution function. With the coarser bins and more frames it's much smoother now, thanks. But the contact pair peak near zero point two nanometres is basically, um, absent. Almost no contact pairs at all in two hundred nanoseconds."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That's actually expected, isn't it? Water around magnesium exchanges very slowly, on microsecond timescales, so the contact pair can't form in a two-hundred-nanosecond window."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Right, that's what I read. My question is whether it's worth running much longer, or whether I should just report that the pair formation is outside the accessible window."
+  },
+  {
+   "speaker": "Me",
+   "text": "Can I ask a basic thing, what does 'water exchange' mean exactly here, a water molecule leaving the shell around the ion?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Yes, exactly. A contact pair can only form if a water between magnesium and chloride leaves first, and that happens maybe once per microsecond per water."
+  },
+  {
+   "speaker": "Me",
+   "text": "Then to see even a handful of events you'd need at least a few microseconds per replica, so, several times your current length. I can estimate the GPU hours tonight, but roughly it's ten times the cost of what you've run."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Could I queue that before the maintenance? Radek said something about maintenance in mid-December."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, he announced it, the fourteenth to the eighteenth, and the queue gets drained from the thirteenth. So anything long needs to be in before that, or it waits until after."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Which is a good moment to think about the second point, Ana?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "My question was actually about the holidays. Me, do the GPUs sit idle between Christmas and New Year? Because I'd like to run my next round of membrane simulations, maybe sixty jobs again, but properly throttled this time."
+  },
+  {
+   "speaker": "Me",
+   "text": "The cluster is up during the holidays, only the admins are away. If you use the array with the percent-twenty throttle like in the template, sixty jobs is fine, they'd trickle through in a day or two."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Good. And with the four new GPUs, is the fair-use rule still two per person during working hours?"
+  },
+  {
+   "speaker": "Me",
+   "text": "As far as I know, yes. Outside working hours it's more relaxed, so if you're not in a hurry, evening and weekend slots are basically free."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Perfect, I'll submit around the twenty-seventh then. Also, one thing for the fitting, when I add the order-parameter response, I'll need your help wiring the analysis into the pipeline again."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, I'll set that up in January. Actually, could you remind me what the order-parameter target is, physically?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It's the C-H order parameter, three cos squared theta minus one over two, theta being the angle between the C-H bond and the membrane normal. From deuterium NMR we get the magnitude, not the sign."
+  },
+  {
+   "speaker": "Me",
+   "text": "Got it, thanks. So I'll add that as an observable next to the densities and osmotic coefficients, and we keep the units consistent, kilojoules per mole, nanometres."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "One more thing before we close. Me, the finished projects, the CaCl2 trajectories, the membrane runs, they're all on project space, and Radek keeps reminding us there are no backups."
+  },
+  {
+   "speaker": "Me",
+   "text": "True, the project space is NFS with no backup, and I'm over quota once already. The raw trajectories are the big part, several terabytes for CaCl2 alone."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Could you plan the archiving before the maintenance? What to keep, what to compress, where it goes."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll write it up. My proposal, keep topologies, inputs, starting structures, scripts and the run database in the repo, compress the trajectories to xtc with fewer frames for the paper figures, and move the raw ones to the archive tier. I'll send Radek a size estimate this week."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. So, recap, the paper is in, the outline for the CaCl2 short paper by mid-December, the Christmas poll by Friday, Filip's GPU-hour estimate, Ana's holiday runs, and the archiving plan."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And reviewer suggestions by e-mail, people we haven't co-authored with. I'll do that today."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "I'll send the poll link right after this meeting. And Jonas, start practising your sweater."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "No practice needed. Natural talent."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Alright, thank you everyone. I have another meeting at eleven, so let's call it a day."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll send the outline and the GPU-hour estimate by Friday, and the archiving plan next week."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Thanks, Me. I'll think about whether longer runs or a 'too slow to observe' statement is the better story."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Congratulations and the CaCl2 short paper",
+   "at": 0,
+   "detail": "The group celebrates the submission and agrees in principle to turn the 48-run CaCl2 data set into a short paper, with Me drafting an outline."
+  },
+  {
+   "title": "Christmas party and ugly sweater day",
+   "at": 13,
+   "detail": "Lenka starts a date poll for the party (restaurant near the tram stop, 14 people) and takes on Jonas's ugly sweater day idea."
+  },
+  {
+   "title": "Filip's MgCl2 problem and December maintenance",
+   "at": 22,
+   "detail": "Mg-Cl contact pairs barely form in 200 ns because water exchange around Mg2+ is too slow, and the 14-18 December maintenance constrains any long new runs."
+  },
+  {
+   "title": "Holiday GPU use and archiving",
+   "at": 27,
+   "detail": "Ana plans throttled January-round simulations over the holidays, and the Supervisor asks Me to plan archiving finished project data before the maintenance."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Draft CaCl2 short-paper outline",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 12,
+   "detail": "Me will sketch an outline with existing figures, four figures at most, by mid-December."
+  },
+  {
+   "title": "Define ion cluster criterion in analysis script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 11,
+   "detail": "Me will implement a connected-group-of-ions criterion using the first minimum of g(r) for the cluster analysis."
+  },
+  {
+   "title": "Send Christmas party date poll",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 16,
+   "detail": "Lenka sends a poll in the group chat today for a Thursday-evening party for fourteen, answers due Friday."
+  },
+  {
+   "title": "Organise ugly sweater day",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 20,
+   "detail": "Lenka organises the ugly sweater day around the end-of-year review week, with a prize for the ugliest sweater."
+  },
+  {
+   "title": "Estimate GPU hours for longer MgCl2 runs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 31,
+   "detail": "Me will estimate the GPU-hour cost of multi-microsecond MgCl2 runs by Friday."
+  },
+  {
+   "title": "Whether to run long MgCl2 simulations or report kinetics as out of window",
+   "kind": "open",
+   "owner": "",
+   "at": 34,
+   "detail": "Filip has to decide between much longer runs and reporting that contact-pair formation is outside the accessible simulation window."
+  },
+  {
+   "title": "Submit throttled membrane job array over the holidays",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 28,
+   "detail": "Ana will submit about sixty jobs with the percent-twenty throttle around 27 December."
+  },
+  {
+   "title": "Plan archiving of finished projects",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 42,
+   "detail": "Me will write an archiving plan before the maintenance: repo for inputs and scripts, compressed xtc for figures, raw trajectories to the archive tier, plus a size estimate for Radek."
+  },
+  {
+   "title": "Suggest reviewers by e-mail",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 44,
+   "detail": "Tomáš collects reviewer suggestions, only people none of them have co-authored with."
+  }
+ ],
+ "summary": "At the weekly meeting on 24 November the group congratulated Tomáš and everyone involved on submitting the membrane and bulk CaCl2 paper the previous day, with no reviews yet. The Supervisor agreed in principle to a short paper on the 48-run CaCl2 data set, and Me promised an outline with at most four figures by mid-December plus a cluster-definition criterion in the analysis script. Lenka launched a date poll for the Christmas party for fourteen at a restaurant near the tram stop and took on Jonas's ugly sweater day idea. Filip reported that Mg-Cl contact pairs barely form in 200 ns because water exchange around Mg2+ is too slow; Me promised a GPU-hour estimate for multi-microsecond runs, constrained by the 14-18 December maintenance. Ana plans to submit about sixty throttled membrane jobs during the holidays, and the Supervisor asked Me to plan archiving finished project data, with a size estimate for Radek, before the maintenance.",
+ "id": "2026-11-24-1000",
+ "title": "Group meeting: paper submitted, Christmas on the horizon",
+ "kind": "group",
+ "threads": [
+  "paper",
+  "xmas",
+  "cacl2",
+  "cluster"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Jonas",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-11-13-1000",
+  "2026-11-17-1400",
+  "2026-11-23-1300"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:28:20"
+}

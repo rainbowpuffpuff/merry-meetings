@@ -1,0 +1,273 @@
+{
+ "lines": [
+  {
+   "speaker": "Petra",
+   "text": "Hi everyone, can you hear me okay? The connection in our lab is a bit shaky today."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Loud and clear on our side. We're in the small seminar room, so hopefully the wifi holds."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "We can hear you fine, Petra. Thanks for making time this afternoon."
+  },
+  {
+   "speaker": "Petra",
+   "text": "No problem. So, as Lenka knows, we've started the deuterium NMR titrations of POPC headgroups with CaCl2, and the plan is to extend to POPC/POPS mixtures soon."
+  },
+  {
+   "speaker": "Petra",
+   "text": "We deuterate the choline group, so we get the alpha and beta positions of the headgroup, and we measure the quadrupolar splittings at each calcium concentration."
+  },
+  {
+   "speaker": "Me",
+   "text": "Um, sorry, dumb question maybe, but what exactly is a deuterated headgroup? I keep hearing that word and I've never dared ask."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Not dumb at all. We replace some of the hydrogens on the choline carbons with deuterium, the heavy isotope of hydrogen."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Deuterium has a nuclear quadrupole moment, so it gives a quadrupolar splitting in the NMR spectrum, and that splitting is directly proportional to the C-D bond order parameter. It's just much more sensitive than working with protons."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, so the deuterium is basically a probe you put in at exactly the bond you care about, and the splitting tells you how ordered that bond is."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Exactly, that's a nice way to put it. And for ordinary hydrogens you'd need dipolar couplings, which we can also do, but the deuterium version is our bread and butter."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And I should add, we only get magnitudes from the splittings, not the sign, but for the electrometer comparison that's fine."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right, that was the minus sign thing on my plot a couple of weeks ago, Lenka sorted me out on that already."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "He learned fast. So, Petra, maybe I explain the electrometer idea to Tomáš and, um, to everyone, because that's really the bridge between her data and the simulations."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The alpha and beta carbons of the phosphatidylcholine headgroup respond to bound charge. If a cation binds, both order parameters change roughly in proportion to the amount of charge sitting at the membrane."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "So we don't need to see the calcium directly, the headgroup acts like a little electrometer. The change in alpha and beta per bound charge is quite well characterized for POPC."
+  },
+  {
+   "speaker": "Petra",
+   "text": "That's why the titration is so clean. We add calcium step by step and watch the splittings move, and from the shifts we can say how much charge is bound per lipid at each concentration."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's exactly what I need, because in the simulations I can count bound calcium per lipid directly, from the distance to the phosphate or the carboxylate."
+  },
+  {
+   "speaker": "Me",
+   "text": "So the experiment gives you the charge from the order parameters, and we give you the charge from counting ions near the membrane, and they should agree. That's a nice, um, closed loop."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Exactly. And the interesting question is whether the full-charge calcium overbinds, which is what I understand you suspect."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, with full charges basically all the calcium sticks to the serine carboxylates in my 4:1 mixture, which we think is too much. The scaled-charge, ECC version should bind less."
+  },
+  {
+   "speaker": "Petra",
+   "text": "The mixtures will be the next round, the pure POPC titrations are almost done. For the mixtures we're planning 4:1 POPC/POPS as well, so we'd match your composition."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Perfect, that's the same ratio I simulate. 128 lipids total."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Ah, a practical question for you, Tomáš, how many lipids per leaflet do the simulations have? I need that to convert bound charge into charge per lipid for the comparison."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Sixty-four per leaflet, so 128 in total, plus water and the salt."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Sixty-four, okay, small system, but fine for this. And what box size, roughly? Just so I can picture it."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Around six and a half nanometers in x and y, something like that, with lots of water on top and bottom so we can read the bulk concentration."
+  },
+  {
+   "speaker": "Me",
+   "text": "I can add that to the script too, the box dimensions and the leaflet areas, if that's useful for the comparison table."
+  },
+  {
+   "speaker": "Petra",
+   "text": "That would be lovely, thank you. So for the data exchange, I'll send you CSV files, one per concentration, with the calcium concentration in millimolar and the alpha and beta order parameters with their uncertainties."
+  },
+  {
+   "speaker": "Me",
+   "text": "CSV is perfect for me. Do you want me to write a small parser that reads them straight into the plotting script, so the experimental points land on the same axes as the simulation values?"
+  },
+  {
+   "speaker": "Petra",
+   "text": "Yes please, if it's not too much work. Just make sure the concentration units are clear, we think in millimolar, I know you simulation people think in, um, particles per box."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Guilty. We'll put millimolar on the x axis and I'll note in the caption how the simulated bulk concentrations were read from the density far from the membrane, since some calcium gets bound."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good point about the bulk concentration, that came up at the group meeting last week too. The simulated number of salt ions is fixed, so what matters is what's left in solution after binding."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Right, I'm matching Petra's titration concentrations that way, reading the plateau of the density profile far from the bilayer."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Which concentrations do you have so far? I'd like to check against my titration points."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "I have a few so far, maybe five or six millimolar, then fifty and a hundred, and I'm setting up higher ones to match the full titration. Each is, um, I think two replicas of two hundred nanoseconds at the moment."
+  },
+  {
+   "speaker": "Me",
+   "text": "Two replicas per condition so far, and we can add more if the error bars from the block averaging look too big. I'll check the convergence, that's still on my list anyway."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Two replicas of two hundred nanoseconds sounds reasonable to start. My experimental uncertainty on the order parameters is about plus or minus 0.02, so you don't need to be finer than that."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That's the same number I've been telling Tomáš to plot as grey bands. So the plan: we compare the simulated change in alpha and beta against bound calcium per lipid, at matched bulk concentrations."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Yes, and then the same for the POPS mixture once my measurements are done. If scaled charges move you onto my curve, that's the story."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would be great for the paper too. Petra, would you want to be a co-author on that if it works out?"
+  },
+  {
+   "speaker": "Petra",
+   "text": "Happy to, yes. Okay, I'll send the first CSVs by, let's say, early next week, and we do another call once Tomáš has the matched concentrations running."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sounds good. I'll have the parser and the updated comparison plot ready by then, so just drop the files in the shared folder."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Perfect. Thanks Petra, this was really useful. Say hi to everyone in the lab."
+  },
+  {
+   "speaker": "Petra",
+   "text": "Will do. Bye everyone, talk soon."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Intro and deuterium NMR",
+   "at": 0,
+   "detail": "Petra introduces the POPC headgroup titrations with CaCl2 and explains deuterated choline and quadrupolar splittings after Me asks a plain question."
+  },
+  {
+   "title": "The electrometer idea",
+   "at": 11,
+   "detail": "Lenka explains that alpha and beta headgroup order parameters change in proportion to bound charge, linking NMR data to simulations."
+  },
+  {
+   "title": "Simulation setup and data exchange",
+   "at": 18,
+   "detail": "Tomáš describes full-charge overbinding, 128 lipids with 64 per leaflet, and Petra promises CSV files with concentrations in mM."
+  },
+  {
+   "title": "Plan and next steps",
+   "at": 27,
+   "detail": "Me offers a CSV parser and the comparison plot, concentrations and uncertainties are agreed, and a follow-up call is planned."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send CSV files with titration data",
+   "kind": "others",
+   "owner": "Petra",
+   "at": 27,
+   "detail": "Petra will send one CSV per concentration with calcium in mM and alpha/beta order parameters with uncertainties, by early next week."
+  },
+  {
+   "title": "Write CSV parser and comparison plot",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 28,
+   "detail": "Me will write a parser that reads Petra's CSVs into the plotting script so experimental and simulated values share axes in millimolar."
+  },
+  {
+   "title": "Add box dimensions and leaflet area to script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me offered to add box dimensions and leaflet areas to the shared analysis script for the comparison table."
+  },
+  {
+   "title": "Run simulations at matched titration concentrations",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 33,
+   "detail": "Tomáš is setting up higher calcium concentrations matching Petra's titration points, with two replicas of 200 ns per condition so far."
+  },
+  {
+   "title": "Check block-averaging convergence and replica count",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me will check convergence of the order-parameter block averages and decide whether more replicas are needed."
+  },
+  {
+   "title": "Compare simulated S_CH changes against bound calcium per lipid",
+   "kind": "decided",
+   "owner": "",
+   "at": 36,
+   "detail": "The comparison plan is to plot simulated changes in alpha and beta order parameters against bound calcium per lipid at matched bulk concentrations, with experimental uncertainty bands of plus or minus 0.02."
+  },
+  {
+   "title": "POPS mixture measurements and comparison",
+   "kind": "open",
+   "owner": "Petra",
+   "at": 37,
+   "detail": "Petra's lab will measure POPC/POPS 4:1 mixtures next, and the same comparison will follow once her data are ready."
+  }
+ ],
+ "summary": "On a video call on 17 September, Petra presented her deuterium NMR titrations of POPC headgroup alpha and beta order parameters with CaCl2, explaining to Me that deuterated choline gives quadrupolar splittings proportional to C-D order parameters. Lenka laid out the electrometer idea: the change in alpha and beta order parameters measures bound charge at the membrane. Tomáš's simulations use 128 lipids, 64 per leaflet, in boxes about 6.5 nm across, with full-charge calcium overbinding to serine carboxylates in the 4:1 POPC/POPS mixture; he currently has two 200 ns replicas per concentration and is setting up conditions matched to Petra's titration points, reading bulk concentrations from the density far from the bilayer. Petra will send CSV files with concentrations in millimolar and order parameters with uncertainties of about plus or minus 0.02 by early next week. Me promised a CSV parser, an updated comparison plot with millimolar on the x axis, box-dimension readouts, and a block-averaging convergence check. The group decided to compare simulated changes in S_CH against bound calcium per lipid, with a follow-up call planned, and Petra agreed to be a co-author if the comparison works out.",
+ "id": "2026-09-17-1400",
+ "title": "Collaboration call with Petra: NMR order parameters with calcium",
+ "kind": "collaboration",
+ "threads": [
+  "nmr",
+  "ecc"
+ ],
+ "participants": [
+  "Petra",
+  "Lenka",
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-09-14-1300",
+  "2026-09-15-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:10:39"
+}

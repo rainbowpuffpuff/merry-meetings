@@ -1,0 +1,232 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Thank you again, Henrik, that was a very nice talk. We have some time before people need to run for trams, so let's open the floor. Questions?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Yeah, I'll start. So your network, it's an equivariant message-passing one, right? With a cutoff around five, six angstroms. How do you deal with long-range electrostatics? Because in salty water that's kind of the whole point."
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Good question, and the honest answer is: imperfectly. The local cutoff means the model only ever sees the near environment, so any genuinely long-range Coulomb interaction is missing from the learning target."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "But DFT itself is periodic, so the reference data does include some of it?"
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Partly, yes. The DFT energies and forces come from periodic cells, so the net effect of the periodic images is baked into the training data. What the model can't do is generalize that to, say, a charge separation across a much larger box."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So it learns a kind of average screening, and if my box is different from your training box, it can go wrong."
+  },
+  {
+   "speaker": "Henrik",
+   "text": "That's a fair summary. Some groups add an explicit Ewald-like or DSF term on top of the predicted short-range part, splitting the potential into a learned part and a fixed physical part."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Which brings me to transferability. You trained mostly on bulk, if I understood the slides. How far can you push those models to interfaces, or to confinement, before they fail?"
+  },
+  {
+   "speaker": "Henrik",
+   "text": "It depends on how different the local environments are. If the training set contains slab-like or interfacial configurations, transfer can be surprisingly good. If it's pure bulk only, then at an interface you're extrapolating."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And how would you notice? Do the errors just grow quietly?"
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Often quietly, which is the nasty part. Energies can look fine while the structure drifts. The usual check is to compare a property you didn't train on, a radial distribution function or a surface tension, against reference data."
+  },
+  {
+   "speaker": "Me",
+   "text": "Can I ask a plain question? When you say 'salty water', is that literally just water plus some ions, or does it include things like the ion pairs we look at, calcium stuck to chloride?"
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Literally water plus ions, and yes, contact ion pairs absolutely count. In fact concentrated CaCl2 solutions are one of the hard test cases, because the calcium coordination shell changes a lot when a chloride sits in it."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that helps, because our classical runs show full-charge calcium forms little clusters at two mol per kilogram, so I was wondering what a learned model would make of that."
+  },
+  {
+   "speaker": "Henrik",
+   "text": "That's exactly the regime where I'd want DFT-quality references, but also where generating them gets expensive. Calcium with a proper treatment is not a cheap element."
+  },
+  {
+   "speaker": "Me",
+   "text": "On the practical side, how do you version the trained models? Like, if I download your potential and rerun something, how do I know I got the same weights you used in the paper?"
+  },
+  {
+   "speaker": "Henrik",
+   "text": "The good practice is to give the model a hash of the weights, the training set and the code version, and archive all three. In practice, people email each other checkpoint files and hope for the best."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] I recognise that. In our group everything lives in Git, the analysis at least, but the model weights are the part Git handles badly because the files are big."
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Right, so typically you keep the code in Git and the weights somewhere else with a checksum, and the paper states the checksum. It's boring bookkeeping but it's the only thing that makes results reproducible."
+  },
+  {
+   "speaker": "Me",
+   "text": "I could set that up for us, actually. A small script that hashes the checkpoint and writes it into a manifest next to the training data. I'll put something together this week for Jonas."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "That would be great, because right now my models are called model_final, model_final2 and model_final_usethis."
+  },
+  {
+   "speaker": "Ana",
+   "text": "[laughs] Very reassuring. Henrik, I wanted to ask about the committee idea. You run several models with different random seeds and take the spread as an uncertainty?"
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Yes, train, say, four or five identical architectures on the same data with different initializations, and the disagreement among them is your error estimate on energies and forces."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And how good is that estimate, in your experience? I mean, do you trust it quantitatively, like a confidence interval, or is it more qualitative?"
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Honestly, they are often overconfident. If all committee members have seen the same training data, they share the same blind spots, so they agree confidently on wrong predictions."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Ah, so it's like a posterior from a bad prior. Everyone's certain and everyone's wrong in the same direction."
+  },
+  {
+   "speaker": "Henrik",
+   "text": "That's a very compact way to put it, yes. The fix is active learning: where the committee disagrees, you run new DFT and add those configurations to the training set."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Which costs GPU time on the DFT side. Speaking of which, how many DFT single points go into one of your training sets, roughly?"
+  },
+  {
+   "speaker": "Henrik",
+   "text": "For a water-plus-ions system, think tens of thousands of single-point calculations, each on a small cell. It adds up, which is why nobody retrains casually."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Me, that's similar to my rounds, right? How many short simulations did we do in the last batch for the emulator, was it sixty?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sixty, yes, one Slurm array with sixty jobs, throttled to twenty running at once. And your committee problem sounds a lot like my Gaussian-process emulator: it's smooth and confident, and then it's confidently wrong outside the training points."
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Exactly the same failure mode. Surrogates and committees are cousins."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "I should wrap up, we're over time. Henrik, thank you, and safe travels tomorrow. Jonas, Me, the model versioning sounds like a sensible follow-up."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Thanks Henrik, really useful. And sorry about hijacking half the questions."
+  },
+  {
+   "speaker": "Henrik",
+   "text": "Not at all, it's a sign people were listening. Good luck with the calcium."
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll send you the manifest script tonight, Jonas, then you can rename model_final_usethis to something with a hash in it."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Please. And then maybe we grab a coffee before the machine on the corridor dies again."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Long-range electrostatics with local cutoffs",
+   "at": 1,
+   "detail": "Jonas asks how learned potentials handle missing long-range electrostatics; Henrik explains the periodic DFT data partly hides the problem and that explicit Ewald-like corrections can be added."
+  },
+  {
+   "title": "Transferability to interfaces",
+   "at": 6,
+   "detail": "The Supervisor probes bulk-to-interface transfer; Henrik warns errors grow quietly and recommends checking untrained properties like structure or surface tension."
+  },
+  {
+   "title": "Versioning and reproducibility",
+   "at": 12,
+   "detail": "Me asks about model versioning; Henrik recommends weight hashes and archived training data, and Me offers to build a manifest script for Jonas."
+  },
+  {
+   "title": "Committee uncertainties",
+   "at": 17,
+   "detail": "Ana asks about committee uncertainty estimates; Henrik admits committees are often overconfident because members share blind spots, fixed only by active learning."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Create model versioning manifest script",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 12,
+   "detail": "Me promises a script that hashes model checkpoints into a manifest next to the training data and will send it to Jonas tonight."
+  },
+  {
+   "title": "Rename and hash Jonas's model files",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 13,
+   "detail": "Jonas should replace ad hoc filenames like model_final_usethis with hash-based names once the manifest script exists."
+  },
+  {
+   "title": "Committee overconfidence in extrapolation",
+   "kind": "open",
+   "owner": "",
+   "at": 19,
+   "detail": "It remains unresolved how to make committee uncertainty estimates reliable outside the training distribution; active learning is the proposed mitigation but costly."
+  },
+  {
+   "title": "Active-learning data acquisition cost",
+   "kind": "open",
+   "owner": "",
+   "at": 21,
+   "detail": "Nobody settled how many new DFT single points would be affordable for disagreement-driven retraining."
+  },
+  {
+   "title": "Scaled charges as workhorse with one polarizable reference",
+   "kind": "decided",
+   "owner": "Supervisor",
+   "at": 7,
+   "detail": "Consistent with the group's earlier decision, classical scaled-charge models remain the workhorse while learned potentials are treated as a future complement."
+  }
+ ],
+ "summary": "At the Q&A after Henrik's seminar on machine-learned potentials for salty water, Jonas probed the missing long-range electrostatics beyond the 5-6 angstrom cutoff; Henrik explained that periodic DFT training data partly absorbs this and that explicit Ewald-like terms can be added. The Supervisor asked about transferability from bulk to interfaces, and Henrik warned that errors grow quietly, recommending checks on untrained properties. Me asked what counts as 'salty water' (confirming contact ion pairs are included) and raised model versioning, prompting Henrik to recommend weight hashes and archived training data; Me promised to write a manifest script for Jonas tonight. Ana asked about committee uncertainty estimates, and Henrik admitted they are often overconfident because members trained on the same data share blind spots, with active learning as the costly fix. Me noted the same failure mode in Ana's Gaussian-process emulator and confirmed her last training round was sixty short simulations run as a throttled Slurm array.",
+ "id": "2026-10-26-1600",
+ "title": "Seminar Q&A: machine-learned potentials for salty water",
+ "kind": "seminar",
+ "threads": [
+  "seminar",
+  "ml"
+ ],
+ "participants": [
+  "Henrik",
+  "Supervisor",
+  "Jonas",
+  "Ana",
+  "Me"
+ ],
+ "related": [
+  "2026-09-23-1600",
+  "2026-10-22-1100"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:17:31"
+}

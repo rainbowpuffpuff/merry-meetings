@@ -1,0 +1,231 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "So, thanks for fitting me in outside the usual Tuesday slot. Coffee machine broken again, I take it?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, it died yesterday morning, so I brought thermos coffee. At least the cluster is behaving now."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, because I wanted to look properly at the calcium chloride results. Where do we stand after the outage?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Thirty-two of the forty-eight runs are done. The twelve that crashed on the twenty-fourth I restarted from the GROMACS checkpoints, so we lost almost nothing in simulated time."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the remaining sixteen?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Queued. With the two-GPU fair-use rule during working hours it's a few days per batch of eight, so I expect everything done within about three weeks."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Fine. Show me what you have. This is the radial distribution function?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, calcium-chloride g(r). One thing I want to flag before you look too hard: the x axis is in nanometres. MDAnalysis returns distances in angstroms, so I convert by dividing by ten."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "So the first peak sits at..."
+  },
+  {
+   "speaker": "Me",
+   "text": "About 0.27 nanometres. That's the contact ion pair, where a calcium and a chloride touch directly. Then there's a minimum and a second, smaller bump near 0.5 nanometres."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And how many runs does each curve average over?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Four replicas per condition, 200 nanoseconds each. So for the concentrations where all replicas are finished, that's four times 200 nanoseconds; where only three are done, three."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Which conditions are complete so far?"
+  },
+  {
+   "speaker": "Me",
+   "text": "All of 0.5 mol/kg, the four charge scalings, and the full-charge and 0.85-scaled at 1.0 mol/kg. The rest is what's still in the queue."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And the y axis of g(r) is dimensionless, just relative to ideal?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, probability relative to a uniform distribution, so a value of one means no enrichment. The contact peak goes well above one with full charges."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Now the potential of mean force. You did convert these?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, w(r) equals minus kT times the natural log of g(r). I plot it in kilojoules per mole, using kT of about 2.48 kJ per mole at 298 Kelvin."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And what does it show?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The contact minimum is clearly deeper with full charges than with scaled charges at the same concentration, and it deepens from 0.5 to 2.0 mol/kg with full charges. With 0.75 scaling the minimum is much shallower."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How deep are we talking, roughly?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'd rather not quote numbers until all replicas are in, but at 2.0 mol/kg full charges the contact well is several kT deep, and you also see structure growing at larger distances, like small aggregates forming."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "That would be consistent with the clustering you mentioned at 2 mol/kg. Now, the second well around 0.5 nanometres, what do you make of it?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's actually my question for you. I mean, physically, what is a solvent-shared pair? Is it literally one water sitting in between?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Exactly that. One water molecule between the calcium and the chloride, so both ions are still in each other's solvation shells but not touching. It's a local minimum because you have to pay to rearrange the water to go either to contact or to full separation."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, okay. And beyond that, two waters in between, would be the solvent-separated one?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes, the third category, though for calcium chloride most of the interesting action is the contact versus shared balance. Your PMF second well being shallower than the first is the expected picture."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good, so my plots aren't lying to me for once. What about the error bars, by the way, do you want them on the PMF too or only on g(r)?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Both, please. How do you compute them?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Standard error over the four replicas, so the standard deviation of the per-replica mean divided by square root of four. Same propagation onto the PMF, evaluated per replica before averaging."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. And what I'd like next is the fraction of contact pairs, per concentration and per charge scaling. Can you define it cleanly from the RDF?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, I can integrate the coordination number up to the first minimum, and also count directly per frame which calcium has a chloride within the contact cutoff. The frame-based count is more intuitive for a fraction."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Do both if it's cheap. The frame-based fraction with the standard error over replicas is what I'd put in the paper figure."
+  },
+  {
+   "speaker": "Me",
+   "text": "It's cheap, the trajectories are already analysed once for the RDFs, so it's the same pass. I'll have the contact-pair fraction versus concentration and scaling ready for next Tuesday."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Perfect. And keep the angstrom-to-nanometre conversion in one place in the code, not scattered through scripts."
+  },
+  {
+   "speaker": "Me",
+   "text": "Agreed, it's a single helper function in the package now. I'll also archive the current figures with the run-status table so we have a dated snapshot before the last runs land."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Send me the plots when the remaining sixteen finish, and we'll decide whether the December archive and short paper outline is realistic. Thanks for the thermos coffee, by the way."
+  },
+  {
+   "speaker": "Me",
+   "text": "Anytime. I'll get back to the queue and check nothing else fell over."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and run status",
+   "at": 0,
+   "detail": "Coffee machine small talk, then Me reports 32 of 48 runs done with crashed runs restarted from checkpoints."
+  },
+  {
+   "title": "RDFs and axis units",
+   "at": 5,
+   "detail": "Supervisor checks the x-axis units (nm), peak positions, and how many runs each curve averages."
+  },
+  {
+   "title": "Potential of mean force",
+   "at": 15,
+   "detail": "PMF w(r) = -kT ln g(r) in kJ/mol shows a deeper contact minimum with full charges."
+  },
+  {
+   "title": "Solvent-shared pairs and next steps",
+   "at": 19,
+   "detail": "Supervisor explains the solvent-shared ion pair, error bars as standard error over replicas, and Me promises the contact-pair fraction plot."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Finish remaining 16 CaCl2 runs",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 6,
+   "detail": "Remaining 16 of 48 runs are queued and expected to finish within about three weeks."
+  },
+  {
+   "title": "Compute contact-pair fraction plots",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 31,
+   "detail": "Frame-based contact-pair fraction plus RDF-integrated coordination number versus concentration and charge scaling, ready for next Tuesday."
+  },
+  {
+   "title": "Keep unit conversion in one helper",
+   "kind": "decided",
+   "owner": "Me",
+   "at": 33,
+   "detail": "The angstrom-to-nm conversion lives in one helper function in the package, not scattered in scripts."
+  },
+  {
+   "title": "Archive dated figure snapshot",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me will archive current figures together with the run-status table before the final runs land."
+  },
+  {
+   "title": "December paper feasibility",
+   "kind": "open",
+   "owner": "",
+   "at": 35,
+   "detail": "Whether the December archive and short paper outline is realistic will be decided once all 48 runs finish."
+  }
+ ],
+ "summary": "In a 1:1 on Wednesday 30 September, Me reported that 32 of the 48 CaCl2 runs are done after restarting the twelve crashed runs from GROMACS checkpoints, with the last sixteen queued. They walked through calcium-chloride RDFs with the x axis in nanometres (contact peak near 0.27 nm, second bump near 0.5 nm), each curve averaging four 200 ns replicas per condition. The PMF w(r) = -kT ln g(r) in kJ/mol (kT about 2.48 kJ/mol) shows a deeper contact minimum with full charges than with scaled charges. Me asked what a solvent-shared pair means physically, and the Supervisor explained it as one water between the ions. Error bars are standard errors over the four replicas, propagated onto the PMF per replica. Me promised the frame-based contact-pair fraction versus concentration and charge scaling, plus an archived dated figure snapshot, for the following Tuesday, with the December paper decision deferred until all runs finish.",
+ "id": "2026-09-30-1400",
+ "title": "1:1 with supervisor: first RDFs and potentials of mean force",
+ "kind": "one_on_one",
+ "threads": [
+  "cacl2"
+ ],
+ "participants": [
+  "Supervisor",
+  "Me"
+ ],
+ "related": [
+  "2026-09-29-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:19:23"
+}

@@ -1,0 +1,202 @@
+{
+ "lines": [
+  {
+   "speaker": "Radek",
+   "text": "There's leftover cake in the kitchen, by the way. Somebody's birthday from upstairs, I think."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Oh nice. I'll grab a slice after this. Um, quick question while we're standing here — how many jobs can I still submit before the queue gets drained on the thirteenth?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Submit whatever you like before the weekend, but anything still running at the end of Sunday the thirteenth gets killed when we start the maintenance on Monday."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Killed, as in SIGKILL, or does Slurm requeue them?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Depends on the job. If you set --requeue they come back after the maintenance, otherwise they just die. I'd put a walltime on them so they finish before Sunday, to be honest."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's actually what I wanted to ask you about. The self-resubmitting template I promised — how do I make the follow-up jobs wait until maintenance is over, instead of resubmitting into a dead queue?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "Two ways. The lazy way is a stop file: your script checks for a file like /mnt/scratch/maintenance.flag at startup, and if it exists, it exits cleanly and resubmits itself for later."
+  },
+  {
+   "speaker": "Me",
+   "text": "And the not-lazy way?"
+  },
+  {
+   "speaker": "Radek",
+   "text": "A dependency. I'll create a dummy job called maintenance-end at the start of the maintenance, and you submit with --dependency=afterok:maintenance-end. Then Slurm holds your job until that one finishes."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's much cleaner, I'll build that into the template. So the script resubmits itself with the dependency flag, and the chain just sleeps through the whole maintenance."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Exactly. Just make sure the checkpoint copying happens before the resubmit, otherwise you lose the last bit of progress if it's killed mid-run."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "This is for Filip's MgCl2 replicas, right? How many is he actually running?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Same design as my CaCl2 stuff, so three concentrations times four charge scalings times four replicas, but his boxes need to be much longer — magnesium water exchange is ridiculously slow, so he needs microsecond runs, not 200 nanoseconds."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Wait, microsecond? Per replica?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's the problem, yeah. That's why I'm making the GPU-hour table for him, so we know what's realistic. My runs were ten hours per 200 nanoseconds, so you can do the scary math."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "So, like, five times that per replica at best. Times forty-eight. Ouch."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah. Sorry, what's a hydration shell actually — I keep using the phrase because Filip says it, but I want to get it right in the README."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "It's just the cage of water molecules sitting around the ion, coordinated to it. For magnesium that cage is so stable that a chloride basically can't get in, so you don't see contact pairs on our timescales."
+  },
+  {
+   "speaker": "Me",
+   "text": "Okay, that makes sense. So his g(r) plots will show the solvent-shared peak near half a nanometre and basically nothing at the contact distance."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Right, and please make sure the axis is actually in nanometres this time."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] The regression test catches that now, Jonas. Angstrom to nanometre, divided by ten, checked on every plot. Never again."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Since I have you two here — reminder for the hundredth time, project space has no backups. Are the archives done? You know, before I take the whole thing down for five days."
+  },
+  {
+   "speaker": "Me",
+   "text": "Mine are done. All forty-eight CaCl2 trajectories compressed to xtc, copied to the archive server, and the checksums match. I checked yesterday."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Mine too, mostly — the DFT training data is safe, it's on the other storage anyway. I still have two model checkpoints to copy, I'll do it today."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Do it today, not Sunday evening. And Ana's emulator data?"
+  },
+  {
+   "speaker": "Me",
+   "text": "She archived it after the posterior run, I'll double-check with her anyway. I'm seeing her about the staging for the next round this week."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Good. So I can submit my four holiday GPU jobs from the nineteenth with a clean conscience."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Yes, and remember the fair-use rule, two GPUs per person during working hours. Not that there'll be much competition between Christmas and New Year."
+  },
+  {
+   "speaker": "Me",
+   "text": "Alright — I'll send you both the template tonight, with the stop file and the dependency both in, commented. And Radek, let me know the exact job name for maintenance-end once you create it."
+  },
+  {
+   "speaker": "Radek",
+   "text": "Will do. Now go get that cake before the people from upstairs finish it."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Cake and sweaters",
+   "at": 0,
+   "detail": "Small talk about leftover cake before the discussion turns to the cluster."
+  },
+  {
+   "title": "Jobs before the maintenance",
+   "at": 2,
+   "detail": "Radek explains that jobs still running on 13 December are killed unless they can requeue."
+  },
+  {
+   "title": "Self-resubmitting template",
+   "at": 6,
+   "detail": "Me and Radek design a stop file plus a Slurm dependency so job chains survive the maintenance."
+  },
+  {
+   "title": "Archives and holiday plans",
+   "at": 21,
+   "detail": "Radek confirms backups status; Me's archive is done, Jonas owes two checkpoints."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Build self-resubmitting Slurm template",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 8,
+   "detail": "Me will include the stop-file check and the afterok dependency in the template and send it tonight."
+  },
+  {
+   "title": "Copy remaining model checkpoints",
+   "kind": "others",
+   "owner": "Jonas",
+   "at": 23,
+   "detail": "Jonas will copy his two model checkpoints to the archive today, not Sunday."
+  },
+  {
+   "title": "Check Ana's emulator data is archived",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 25,
+   "detail": "Me will confirm with Ana that her emulator data is fully archived and help with staging for her next round."
+  },
+  {
+   "title": "Provide maintenance-end job name",
+   "kind": "others",
+   "owner": "Radek",
+   "at": 27,
+   "detail": "Radek will tell Me the exact dummy job name once it is created so the dependency can be set."
+  },
+  {
+   "title": "Archive policy stands: project space is unbacked",
+   "kind": "decided",
+   "owner": "",
+   "at": 21,
+   "detail": "Radek reminds everyone that project space has no backups and archives must be complete before maintenance starts."
+  }
+ ],
+ "summary": "A short corridor chat by the (working, for once) coffee machine on 8 December: leftover cake, and Radek admitting he owns an ugly sweater with a server rack on it. Jonas learns that anything still running when the queue is drained on 13 December will be killed unless requeued, and plans his four holiday GPU jobs from the 19th within the two-GPU fair-use rule. Me works out with Radek how to make the promised self-resubmitting Slurm template survive the 14-18 December maintenance: a stop file plus a dependency on a maintenance-end dummy job, and Me will send the template tonight. Filip's MgCl2 replicas follow Me's 48-run CaCl2 design but need microsecond trajectories because magnesium hydration shells exchange so slowly, so his plots will show solvent-shared rather than contact structure. Me confirms all 48 CaCl2 trajectories are compressed, archived and checksummed; Jonas still owes two model checkpoints today, and Me will double-check Ana's emulator archive.",
+ "id": "2026-12-08-1300",
+ "title": "Corridor chat: cake, sweaters and the last jobs before maintenance",
+ "kind": "corridor",
+ "threads": [
+  "cluster",
+  "xmas"
+ ],
+ "participants": [
+  "Jonas",
+  "Me",
+  "Radek"
+ ],
+ "related": [
+  "2026-12-07-1400",
+  "2026-12-08-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:56:11"
+}

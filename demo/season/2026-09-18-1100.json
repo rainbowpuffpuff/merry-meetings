@@ -1,0 +1,246 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "So, Filip, we said we'd sit down properly with the code. Grab a chair. Did the coffee machine survive the week?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "It worked this morning, actually. First time in a while."
+  },
+  {
+   "speaker": "Me",
+   "text": "Miracles happen. Okay, let's open the notebook. The whole analysis starts with one object in MDAnalysis, it's called a Universe."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Universe like... everything? The whole simulation?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Right. You give it the topology file and a trajectory, and it holds all the atoms, the coordinates, the bonds. So, u = Universe('topol.top', 'traj.xtc'), something like that."
+  },
+  {
+   "speaker": "Filip",
+   "text": "And then how do you get to just the calcium and the chlorides? My files have four thousand waters in there too."
+  },
+  {
+   "speaker": "Me",
+   "text": "Atom selections. You write u.select_atoms('name CA') for calcium, or 'resname CL' or whatever your chlorides are called. Check the names in your .gro file, GROMACS renames things sometimes."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. And then the RDF part — I never fully understood how the InterRDF thing knows what to compute."
+  },
+  {
+   "speaker": "Me",
+   "text": "InterRDF takes two groups, group A and group B, and it computes the pair distances between every atom in A and every atom in B, and histograms them into g(r). So for us, A is calcium, B is chloride."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So we get the calcium-chloride g(r) directly. That's the one with the contact peak near 0.27 nanometres, from your plots on Tuesday."
+  },
+  {
+   "speaker": "Me",
+   "text": "Exactly. Let me run it on your 10-nanosecond test trajectory so you see it live... there, it's a couple of lines really."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's it? I spent two days trying to loop over the frames myself last week."
+  },
+  {
+   "speaker": "Me",
+   "text": "[laughs] Yeah, don't do that. The analysis classes iterate over the trajectory internally, and they're much faster than a Python for-loop over frames."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Wait — the peak here says 2.7. Two point seven what? In your Tuesday plot it was 0.27 nanometres."
+  },
+  {
+   "speaker": "Me",
+   "text": "Good catch. MDAnalysis works in angstroms, not nanometres. All distances coming out of it are in angstroms, even if GROMACS wrote the trajectory in nanometres."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's confusing. So the number is the same distance, just ten times bigger?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, one nanometre is ten angstroms. So either you divide by ten before plotting, or you just label the axis as angstroms. But pick one and be consistent, and the axis label has to say which."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. And what about energies? If I ever read energies from GROMACS output — what unit is that in?"
+  },
+  {
+   "speaker": "Me",
+   "text": "GROMACS does everything in kJ/mol. Its native units are nanometres, picoseconds and kJ/mol, so if you open an .edp or .xvg file the energies will be kJ/mol."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Got it. So for the RDF I'll do r in nanometres, and divide the angstroms by ten."
+  },
+  {
+   "speaker": "Me",
+   "text": "That's what I do, yes. Lenka is very strict about axes saying the unit, and honestly she's right. A number without a unit on a plot is meaningless."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Noted. Um, one more thing from Tuesday — you mentioned coordination numbers. I looked it up but I'm not sure I understood it right."
+  },
+  {
+   "speaker": "Me",
+   "text": "Tell me what you think it is. What does it count, physically?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "So... it's the average number of chlorides, or waters, within some distance of a calcium? You integrate the RDF?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Keep going. Integrate what, up to where?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "You take the integral of 4 pi r squared rho g(r), the density times the RDF, from zero up to the first minimum of g(r). That gives the average number of neighbours inside that shell."
+  },
+  {
+   "speaker": "Me",
+   "text": "Perfect. So the first minimum is the cutoff between 'bound' and 'not bound'. For calcium-chloride that's roughly where the contact peak ends, a bit past 0.3 nanometres."
+  },
+  {
+   "speaker": "Filip",
+   "text": "And I could compute it separately for waters around calcium, to see the hydration shell?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, same recipe with oxygen as group B. Actually — quick question, because I'm the non-chemist here: when people say Mg2+ is strongly hydrated, what exactly is stronger than for calcium?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "The water molecules bind more tightly to the magnesium, they orient in the field and exchange very slowly. That's what you said on Tuesday, that Mg-Cl pairs barely form because the water around Mg doesn't come off."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so it's a kinetic thing, the water just doesn't leave on our timescale. That's why you might need longer runs than my calcium ones to see anything."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Which reminds me — for my MgCl2 runs, how long should each one be? Your calcium runs are 200 nanoseconds, right?"
+  },
+  {
+   "speaker": "Me",
+   "text": "The calcium ones are 200 nanoseconds each, four replicas per condition. For magnesium, honestly, start with the same and we check convergence with block averaging — I still owe the whole group that convergence check anyway."
+  },
+  {
+   "speaker": "Filip",
+   "text": "Okay. And do I run these myself? I've never used Slurm."
+  },
+  {
+   "speaker": "Me",
+   "text": "No, I'll give you my job template, you just change the folder names and the number of replicas. Remember to stage the trajectory I/O to the node-local scratch, Radek asked everyone to do that."
+  },
+  {
+   "speaker": "Filip",
+   "text": "I wrote that down, don't worry. So what do I take home from today?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Tonight I'll send you two things: the plotting style file so your figures look like mine, and a notebook with the RDF example from your test trajectory, with the angstrom-to-nanometre conversion in it. Then you extend it to MgCl2 yourself."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That would be great. I'll try to have the Mg-Cl RDF from the test run redone in nanometres by Monday."
+  },
+  {
+   "speaker": "Me",
+   "text": "Deal. And come find me if the Universe complains about atom names — that's the classic first error."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Universe, selections and InterRDF",
+   "at": 0,
+   "detail": "Me introduces the MDAnalysis Universe, atom selections and the InterRDF analysis for calcium-chloride g(r)."
+  },
+  {
+   "title": "Units: angstrom vs nm, kJ/mol",
+   "at": 13,
+   "detail": "Filip spots the 2.7 angstrom peak; Me explains MDAnalysis angstroms versus GROMACS nanometres and kJ/mol, and axis labels."
+  },
+  {
+   "title": "Coordination number and hydration",
+   "at": 19,
+   "detail": "Me quizzes Filip, who correctly explains integrating 4 pi r^2 rho g(r) to the first minimum; Me asks what strong Mg2+ hydration means."
+  },
+  {
+   "title": "Next steps for MgCl2",
+   "at": 27,
+   "detail": "Run length, Slurm templates and scratch staging for Filip's MgCl2 extension are discussed; Me promises the style file and notebook."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Send plotting style file and RDF notebook",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 33,
+   "detail": "Me promises to send Filip the group plotting style file and an example notebook with the angstrom-to-nanometre conversion tonight."
+  },
+  {
+   "title": "Redo Mg-Cl RDF in nanometres",
+   "kind": "others",
+   "owner": "Filip",
+   "at": 34,
+   "detail": "Filip will redo the Mg-Cl RDF from his 10 ns test run with the axis correctly labelled in nm by Monday."
+  },
+  {
+   "title": "Set up MgCl2 Slurm jobs via template",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 31,
+   "detail": "Me will hand over the Slurm job template so Filip can run his MgCl2 replicas, with I/O staged to node-local scratch."
+  },
+  {
+   "title": "Block-averaging convergence check",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 28,
+   "detail": "Me still owes the group the block-averaging convergence check, relevant to Filip's run lengths."
+  },
+  {
+   "title": "Coordination-number cutoff at first RDF minimum",
+   "kind": "decided",
+   "owner": "",
+   "at": 23,
+   "detail": "The group's convention: integrate g(r) up to the first minimum, roughly just past 0.3 nm for Ca-Cl contact pairs."
+  },
+  {
+   "title": "MgCl2 run length",
+   "kind": "open",
+   "owner": "",
+   "at": 28,
+   "detail": "Whether 200 ns replicas are enough for MgCl2 given slow water exchange around Mg2+ is unresolved until block averaging is checked."
+  }
+ ],
+ "summary": "In a Friday 1:1, Me introduced Filip to MDAnalysis: the Universe object, atom selections by name/resname, and the InterRDF class for calcium-chloride and magnesium-chloride g(r), warning against hand-written frame loops. Filip caught the unit trap when the contact peak appeared at 2.7 angstroms; Me explained that MDAnalysis returns distances in angstroms while GROMACS uses nm, ps and kJ/mol, and stressed correct axis labels, echoing Lenka's rule from the corridor chat. Me quizzed Filip on coordination numbers, and Filip correctly described integrating 4 pi r^2 rho g(r) up to the first minimum (a bit past 0.3 nm for Ca-Cl); Me asked what strong Mg2+ hydration means and learned it is slow water exchange, which may require longer than the 200 ns used for the calcium runs. Me promised to send the plotting style file and an RDF example notebook tonight, hand over the Slurm job template with node-local scratch staging, and noted the still-open block-averaging convergence check; Filip will redo his Mg-Cl RDF in nanometres by Monday.",
+ "id": "2026-09-18-1100",
+ "title": "Filip and Me: Python, MDAnalysis and units",
+ "kind": "student",
+ "threads": [
+  "onboard",
+  "cacl2",
+  "tools"
+ ],
+ "participants": [
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-09-08-1000",
+  "2026-09-14-1300",
+  "2026-09-15-1000"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:11:36"
+}

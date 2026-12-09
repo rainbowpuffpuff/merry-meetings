@@ -1,0 +1,308 @@
+{
+ "lines": [
+  {
+   "speaker": "Supervisor",
+   "text": "Morning everyone. Thanks for coming on a Monday, I know it's not our usual slot, but with the twenty-third coming up I wanted a proper sprint session on the paper."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Morning. I nearly didn't make it, the tram was stuck behind something at the bridge."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "At least the coffee machine is working today. Yesterday it was just, uh, sad noises."
+  },
+  {
+   "speaker": "Me",
+   "text": "It made the sad noises for me this morning too, but then it produced coffee, so I count that as a win. Okay, where are we?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Let's do a quick status round. Tomáš, draft?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The introduction is done, I think, I sent it around yesterday. Results are maybe half done. The discussion is basically not started, which is, um, the problem."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Half done is okay for nine days out. Which results are in?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The binding curves and the order parameter comparison with Petra's data, figures one to three. The density profiles and the POPS bridging analysis are still out."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "The introduction reads well, by the way. Only one thing, you write 'binding constant' where I think you mean the amount of bound calcium per lipid."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Ah, yes, I'll fix that, we're not fitting any constant, we're just counting."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good catch. Now let me look at figure three. Hmm. Me, this is the PMF one? Which units are on the axes here?"
+  },
+  {
+   "speaker": "Me",
+   "text": "It's the calcium-to-phosphorus, uh, no, sorry, it's the calcium-to-headgroup distance distribution... actually let me look at what I sent you."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "The y-axis just says 'energy', and the x-axis says 'distance'. If it's a potential of mean force it should say kJ/mol, and the distance should be in nanometres."
+  },
+  {
+   "speaker": "Me",
+   "text": "Right, my fault, that was a placeholder label. I'll fix the axes to kJ/mol and nm tonight and re-export all four figures at once, they come from the same script."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "While you're in there, the order parameter panels should show minus S_CH on the y-axis, dimensionless, and the calcium concentration in mol per kilogram on the x. And the NMR uncertainty band, the plus minus 0.02?"
+  },
+  {
+   "speaker": "Me",
+   "text": "That's already in the script, the band is drawn as a shaded region. I'll check it's on the versions in the draft folder and not just on my laptop."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "The draft figures are the ones I copied to the shared folder on Friday, so if you re-export, put them there and I'll re-link them."
+  },
+  {
+   "speaker": "Me",
+   "text": "Deal. Same filenames, so nothing breaks in your LaTeX."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Then the supplement. The reviewers, whoever they are, will want a table of all simulations. System, lipid composition, ion counts, length, number of replicas."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's, what, the membrane runs plus the bulk set? I can never remember the exact counts per condition."
+  },
+  {
+   "speaker": "Me",
+   "text": "Don't write it by hand, I'll generate it from the run database. I have one row per run there anyway, with the box, the composition and the length, so the table is just a group-by and a render."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "You have a run database?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yeah, small SQLite file the pipeline writes to when a job finishes. It's how I kept track of the forty-eight bulk runs, and Tomáš's membrane runs are in there too since he started using the templates."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It saved me, honestly, when I was checking which replicas were done. So you can add a column for full charge versus scaled charge?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Sure, charge scaling is a field in there, 1.0 and 0.75. And force field, water model, all of it. I'll make it LaTeX, booktabs style, and drop it in the supplement folder tomorrow."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Question, the membrane runs. How many do we actually have? For the table I mean, I don't want us writing sixteen and then finding eighteen."
+  },
+  {
+   "speaker": "Me",
+   "text": "Last count it was sixteen trajectories of five hundred nanoseconds each, so about eight microseconds, plus the forty-eight bulk runs. Let me run the query against the database and give you exact numbers with replicas per condition, I'll paste it in the notes."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Perfect. And for the pure POPC conditions, is the second replica finished? Petra asked on Thursday."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "One is running now, it's maybe two-thirds through. It should finish before the weekend, but it won't be analysed in time to change anything, I'd rather say in the paper we have one replica for those and the second agrees."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Fine, but only if it actually agrees. If it doesn't, we talk."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Of course."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Petra was going to send the raw splittings this week, so I still need to convert those. Once they're in, I'll write the NMR comparison section, the methods part of it is mostly a rewrite of what I sent her for the call."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. So let's split the writing. Me, can you take the computational details section? Codes, versions, parameters, the ensemble, time step, all the boring things reviewers actually check."
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes, that's a good one for me. I can pull the versions straight from the run logs so it's accurate, GROMACS version, MDAnalysis version, all of that."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And Lenka the NMR comparison, Tomáš the discussion. Tomáš, the discussion is where you argue why full charge overbinds and scaled charge doesn't. Don't overclaim, just, the beta carbon agrees, the alpha still responds too weakly."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's what I have from the outline. One thing I want to add is the ECC argument, you know, that scaling by one over the square root of the electronic dielectric constant is, uh, a mean-field polarization correction, not just a fudge factor."
+  },
+  {
+   "speaker": "Me",
+   "text": "Sorry, dumb question, but the electronic dielectric constant, what exactly is that? The normal dielectric constant of water is like eighty, right?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "That's the static one, including the rotation of the water molecules. The electronic one is about 1.78, only the distortion of the electron clouds, the part that's fast and a classical force field can't do."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, okay, so it's the same idea as, like, why you can't see water molecules reorienting. Got it. I'll put a sentence in the computational details saying the scaled-charge runs used 0.75, referencing that."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Timeline. Petra's data in by Wednesday, figures redone by tomorrow, table tomorrow, sections drafted by Friday, then I read everything over the weekend."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's tight but doable. And we submit Monday the twenty-third?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Monday the twenty-third, yes. I'd rather submit with one thing slightly rough than slip past it."
+  },
+  {
+   "speaker": "Me",
+   "text": "On my side, tonight I fix the kJ/mol and nm labels and re-export, tomorrow the simulation table from the database. I'll also send you the exact run counts, Lenka, so your numbers and the table match."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Thank you. And, Tomáš, when you rerun the binding counting, save the intermediate outputs too, I want to recompute the per-POPS normalisation for the mixture figures."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Already doing that, they're in the shared folder next to the figure outputs."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "One more thing, the cluster. Anything queued that could eat the GPUs before the deadline?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Nothing of mine, the bulk set is done and archived. Jonas has been hogging the new GPUs for training, but he's within the fair-use rule, two during working hours."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "My second replica should get through fine then. Okay, um, I have a meeting with a student at eleven, so shall we wrap up?"
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Yes. To recap: Me does figures and the table and the computational details, Lenka the NMR comparison once Petra's splittings arrive, Tomáš the discussion and the binding recount. Friday draft, weekend review, submit Monday the twenty-third."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Sounds good. And I'll put the corrected introduction comments in the shared doc this afternoon."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Thanks everyone. Nine days."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Status and figure 3 units",
+   "at": 0,
+   "detail": "Introduction is done, results half done; the Supervisor spots missing axis units on figure 3 and Me takes responsibility for the kJ/mol and nm labels."
+  },
+  {
+   "title": "Supplementary simulation table",
+   "at": 18,
+   "detail": "Me offers to generate a table of all simulations from the pipeline's SQLite run database, with composition, ion counts, length, replicas and charge scaling."
+  },
+  {
+   "title": "Writing split and ECC",
+   "at": 26,
+   "detail": "Writing is divided: Me the computational details, Lenka the NMR comparison, Tomáš the discussion; Me asks about the electronic dielectric constant and Lenka explains it."
+  },
+  {
+   "title": "Timeline and recap",
+   "at": 35,
+   "detail": "Timeline set: figures and table by tomorrow, sections by Friday, Supervisor reads over the weekend, submission Monday 23 November."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Fix figure 3 axis labels and re-export figures",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 12,
+   "detail": "Me re-labels the PMF figure axes in kJ/mol and nm and re-exports all four figures to the shared folder with the same filenames tonight."
+  },
+  {
+   "title": "Generate supplementary simulation table",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 20,
+   "detail": "Me generates a LaTeX booktabs table of all simulations (system, lipids, ions, length, replicas, charge scaling) from the run database by tomorrow."
+  },
+  {
+   "title": "Report exact run counts",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 23,
+   "detail": "Me queries the database and sends Lenka exact run and replica counts per condition so text and table agree."
+  },
+  {
+   "title": "Write computational details section",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 27,
+   "detail": "Me writes the computational details with code and package versions pulled from the run logs."
+  },
+  {
+   "title": "Convert Petra's raw splittings and write NMR comparison",
+   "kind": "others",
+   "owner": "Lenka",
+   "at": 26,
+   "detail": "Lenka converts Petra's raw splittings, expected this week, and drafts the NMR comparison section."
+  },
+  {
+   "title": "Write the discussion section",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 28,
+   "detail": "Tomáš drafts the discussion arguing full-charge calcium overbinds while ECC scaling reduces binding, including the mean-field polarization rationale."
+  },
+  {
+   "title": "Second replica for pure POPC conditions",
+   "kind": "open",
+   "owner": "Tomáš",
+   "at": 24,
+   "detail": "The second replica is two-thirds finished and will only be cited as agreeing if it actually agrees; not yet analysed."
+  },
+  {
+   "title": "Submit on Monday 23 November",
+   "kind": "decided",
+   "owner": "Supervisor",
+   "at": 36,
+   "detail": "The group commits to submitting on 23 November even if something is slightly rough, with drafts by Friday and the Supervisor's review over the weekend."
+  }
+ ],
+ "summary": "At a Monday sprint meeting on 9 November, the group assesses the membrane paper targeted for submission on Monday 23 November: the introduction is done, results are half done, and the discussion is not started. The Supervisor catches missing axis units on figure 3, and Me promises to fix the labels to kJ/mol and nm and re-export all four figures tonight from the shared script. Me also takes on generating a supplementary table of all simulations (sixteen 500 ns membrane trajectories, about 8 microseconds, plus the forty-eight bulk runs) from the pipeline's SQLite run database, including charge scaling and replica columns. Writing is split: Me the computational details, Lenka the NMR comparison once Petra's raw splittings arrive, and Tomáš the discussion of full-charge overbinding versus ECC scaling. Me asks what the electronic dielectric constant means and Lenka explains it is about 1.78, covering only fast electron-cloud distortion. The timeline is figures and table by tomorrow, drafts by Friday, review over the weekend, and submission on 23 November.",
+ "id": "2026-11-09-1000",
+ "title": "Paper sprint: figures and the supplement",
+ "kind": "paper",
+ "threads": [
+  "paper",
+  "ecc"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Me"
+ ],
+ "related": [
+  "2026-11-05-1300",
+  "2026-11-06-1130"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:25:02"
+}

@@ -1,0 +1,326 @@
+{
+ "lines": [
+  {
+   "speaker": "Me",
+   "text": "Morning. I see the coffee machine is broken again, so this is a thermos meeting."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Third time this month. I've stopped counting. At least the heating works now."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "It was freezing in my office last week, so I'm not complaining today. Trams were fine too."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good, good. Then let's start. You wanted to show the first radial distribution functions?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Yes. These are the Ca-Cl g(r) from the 0.5 mol/kg runs, the first sixteen that went in last week. All four charge scalings, four replicas each."
+  },
+  {
+   "speaker": "Me",
+   "text": "So each curve is an average over the four replicas, and the shaded band is the standard error over those replicas."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Sorry to interrupt, first things first, what's the x axis in?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Nanometres. MDAnalysis actually hands you distances in angstrom, so I convert in the script, and I double-checked the axis label this time."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good. Mislabeled axes are how wrong numbers end up in slides."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "And how many runs went into each curve exactly?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Four per curve, sixteen in total, each 200 nanoseconds. The other concentrations are still queued, so this is only the lowest one, 0.5 mol/kg."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Can you already see a difference between the charge scalings?"
+  },
+  {
+   "speaker": "Me",
+   "text": "Early hint of one. With full charges the contact peak near 0.27 nanometres is higher, and the scaled versions pull it down a bit. I don't want to over-read four replicas at one concentration."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "How much of each run did you throw away as equilibration?"
+  },
+  {
+   "speaker": "Me",
+   "text": "For now the last 100 nanoseconds of each, and I'll do a proper block check later. The first block averages look flat, so it's probably conservative."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Fine. Keep the whole analysis reproducible and we'll redo it once all forty-eight are in."
+  },
+  {
+   "speaker": "Me",
+   "text": "Everything is in the repo, one config file per system, so rerunning is one command. I'll also add the PMF, that's minus kT times the log of g(r), with kT about 2.48 kilojoules per mole at 298 kelvin."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Good. Tomáš, you had membrane results?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Yes, so, the calcium with the POPS bilayer. The 4:1 POPC/POPS system, 128 lipids, and I added calcium chloride like we discussed."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "With full charges, um, it's quite dramatic. Almost all the calcium ends up stuck at the membrane. The density profile shows basically nothing left in the water phase."
+  },
+  {
+   "speaker": "Me",
+   "text": "When you say stuck, do you mean bound to a specific atom, or just sitting near the headgroups?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Both, really. Most of it coordinates the serine carboxylates, and some bridges a serine and a phosphate on the same or neighbouring lipids."
+  },
+  {
+   "speaker": "Me",
+   "text": "What exactly is the carboxylate, sorry? I keep hearing the word."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "It's the COO minus group on the serine headgroup, the part that makes POPS negatively charged overall. The calcium sees it as the strongest binding site."
+  },
+  {
+   "speaker": "Me",
+   "text": "Ah, so that's the piece POPC doesn't have. Thanks."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "Exactly. POPC is overall neutral, so binding there is weaker and more superficial. With POPS the full-charge calcium basically glues itself to the surface."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Right, and this is the known overbinding. Non-polarizable full-charge models exaggerate calcium binding, that's the whole motivation for the scaled charges. So the ECC run should show much less sticking."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That's the comparison I'm setting up now. And separately we can read the bound amount from the alpha and beta headgroup order parameters, like an electrometer."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, and that's exactly what Petra measures by NMR, so we have an experimental handle on it. Tomáš, are you titrating at the same concentrations as her samples?"
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "We agreed I'd match her lowest one or two, and I need to read the actual bulk concentration from the density far from the membrane, since the simulations have a fixed amount of salt."
+  },
+  {
+   "speaker": "Me",
+   "text": "The density-profile script we set up on Thursday does that region automatically, so I can add a number-density readout for you whenever you want."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "That would help a lot, thanks."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Ana, you're next. Where do we stand on the parameter fitting?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "So the plan, briefly. I want to fit the Lennard-Jones sigma and epsilon of calcium against experimental densities and osmotic coefficients of calcium chloride solutions."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Each round is about sixty short simulations in a Slurm job array, then a Gaussian-process emulator trained on those, and then MCMC on the emulator to get a posterior over sigma and epsilon."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "How short is a short simulation here?"
+  },
+  {
+   "speaker": "Ana",
+   "text": "A few nanometre box, a couple of nanoseconds, just enough to get a density and a rough osmotic coefficient. The emulator is what makes it cheap, I never run the full posterior directly."
+  },
+  {
+   "speaker": "Me",
+   "text": "I like this. What I'd suggest is a single job array template with a parameter file per run, so each round is one sbatch. I'll build that with you this week."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Yes please. My Slurm-fu is weak. Also the osmotic-coefficient setup with the semipermeable walls, I've never run that."
+  },
+  {
+   "speaker": "Me",
+   "text": "We'll stage everything to node-local scratch like Radek asked and copy results back once. I'll send you a draft array script tomorrow and we can do a dry run with, say, five jobs."
+  },
+  {
+   "speaker": "Ana",
+   "text": "Perfect. One thing to watch, epsilon is usually poorly constrained by densities, so the osmotic coefficients are the important target."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Fine, good. And Filip, our newest member, you have a plot too, I hear?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Um, yes. I did my first RDF, the Mg-Cl one, from a small test box, ten nanoseconds. Me helped me set it up."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Looks like a radial distribution function should. Lenka, you wanted to test him a bit?"
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Yes, if you don't mind, Filip. Tell the group what the first peak means."
+  },
+  {
+   "speaker": "Filip",
+   "text": "So, the first peak is where the magnesium and the chloride are in direct contact, a contact ion pair. The height says how often you find them at that distance compared to, um, a random distribution."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "Good. And the distance on your axis, what units is that in?"
+  },
+  {
+   "speaker": "Filip",
+   "text": "Nanometres. Me warned me about the angstrom thing, so I checked the label twice."
+  },
+  {
+   "speaker": "Me",
+   "text": "Guilty as charged. Filip, next step is the same analysis at longer times, and I'll extend the pipeline to MgCl2 properly this week, so you can run the same replicas layout as the calcium set."
+  },
+  {
+   "speaker": "Lenka",
+   "text": "And with magnesium the interesting part will be whether that contact peak even forms much, water exchange around magnesium is very slow."
+  },
+  {
+   "speaker": "Filip",
+   "text": "That's what I'll be reading about, Lenka sent me a reading list."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Excellent. Then let's wrap up, I have a committee call at eleven. Who does what?"
+  },
+  {
+   "speaker": "Me",
+   "text": "I'll finish the PMF scripts for the calcium data, build Ana's job array template, and extend the pipeline for Filip's magnesium runs."
+  },
+  {
+   "speaker": "Tomáš",
+   "text": "And I'll match Petra's titration concentrations and run the scaled-charge membrane system, using your density readout once it's in."
+  },
+  {
+   "speaker": "Ana",
+   "text": "And I'll prepare the round-one parameter sets so the array has something to chew on. Thanks, everyone."
+  },
+  {
+   "speaker": "Supervisor",
+   "text": "Thanks all. Enjoy the thermos coffee while it lasts."
+  }
+ ],
+ "sections": [
+  {
+   "title": "Small talk and first CaCl2 RDFs",
+   "at": 0,
+   "detail": "Coffee machine still broken; Me shows averaged Ca-Cl g(r) from the sixteen 0.5 mol/kg runs with nm axes and replica standard errors."
+  },
+  {
+   "title": "Full-charge calcium overbinds to POPS",
+   "at": 15,
+   "detail": "Tomáš's 4:1 POPC/POPS system shows nearly all full-charge calcium bound to serine carboxylates; the Supervisor frames it as known overbinding that scaled charges should fix."
+  },
+  {
+   "title": "Ana's Bayesian fitting plan",
+   "at": 29,
+   "detail": "Ana outlines rounds of ~60 short simulations with a GP emulator and MCMC; Me promises a Slurm job-array template and a small dry run."
+  },
+  {
+   "title": "Filip's first Mg-Cl RDF",
+   "at": 37,
+   "detail": "Filip presents his first RDF and, prompted by Lenka, explains the contact ion pair peak and the nm axis label."
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Add PMF and coordination-number scripts for CaCl2",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 14,
+   "detail": "Me will add PMF (w(r) = -kT ln g(r), kT ~2.48 kJ/mol) and further analysis to the reproducible pipeline in the repo."
+  },
+  {
+   "title": "Add bulk-concentration readout for Tomáš",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 26,
+   "detail": "Me will add a number-density readout far from the membrane to the shared density-profile script so Tomáš can report bulk concentrations."
+  },
+  {
+   "title": "Build Slurm job-array template for Ana",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 34,
+   "detail": "Me will draft a parameterised job-array template staging to node-local scratch, send it tomorrow, and do a five-job dry run with Ana."
+  },
+  {
+   "title": "Extend pipeline to MgCl2",
+   "kind": "mine",
+   "owner": "Me",
+   "at": 45,
+   "detail": "Me will extend the CaCl2 pipeline so Filip can run magnesium chloride with the same replica layout."
+  },
+  {
+   "title": "Run scaled-charge membrane system",
+   "kind": "others",
+   "owner": "Tomáš",
+   "at": 47,
+   "detail": "Tomáš will run the scaled-charge (ECC) calcium at the 4:1 POPC/POPS bilayer and match Petra's titration concentrations."
+  },
+  {
+   "title": "Prepare round-one parameter sets",
+   "kind": "others",
+   "owner": "Ana",
+   "at": 48,
+   "detail": "Ana will prepare the parameter combinations for the first round of ~60 short simulations."
+  },
+  {
+   "title": "How much of each CaCl2 run to discard",
+   "kind": "open",
+   "owner": "",
+   "at": 12,
+   "detail": "The 100 ns cut is provisional until a proper block-averaging convergence check is done on all replicas."
+  }
+ ],
+ "summary": "At the 15 September meeting Me showed the first Ca-Cl RDFs from the sixteen 0.5 mol/kg runs (four replicas per charge scaling, 200 ns each, x axis in nm, standard-error error bars), with a hint that full charges give a higher contact peak near 0.27 nm. Tomáš reported that in his 4:1 POPC/POPS bilayer nearly all full-charge calcium sticks to serine carboxylates and bridges to phosphates, which the Supervisor identified as the known overbinding that scaled charges should fix; Tomáš will match Petra's titration concentrations and read bulk concentrations from the density far from the membrane, with Me adding a density readout to the shared script. Ana outlined her Bayesian plan of ~60 short simulations per round with a Gaussian-process emulator and MCMC, and Me promised a Slurm job-array template tomorrow plus a five-job dry run, with I/O staged to node-local scratch. Filip presented his first reasonable Mg-Cl RDF and, prompted by Lenka, correctly explained the contact ion pair peak and his nm axis. Me also promised PMF scripts, an MgCl2 pipeline extension, and a block-averaging convergence check remains open.",
+ "id": "2026-09-15-1000",
+ "title": "Group meeting: first CaCl2 runs and calcium sticking to POPS",
+ "kind": "group",
+ "threads": [
+  "cacl2",
+  "ecc",
+  "bayes",
+  "onboard"
+ ],
+ "participants": [
+  "Supervisor",
+  "Lenka",
+  "Tomáš",
+  "Ana",
+  "Filip",
+  "Me"
+ ],
+ "related": [
+  "2026-09-01-1000",
+  "2026-09-08-1000",
+  "2026-09-10-1030"
+ ],
+ "model": "glm",
+ "generated": "2026-12-09T13:09:04"
+}
