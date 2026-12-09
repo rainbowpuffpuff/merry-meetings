@@ -99,12 +99,27 @@ class StageDemo:
         self.tasks: set = set()
         self._agent_before: set = set()
         self._slide_vecs: dict = {}
+        self.cue = asyncio.Event()   # a line with "cue": waits for the presenter (POST /api/demo/next: → key or clicker)
+        self.waiting = False
+        self.heard: list = []        # the presenter's own words at the cue (stage/ear.py on the laptop mic): "Me" lines
+        self.me_text = ""            # what the recogniser has of the current sentence (not finished yet)
+        self.me_start = 0.0
+        self.me_open_until = 0.0     # a sentence finished just after → still lands
+        self.me_last = 0.0
 
     # ---------------------------------------------------------------- state
     def state_json(self) -> dict:
         s = self.session
+        audio = []
+        try:
+            pk = self.pack or json.loads((STAGE_DIR / "pack.json").read_text())
+            audio = [f"/stage/{ln['audio']}" for ln in pk.get("script") or [] if ln.get("audio")
+                     and (STAGE_DIR / ln["audio"]).is_file()]
+        except (OSError, ValueError):
+            pass
         return {"available": (STAGE_DIR / "pack.json").is_file(),
-                "active": bool(s is not None and s is self.srv.session and s.live)}
+                "active": bool(s is not None and s is self.srv.session and s.live), "waiting": self.waiting,
+                "audio": audio}
 
     def info(self) -> dict:
         p = self.pack or {}
@@ -225,7 +240,54 @@ class StageDemo:
         self.spawn(self.embed_slides(pack))
         return sess
 
+    ME_DONE_S = 2.5    # after their last sentence, this much quiet ends the answer
+    ME_NONE_S = 15.0   # nothing heard at all: the scripted line after this long
+
+    def me(self, text: str, final: bool) -> bool:
+        """The presenter's words at the cue, from stage/ear.py: partial ones show as they speak, a finished sentence
+        becomes a "Me" line."""
+        sess = self.session
+        text = " ".join(str(text or "").split())[:600]
+        if sess is None or not sess.live or sess is not self.srv.session:
+            return False
+        if not (self.waiting or time.monotonic() < self.me_open_until):
+            return False
+        self.me_last = time.monotonic()
+        if not final:
+            if text and not self.me_text:
+                self.me_start = round(sess.elapsed, 2)
+            self.me_text = text
+            self.srv.broadcast({"type": "partial", "text": text, "start": self.me_start, "source": "laptop"})
+            return True
+        if text:
+            self.me_line(sess, text)
+        else:
+            self.me_text = ""
+            self.srv.broadcast({"type": "partial", "text": "", "start": self.me_start, "source": "laptop"})
+        return True
+
+    def me_line(self, sess: Session, text: str) -> None:
+        self.srv.broadcast({"type": "partial", "text": "", "start": self.me_start, "source": "laptop"})
+        start = self.me_start if self.me_text else round(sess.elapsed, 2)
+        self.me_text = ""
+        seg = sess.add_segment({"start": start, "end": round(max(sess.elapsed, start + 0.5), 2), "text": text,
+                                "spk": self.spk.get("Me", ""), "speaker": "Me"}, "laptop")
+        self.heard.append(seg)
+        self.log("heard", segment=seg["id"], words=len(text.split()))
+
+    def next(self) -> bool:
+        """The presenter's cue (→ key, PageDown, a clicker): the script goes on."""
+        if self.waiting:
+            self.me_open_until = time.monotonic() + 1.5
+            self.waiting = False
+            self.cue.set()
+            self.log("next")
+            self.srv.broadcast({"type": "state"})
+            return True
+        return False
+
     async def reset(self, quiet: bool = False) -> None:
+        self.waiting = False
         for t in list(self.tasks):
             t.cancel()
         self.tasks.clear()
@@ -259,20 +321,54 @@ class StageDemo:
     # ---------------------------------------------------------------- the conversation
     async def play(self, sess: Session, pack: dict) -> None:
         t0 = sess.started_at + float(pack.get("lead_s", 1.0))
+        self.cue.clear()
         order = sorted(range(len(pack["script"])), key=lambda i: float(pack["script"][i].get("at", 0)))
         for i in order:
             ln = pack["script"][i]
             text = " ".join(str(ln["text"]).split())
             words = text.split()
             dur = float(ln.get("dur") or max(1.2, len(words) * WORD_S + 0.3))
+            if ln.get("cue"):   # wait for the presenter (they answer out loud first); later lines follow from here
+                self.heard, self.me_text = [], ""
+                self.waiting = True
+                self.log("cue", i=i)
+                self.srv.broadcast({"type": "state"})
+                began = self.me_last = time.monotonic()
+                while not self.cue.is_set():   # → goes on; so does the end of their answer, or 15 s of nothing
+                    await asyncio.sleep(0.1)
+                    quiet = time.monotonic() - self.me_last
+                    if self.me_text or not self.waiting:
+                        continue
+                    if (self.heard and quiet >= self.ME_DONE_S) or (not self.heard and time.monotonic() - began >= self.ME_NONE_S):
+                        self.log("auto_next", heard=len(self.heard))
+                        break
+                    if sess is not self.srv.session or not sess.live:
+                        return
+                self.cue.clear()
+                self.waiting = False
+                self.me_open_until = time.monotonic() + 1.5
+                end = time.monotonic() + 1.5   # the sentence they were finishing when they pressed →
+                while self.me_text and time.monotonic() < end:
+                    await asyncio.sleep(0.05)
+                if self.me_text:
+                    self.me_line(sess, self.me_text)
+                t0 = time.time() - float(ln.get("at", 0))
+                if self.heard:   # their own words are on screen: the scripted line is only the fallback
+                    self.log("line_heard", i=i, segments=[g["id"] for g in self.heard])
+                    t0 -= float(ln.get("dur") or 1.0)
+                    continue
             await self.sleep_until(t0 + float(ln.get("at", 0)))
             if sess is not self.srv.session or not sess.live:
                 return
             name = ln["speaker"].strip()
             spk = self.spk.get(name, "")
             start = round(sess.elapsed, 2)
-            self.srv.broadcast({"type": "say", "text": text, "speaker": name, "spk": spk, "i": i,
-                                "voice": str(ln.get("voice") or ""), "dur": round(dur, 2)})
+            audio = ln.get("audio") if ln.get("audio") and (STAGE_DIR / ln["audio"]).is_file() else ""
+            if not ln.get("silent"):   # "silent": the presenter's own words (they say them; the page doesn't)
+                self.srv.broadcast({"type": "say", "text": text, "speaker": name, "spk": spk, "i": i,
+                                    "voice": str(ln.get("voice") or ""), "dur": round(dur, 2),
+                                    "audio": f"/stage/{audio}" if audio else "",
+                                    "slide": str(ln.get("show_slide") or "")})
             self.log("say", i=i, speaker=name)
             steps = max(2, int(dur / 0.35))   # what a recogniser shows while the line is spoken: the words so far
             for k in range(1, steps):
@@ -1016,6 +1112,9 @@ class Server:
         r.add_post("/api/demo/start", self.h_demo_start)
         r.add_post("/api/demo/reset", self.h_demo_reset)
         r.add_get("/api/demo", self.h_demo)
+        r.add_post("/api/demo/next", self.h_demo_next)
+        r.add_post("/api/demo/me", self.h_demo_me)
+        r.add_post("/api/demo/photo", self.h_demo_photo)
         r.add_get("/stage/{file}", self.h_stage_file)
         r.add_get("/ws", self.h_ws)
 
@@ -1640,14 +1739,34 @@ screen off: Settings → Apps → Meetings Live → Battery → Unrestricted.</d
     async def h_demo(self, request):
         return web.json_response(self.demo.info())
 
+    async def h_demo_photo(self, request):
+        """The stage fallback (P key): the phone's photo didn't make it, so use the stored photo of the slide."""
+        sess = self.session
+        f = STAGE_DIR / "backup-photo.jpg"
+        if sess is None or not sess.demo or not sess.live or not f.is_file():
+            return web.json_response({"error": "demo", "detail": "no demo running, or no stage/backup-photo.jpg"}, status=409)
+        photo = sess.add_photo(f.read_bytes(), time.time(), "phone")
+        self.demo.log("backup_photo")
+        self.demo.on_photo(sess, photo["id"])
+        return web.json_response({"photo": photo})
+
+    async def h_demo_next(self, request):
+        return web.json_response({"next": self.demo.next(), "demo": self.demo.info()})
+
+    async def h_demo_me(self, request):
+        """stage/ear.py: what the presenter says at the cue (partial or a finished sentence)."""
+        body = await request.json()
+        return web.json_response({"ok": self.demo.me(str(body.get("text") or ""), bool(body.get("final")))})
+
     async def h_stage_file(self, request):
         """The demo's slides (stage/slide-*.html) and their pictures, so any screen can open them."""
         name = request.match_info["file"]
         f = STAGE_DIR / name
         if not SAFE.match(name) or name.startswith(".") or f.suffix.lower() not in (
-                ".html", ".png", ".jpg", ".jpeg", ".svg", ".css", ".woff2") or not f.is_file():
+                ".html", ".png", ".jpg", ".jpeg", ".svg", ".css", ".woff2", ".mp3", ".wav", ".ogg") or not f.is_file():
             raise web.HTTPNotFound()
-        return web.FileResponse(f, headers={"Cache-Control": "no-store"})
+        audio = f.suffix.lower() in (".mp3", ".wav", ".ogg")   # voice clips: cached, so they start at once
+        return web.FileResponse(f, headers={"Cache-Control": "max-age=600" if audio else "no-store"})
 
     async def h_ws(self, request):
         ws = web.WebSocketResponse(heartbeat=20)
