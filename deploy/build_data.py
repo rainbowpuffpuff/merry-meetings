@@ -112,8 +112,8 @@ def main() -> int:
     a = ap.parse_args()
     pack = ROOT / "stage" / "pack.json"
     if not pack.exists():
-        sys.exit("stage/pack.json is missing: build the demo pack first")
-    wanted = json.loads(pack.read_text()).get("papers") or []
+        print("  stage/pack.json is missing: no papers this time (rebuild once the pack exists)")
+    wanted = (json.loads(pack.read_text()).get("papers") or []) if pack.exists() else []
     token_file = OUT / "config" / "token"
     old_token = token_file.read_text() if token_file.exists() else ""
     if OUT.exists():
