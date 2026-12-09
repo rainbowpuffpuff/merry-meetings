@@ -78,7 +78,7 @@ def run(folder: Path) -> None:
         py = config.PIPELINE_PY
         ok = step("diarize", [py, work / "diarize.py", audio16k, work / "diar_t05.json", "--threads", config.POST_THREADS])
         ok = ok and step("recluster", [py, "recluster.py", "audio16k.wav", "diar_t05.json", "emb_t05.npz"], cwd=work)
-        if ok:   # names from the voice bank; when nobody is in the bank it fails, and the speakers stay unnamed
+        if ok and config.settings().get("voicebank", True):   # names from the voice bank; unnamed if nobody matches
             step("identify", [py, config.MEETINGS_APP_DIR / "voicebank.py", "identify", folder])
         diar = work / "diar_seeded.json" if (work / "diar_seeded.json").exists() else work / "diar_t05.json"
         names = ["--names", work / "names.json"] if (work / "names.json").exists() else []
@@ -174,7 +174,7 @@ def mix_streams(wavs: list, out: Path, max_lag_s: float = 3.0) -> dict:
 def sync_to_pc(folder: Path) -> None:
     """Copy the finished session to the same path on the PC (ssh host from settings, default "pc"), so it shows in
     Meetings there too. Never deletes or overwrites a newer file on the PC; skipped quietly if the PC is off."""
-    host = config.settings().get("sync_host", "pc")
+    host = config.settings().get("sync_host", "")
     if not host:
         return
     rel = folder.relative_to(config.HOME) if folder.is_relative_to(config.HOME) else None

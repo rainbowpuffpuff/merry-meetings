@@ -110,7 +110,7 @@ async def glm_translate(llm, lines: list, context: list) -> dict:
     from .llm import parse_json
     user = (GLM_PROMPT + "\n\nEarlier lines (English, for context):\n" + ("\n".join(context[-4:]) or "(none)")
             + "\n\nLines to translate:\n" + json.dumps({x["id"]: x["text"] for x in lines}, ensure_ascii=False))
-    out = parse_json(await llm.chat([{"role": "user", "content": user}], model=config.MODEL_FAST, effort="low",
+    out = parse_json(await llm.chat([{"role": "user", "content": user}], model="fast", effort="low",
                                     max_tokens=4000, think=600, timeout=120))
     return {k: str(v).strip() for k, v in out.items() if isinstance(v, (str, int, float)) and str(v).strip()}
 
