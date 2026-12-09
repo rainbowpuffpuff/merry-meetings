@@ -102,7 +102,7 @@ class LiveASR:
         lp = list(r.ys_log_probs) if len(getattr(r, "ys_log_probs", [])) == len(r.tokens) else []
         self.on_segment({"start": round(t0, 3), "end": round(t0 + len(samples) / config.RATE, 3), "text": text,
                          "tokens": list(r.tokens), "times": [round(t0 + x, 3) for x in r.timestamps],
-                         "logp": [round(x, 4) for x in lp]})
+                         "logp": [round(x, 4) for x in lp], "samples": samples})
 
     def _drain(self) -> None:
         while not self.vad.empty():

@@ -128,7 +128,7 @@ class Retriever:
         for item in data["items"]:
             mid = item["meeting"]
             if mid not in titles:
-                meta = read_json(config.MEETINGS_DIR / mid.split("/")[0] / "meeting.json", {}) or {}
+                meta = read_json(config.MEETINGS_CONTEXT_DIR / mid.split("/")[0] / "meeting.json", {}) or {}
                 day = ""
                 m = re.match(r"(\d{4}-\d{2}-\d{2})", mid)
                 if m:
