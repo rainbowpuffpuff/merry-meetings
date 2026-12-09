@@ -159,7 +159,6 @@ button.tm:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .file .fx:hover { background: var(--hover); color: var(--ink); }
 .addrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
 .addrow .tb { margin-left: -10px; }
-.addrow .fhint { font-size: 13px; color: var(--ink-3); }
 .pstart { margin-top: 34px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .startbtn { display: inline-flex; align-items: center; gap: 11px; height: 50px; padding: 0 28px 0 22px; border-radius: 999px;
   background: var(--ink); color: var(--bg); font-size: 16px; font-weight: 650; transition: transform .12s, opacity .12s; }
@@ -171,7 +170,6 @@ button.tm:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .pbrief .lab { margin-bottom: 14px; }
 .pstatus { font-size: 15px; color: var(--ink-3); }
 .pstatus.err { color: var(--err); }
-.pempty { font-size: 14.5px; line-height: 1.6; color: var(--ink-3); margin: 0; max-width: 520px; }
 .bsum { font: 400 20px/1.5 var(--serif); color: var(--ink); margin: 0 0 10px; text-wrap: pretty; }
 .bppl { font-size: 14.5px; color: var(--ink-2); margin: 0 0 4px; }
 .bsec { margin-top: 26px; }
@@ -186,9 +184,70 @@ button.tm:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .bnote { font-size: 13.5px; color: var(--ink-3); margin: 22px 0 0; }
 .bterms { font-size: 13px; color: var(--ink-3); margin: 8px 0 0; line-height: 1.6; }
 
+/* ------------------------------------------------------------------ sidebar: meetings, explore, context */
+.shell { flex: 1; display: flex; min-height: 0; }
+#stage { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#side { width: 288px; flex: none; border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+body.side-closed #side { display: none; }
+.stabs { display: flex; gap: 2px; padding: 14px 14px 8px; flex: none; }
+.stabs button { height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink-3); }
+.stabs button:hover { color: var(--ink); }
+.stabs button.on { color: var(--ink); background: var(--sunken); }
+.stabs .n { font-weight: 500; color: var(--ink-3); margin-left: 5px; }
+.spane { flex: 1; overflow-y: auto; padding: 4px 14px 24px; min-height: 0; overscroll-behavior: contain; }
+.sempty { font-size: 13.5px; color: var(--ink-3); padding: 8px 10px; }
+.mrow { padding: 8px 10px; border-radius: 9px; cursor: pointer; outline: none; }
+.mrow:hover, .mrow:focus-visible { background: var(--sunken); }
+.mrow.on { background: var(--hover); }
+.mrow .mt { font-size: 14px; font-weight: 550; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrow .mm { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); margin-top: 1px; min-height: 22px; white-space: nowrap; }
+.mrow .use { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--ink-2); padding: 2px 7px; margin-right: -4px; border-radius: 6px; opacity: 0; }
+.mrow:hover .use, .mrow:focus-within .use, .mrow .use.done { opacity: 1; }
+.mrow .use:hover { background: var(--panel); color: var(--ink); }
+.mrow .use.done { color: var(--ink-3); cursor: default; background: none; }
+.livedot { width: 7px; height: 7px; border-radius: 50%; background: var(--rec); flex: none; animation: pulse 2s ease-in-out infinite; }
+.search { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 10px; background: var(--sunken); margin: 2px 0 16px;
+  color: var(--ink-3); border: 1px solid transparent; }
+.search:focus-within { background: var(--panel); border-color: var(--line-2); }
+.search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 14px; color: var(--ink); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search button { color: var(--ink-3); } .search button:hover { color: var(--ink); }
+.cloud { display: flex; flex-wrap: wrap; gap: 2px 11px; align-items: baseline; line-height: 1.3; padding: 0 2px; }
+.cloud button { color: var(--ink); font-weight: 500; letter-spacing: -.005em; transition: color .12s; }
+.cloud button:hover { color: var(--accent-ink); opacity: 1 !important; }
+.xr .lkl { max-width: 100%; }
+.xr .xadd { margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: var(--ink-3); opacity: 0; }
+.xr:hover .xadd, .xr .xadd.done { opacity: 1; }
+.xr .xadd:hover { background: var(--panel); color: var(--ink); }
+.xr .lks { padding-left: 22px; }
+.xr .acts { margin: 8px 0 0 -10px; }
+#side .file .fn { font-size: 13.5px; flex: 1; }
+#side .file .fm:not(.err):not(.shimmer) { display: none; }
+#side .addrow { margin-top: 2px; }
+.sidescrim { display: none; }
+
+/* earlier meeting, read-only */
+#pastView { flex: 1; overflow-y: auto; min-height: 0; }
+.past { max-width: 1200px; margin: 0 auto; padding: 34px 44px 90px; }
+.phead { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 30px; }
+.phead h1 { font: 500 32px/1.2 var(--serif); letter-spacing: -.015em; margin: 0; text-wrap: pretty; }
+.phead .pm { font-size: 13.5px; color: var(--ink-3); margin-top: 7px; }
+.phead .tb { margin-top: 4px; }
+.pgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 64px; align-items: start; }
+.pl { padding-top: 20px; } .pl.cont { padding-top: 6px; } .pl:first-child { padding-top: 0; }
+.pl .who { display: flex; align-items: baseline; gap: 10px; margin-bottom: 3px; font: 650 13.5px/1.3 var(--sans); }
+.pl .tx { font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pl .en { margin: 2px 0; padding-left: 12px; border-left: 2px solid var(--line-2); color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+.pside { position: sticky; top: 0; }
+.psum { font-size: 14.5px; line-height: 1.65; color: var(--ink-2); }
+.md h4 { font: 600 13px/1.3 var(--sans); color: var(--ink-3); margin: 14px 0 6px; } .md h4:first-child { margin-top: 0; }
+.pq2 { display: flex; gap: 8px; font-size: 14.5px; line-height: 1.5; padding: 5px 0; color: var(--ink); }
+.pq2 .ic { color: var(--ink-3); margin-top: 3px; }
+.pq2.asked { color: var(--ink-2); }
+
 /* ------------------------------------------------------------------ layout (session) */
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 468px); min-height: 0; }
-body.prepping main { display: none !important; }
+body.prepping main, body.pasting main { display: none !important; }
 #transcriptPane { position: relative; display: flex; flex-direction: column; min-height: 0; }
 .panehead { display: none; }
 #tscroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
@@ -454,6 +513,22 @@ body.phone .pstart .muted { display: none; }
 body.phone .file .fx { opacity: 1; }
 body.phone .whopop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-radius: 18px 18px 0 0;
   padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); }
+body.phone #side { position: fixed; top: 0; bottom: 0; left: 0; width: min(86vw, 360px); z-index: 65; display: flex !important;
+  transform: translateX(-102%); transition: transform .28s cubic-bezier(.2, .8, .2, 1); box-shadow: var(--shadow); border-right: 0;
+  padding-top: env(safe-area-inset-top); }
+body.phone.drawer #side { transform: none; }
+body.phone .sidescrim { display: block; position: fixed; inset: 0; z-index: 64; background: rgba(15,15,20,.42); opacity: 0; pointer-events: none;
+  transition: opacity .25s; }
+body.phone.drawer .sidescrim { opacity: 1; pointer-events: auto; }
+body.phone .mrow .use, body.phone .xr .xadd { opacity: 1; }
+body.phone .past { padding: 20px 20px 80px; }
+body.phone .phead h1 { font-size: 26px; }
+body.phone .phead { flex-wrap: wrap; gap: 10px 12px; margin-bottom: 22px; }
+body.phone .phead .grow { flex: 1 1 calc(100% - 52px); }
+body.phone .phead [data-use] { order: 3; margin-top: 0; }
+body.phone .pgrid { grid-template-columns: 1fr; gap: 30px; }
+body.phone .pside { position: static; order: -1; }
+@media (max-width: 1100px) { body:not(.phone) .pgrid { grid-template-columns: 1fr; } .pside { position: static; } }
 .caption { display: none; }
 body.phone .caption { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-top: 1px solid var(--line); cursor: pointer; }
 .caption .cl { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical;
@@ -465,7 +540,7 @@ body.phone .composer { padding: 6px 14px 10px; }
 body.phone .hint { display: none; }
 body.in-app .browser-only { display: none !important; }
 body.in-app .recbtn:not(.live) { display: none; }   /* the app's own Record button starts it */
-body.in-app .startbtn, body.in-app #startHint { display: none; }
+body.in-app .startbtn { display: none; }
 body:not(.in-app) .app-only { display: none !important; }
 body:not(.phone) .phone-only { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -473,6 +548,7 @@ body:not(.phone) .phone-only { display: none !important; }
 </head>
 <body>
 <header>
+  <button class="iconbtn" id="sideBtn" title="Meetings, explore, context" data-icon="sidebar"></button>
   <span class="brand" id="brand">Meetings Live</span>
   <button id="recBtn" class="recbtn" title="Stop the session" hidden></button>
   <div class="titlebox grow" id="titlebox" hidden><span id="title" contenteditable="true" spellcheck="false" title="Click to rename"></span></div>
@@ -488,22 +564,33 @@ body:not(.phone) .phone-only { display: none !important; }
   <div class="pop" id="pop" hidden></div>
 </header>
 
+<div class="shell">
+<nav id="side" aria-label="Meetings, explore and context">
+  <div class="stabs" role="tablist">
+    <button data-tab="meetings" role="tab">Meetings</button><button data-tab="explore" role="tab">Explore</button><button data-tab="context" role="tab">Context<span class="n" id="ctxCount"></span></button>
+  </div>
+  <div class="spane" id="tabMeetings"></div>
+  <div class="spane" id="tabExplore" hidden>
+    <div class="search"><span data-icon="search" data-size="16"></span><input id="exQ" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search papers, meetings and files"><button id="exClear" title="Clear" data-icon="x" data-size="14" hidden></button></div>
+    <div id="exBody"></div>
+  </div>
+  <div class="spane" id="tabContext" hidden></div>
+</nav>
+<div id="stage">
 <section id="prepView" aria-label="Prepare the session" hidden>
   <div class="pinner">
-    <button class="tb pback" id="pBack" hidden><span data-icon="back" data-size="16"></span>Back to the last session</button>
-    <div class="plab">New session</div>
     <textarea id="pTitle" class="ptitle" rows="1" placeholder="Untitled session" spellcheck="false" aria-label="Title"></textarea>
-    <textarea id="pNote" class="pnote" rows="1" placeholder="What is this? For example: 1:1 with Eduardo, he'll explain the ECC charge scaling at the board" aria-label="What is this?"></textarea>
+    <textarea id="pNote" class="pnote" rows="1" placeholder="What is this?" aria-label="What is this?"></textarea>
     <div class="chips" id="pChips" role="radiogroup" aria-label="Setting"></div>
     <div class="pfiles" id="pFiles"></div>
     <div class="pstart">
       <button class="startbtn" id="startBtn"><span class="rdot"></span>Start</button>
-      <span class="muted" id="startHint">Records the laptop microphone. Add the phone any time.</span>
       <span class="muted app-only" style="display:inline">Press Record below to start.</span>
     </div>
     <div class="pbrief" id="pBrief"></div>
   </div>
 </section>
+<section id="pastView" aria-label="Earlier meeting" hidden></section>
 
 <main>
   <section id="transcriptPane" aria-label="Transcript">
@@ -517,12 +604,14 @@ body:not(.phone) .phone-only { display: none !important; }
     <div class="composer">
       <div class="cbox">
         <button class="iconbtn" id="attachBtn" title="Add a file (PDF, Word, PowerPoint, text) or a photo" data-icon="clip" data-size="18"></button>
-        <textarea id="askBox" rows="1" placeholder="Ask about this, your files or papers…"></textarea>
+        <textarea id="askBox" rows="1" placeholder="Ask…" aria-label="Ask"></textarea>
         <button class="send" id="askBtn" title="Ask (Enter). Ctrl+Enter thinks harder." disabled data-icon="send" data-size="17"></button></div>
-      <div class="hint">Enter to ask · Ctrl+Enter to think harder · Shift+Enter for a new line</div>
     </div>
   </aside>
 </main>
+</div>
+</div>
+<div class="sidescrim" id="sideScrim"></div>
 <div class="whopop" id="whoPop" role="dialog" aria-label="Who is this?" hidden></div>
 <div id="toasts"></div>
 <div id="lightbox"><img alt=""></div>
@@ -537,7 +626,8 @@ document.body.classList.toggle("in-app", IN_APP);
 
 const S = { state: null, prep: null, segs: new Map(), photos: new Map(), cards: new Map(), seen: new Set(), open: new Set(), linked: [],
   follow: true, elapsed: 0, elapsedAt: 0, nowSig: "", prepSig: "", spkSig: "", freshSig: "", pendingAsk: null, showAllQ: false, lastLinked: 0,
-  prepMode: false, modeWas: null, openLinked: new Set(), openBg: new Set(), prepKind: "auto", touched: {}, lastPrepSig: "", uploading: [], briefOpen: false, askedOpen: false, who: null };
+  prepMode: false, modeWas: null, openLinked: new Set(), openBg: new Set(), past: null, sessSig: "", drawer: false,
+  side: { tab: "meetings", sessions: [], loaded: false, cloud: null, q: "", items: null, error: "", open: new Set() }, prepKind: "auto", touched: {}, lastPrepSig: "", uploading: [], briefOpen: false, askedOpen: false, who: null };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clock = (t) => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
@@ -574,6 +664,9 @@ const I = {
   deep: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/>',
   mute: '<path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
   undo: '<path d="M9 7.5L4.5 12 9 16.5"/><path d="M4.5 12h10a5 5 0 0 1 0 10h-2"/>',
+  sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
+  menu: '<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3"/>',
 };
 const icon = (n, s = 18) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ""}</svg>`;
@@ -597,7 +690,8 @@ function md(s) {   // a tiny, safe markdown: escape first, then **bold**, *itali
     const m = l.match(/^\s*[-*•]\s+(.*)/) || l.match(/^\s*\d+[.)]\s+(.*)/);
     if (m) { if (!list) { out += "<ul>"; list = true; } out += `<li>${inline(m[1])}</li>`; continue; }
     if (list) { out += "</ul>"; list = false; }
-    if (l.trim()) out += `<p>${inline(l.replace(/^#+\s*/, ""))}</p>`;
+    if (/^#+\s/.test(l)) out += `<h4>${inline(l.replace(/^#+\s*/, ""))}</h4>`;
+    else if (l.trim()) out += `<p>${inline(l)}</p>`;
   }
   return out + (list ? "</ul>" : "");
 }
@@ -761,8 +855,7 @@ function caption(partial) {
   box.innerHTML = (line ? (who ? `<b>${esc(who)}</b>` : "") + esc(line) : "The transcript appears here.") + (p ? ` <i>${esc(p)}</i>` : "");
 }
 function showListening() {
-  TX().innerHTML = `<div class="waiting" id="welcome"><h2>Listening</h2><span class="listening"><i></i><i></i><i></i></span>The first line appears at the first pause.
-    <br><span class="desk">Add the phone as a second microphone: <button class="linkbtn" id="welcomePhone">show the QR code</button>.</span></div>`;
+  TX().innerHTML = `<div class="waiting" id="welcome"><span class="listening"><i></i><i></i><i></i></span>Listening</div>`;
 }
 
 /* ------------------------------------------------------------------ who is this? */
@@ -780,7 +873,7 @@ function openWho(btn) {
     <form id="whoForm" autocomplete="off"><input id="whoName" placeholder="Name" value="${esc(cur)}" aria-label="Name"><button class="btn primary sm" type="submit">Save</button></form>
     ${sugg.length ? `<div class="wsug">${sugg.map((n) => `<button type="button" data-who="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
     <button type="button" class="tb wbg" id="whoBg">${icon(info.background ? "undo" : "mute", 15)}${info.background ? "Part of this conversation after all" : "Not part of this conversation"}</button>
-    <div class="wfoot">The voice is remembered, so later meetings know it.${cur && info.known ? ` <button type="button" id="whoForget">Forget ${esc(cur)}'s voice</button>` : ""}</div>`;
+    ${cur && info.known ? `<div class="wfoot"><button type="button" id="whoForget">Forget ${esc(cur)}'s voice</button></div>` : ""}`;
   pop.hidden = false; S.whoAnchor = btn; placeWho();
   const inp = $("whoName"); inp.focus(); inp.select();
 }
@@ -837,12 +930,11 @@ function upsertPhoto(p) {
   S.photos.set(p.id, p);
   let el = document.getElementById("photo-" + p.id);
   if (!el) { el = document.createElement("div"); el.className = "photo"; el.id = "photo-" + p.id; $("welcome")?.remove(); placeByTime(el, p.t); follow(); }
-  const nq = (p.questions || []).length + (p.clarify || []).length; const what = photoWord();
+  const what = photoWord();
   el.innerHTML = `<button class="pimg" title="Open the photo"><img src="${esc(withT(p.url))}" alt="Photo of the ${what} at ${clock(p.t)}" loading="lazy"></button>
     <div class="pbody"><div class="pmeta"><b>${what[0].toUpperCase() + what.slice(1)}</b><button class="tm" data-jump="${p.t}">${clock(p.t)}</button>${photoStatus(p)}
       <span class="grow"></span><button class="tb sm" data-explain="${p.id}">${icon("wand", 14)}${p.status === "done" ? "Explain again" : "Explain"}</button></div>
     ${p.explanation ? `<div class="md pexp${el.dataset.open ? " open" : ""}" data-pexp title="Click to read all">${md(p.explanation)}</div>` : ""}
-    ${nq ? `<div class="pq">${nq} question${nq > 1 ? "s" : ""} from this ${what} ${nq > 1 ? "are" : "is"} in Up next</div>` : ""}
     ${p.refs?.length ? `<div class="refs">${refsHTML(p.refs)}</div>` : ""}
     ${p.slide_text ? `<details><summary>What it says</summary><pre>${esc(p.slide_text)}</pre></details>` : ""}</div>`;
   el.querySelector(".pimg").onclick = () => lightbox(p.url);
@@ -887,11 +979,10 @@ function nowHTML(st) {
   const topic = s.topic || topicCard?.title || "";
   const status = a.busy ? `<span class="shimmer">Thinking</span>` : (!a.reachable ? "" : (s.live ? `<span><span class="listening"><i></i><i></i><i></i></span>Listening</span>` : "Ended"));
   const chipTitle = set.how === "set" ? "Chosen before the session" : set.how === "detected" ? "Worked out from the conversation" : "The setting is worked out as the conversation goes";
-  const empty = !topic && !s.notes && !openQuestions().length && !S.cards.size && s.live;
   return `<section class="sec now"><div class="nowbar"><span class="setchip" title="${chipTitle}">${esc(KIND[set.k] || set.k)}${set.how === "detected" ? " <small>· detected</small>" : ""}</span>
     ${status}<span class="grow"></span>${s.live ? `<button class="tb" id="thinkBtn" title="Look at the last few minutes now">${icon("sparkle", 14)}Think now</button>` : ""}</div>
     ${topic ? `<h2 class="topic">${esc(topic)}</h2>` : ""}${s.notes ? `<div class="notes" id="notes" title="Click to expand">${esc(s.notes)}</div>` : ""}
-    ${empty && !openingList().length ? `<div class="muted">Questions appear here within seconds of something worth asking.</div>` : ""}</section>`;
+</section>`;
 }
 function heroHTML(c) {
   return `<section class="sec hero${enter(c)}" data-cid="${c.id}"><div class="lab acc">${icon("sparkle", 14)}Ask next ${marks(c)}
@@ -983,13 +1074,14 @@ function briefBody(b, compact) {
     ${sec("Keep in mind", ul((b.know || []).map(esc)))}
     ${sec("Open threads", ul(threads))}
     ${compact ? "" : sec("To open with", opening)}
-    ${nWatch ? `<p class="bnote">${icon("bookmark", 13).replace('class="ic"', 'class="ic" style="display:inline;vertical-align:-2px;margin-right:5px"')}${nWatch} more question${nWatch === 1 ? "" : "s"} wait for the moment they fit.</p>` : ""}
+    ${nWatch ? `<p class="bnote">${icon("bookmark", 13).replace('class="ic"', 'class="ic" style="display:inline;vertical-align:-2px;margin-right:5px"')}${nWatch} more prepared question${nWatch === 1 ? "" : "s"}</p>` : ""}
     ${!compact && b.terms?.length ? `<p class="bterms">Terms: ${esc(b.terms.join(" · "))}</p>` : ""}`;
 }
 function fileMeta(f) {
   if (f.status === "uploading") return `<span class="fm shimmer">Uploading…</span>`;
   if (f.status === "reading") return `<span class="fm shimmer">Reading…</span>`;
   if (f.status === "error" || f.error) return `<span class="fm err">${esc(f.error || "Couldn't read it")}</span>`;
+  if (/^(Meeting|Ref) /.test(f.name || "")) return "";
   const kind = { pdf: "PDF", docx: "Word", pptx: "PowerPoint", text: "Text", image: "Image" }[f.kind] || "";
   const pages = Array.isArray(f.pages) ? f.pages.length : f.pages;
   const n = pages ? `${pages} ${f.kind === "pptx" ? "slide" : "page"}${pages === 1 ? "" : "s"}` : (f.chars ? `${Math.max(1, Math.round(f.chars / 1000))}k characters` : "");
@@ -997,9 +1089,11 @@ function fileMeta(f) {
 }
 function filesHTML(live) {
   const files = [...(S.prep?.files || []), ...S.uploading];
-  return files.map((f) => `<div class="file"><span class="fic">${icon(f.kind === "image" ? "board" : "file", 16)}</span><span class="fn" title="${esc(f.name)}">${esc(f.name)}</span>${fileMeta(f)}
+  const ic = (f) => /^Meeting /.test(f.name || "") ? "people" : /^Ref /.test(f.name || "") ? "paper" : f.kind === "image" ? "board" : "file";
+  const nm = (f) => /^(Meeting|Ref) /.test(f.name || "") ? f.name.replace(/\.md$/, "") : f.name;
+  return files.map((f) => `<div class="file"><span class="fic">${icon(ic(f), 16)}</span><span class="fn" title="${esc(f.name)}">${esc(nm(f))}</span>${fileMeta(f)}
       ${f.id ? `<button class="fx" data-rmfile="${esc(f.id)}" title="Remove">${icon("x", 14)}</button>` : ""}</div>`).join("")
-    + `<div class="addrow"><button class="tb" data-addfile>${icon("plus", 16)}Add files</button>${live ? "" : `<span class="fhint">PDF, Word, PowerPoint or text. Or drop them here.</span>`}</div>`;
+    + `<div class="addrow"><button class="tb" data-addfile>${icon("plus", 16)}Add files</button></div>`;
 }
 function briefHTML() {   // during a session: the brief, folded
   const p = S.prep; if (!p || (!p.brief && !(p.files || []).length)) return "";
@@ -1062,12 +1156,15 @@ async function fetchLinked() {
 
 /* ------------------------------------------------------------------ prep (before a session) */
 const inPrep = () => { const s = S.state?.session; return !!S.state && (!s || (!s.live && S.prepMode)); };
+const viewMode = () => S.past ? "past" : inPrep() ? "prep" : "live";
 function applyMode() {
-  const prep = inPrep();
-  document.body.classList.toggle("prepping", prep);
-  $("prepView").hidden = !prep;
-  if (prep) { closeWho(); renderPrep(); }
-  renderHeader();
+  const v = viewMode();
+  document.body.classList.toggle("prepping", v === "prep");
+  document.body.classList.toggle("pasting", v === "past");
+  $("prepView").hidden = v !== "prep"; $("pastView").hidden = v !== "past";
+  if (v !== "live") closeWho();
+  if (v === "prep") renderPrep();
+  renderHeader(); applySide(); renderMeetings();
 }
 function renderPrep() {
   const p = S.prep || {};
@@ -1079,21 +1176,20 @@ function renderPrep() {
     + (S.prepKind === "auto" && det && det !== "auto" && KIND[det] ? `<span class="phint">Looks like a ${esc(KIND[det].toLowerCase())}</span>` : "");
   $("pFiles").innerHTML = filesHTML(false);
   $("pBrief").innerHTML = prepBriefHTML(p);
-  $("pBack").hidden = !S.state?.session;
 }
 function prepBriefHTML(p) {
   const st = p.status || "idle";
-  const hasInput = (p.files || []).length || S.uploading.length || $("pNote").value.trim();
   if (st === "reading") return `<div class="pstatus shimmer">Reading your files…</div>`;
   if (st === "thinking") return `<div class="pstatus shimmer">Preparing the brief from your files, earlier meetings and papers…</div>`;
   if (st === "error") return `<div class="pstatus err">Couldn't prepare the brief${p.error ? `: ${esc(p.error)}` : ""}. <button class="linkbtn" id="pRetry">Try again</button></div>`;
   if (p.brief) return `<div class="lab">Brief${p.brief.setting && p.brief.setting !== "auto" && KIND[p.brief.setting] ? ` · ${esc(KIND[p.brief.setting])}` : ""}</div>${briefBody(p.brief, false)}`;
-  return hasInput ? "" : `<p class="pempty">Say what this is, or add files, and a short brief is prepared before you start: what to expect, what to keep in mind, and questions to open with.</p>`;
+  return "";
 }
 function setPrep(p) {
   if (p === undefined) return;
   S.prep = p; S.prepSig = JSON.stringify(p);
   if (inPrep()) renderPrep(); else if (S.state?.session) renderCompanion();
+  contextChanged();
 }
 let prepTimer = null;
 function schedulePrep(ms) { clearTimeout(prepTimer); prepTimer = setTimeout(postPrep, ms); }
@@ -1120,7 +1216,6 @@ $("pChips").addEventListener("click", (e) => {
   const b = e.target.closest("[data-kind]"); if (!b) return;
   S.prepKind = b.dataset.kind; S.touched.kind = true; renderPrep(); schedulePrep(500);
 });
-$("pBack").onclick = () => { S.prepMode = false; applyMode(); };
 $("startBtn").onclick = startSession;
 async function startSession() {
   clearTimeout(prepTimer);
@@ -1155,7 +1250,7 @@ async function uploadFiles(files) {
   }
   if (added && inPrep()) schedulePrep(600);
 }
-function refreshFiles() { if (inPrep()) { $("pFiles").innerHTML = filesHTML(false); $("pBrief").innerHTML = prepBriefHTML(S.prep || {}); } else renderCompanion(); }
+function refreshFiles() { if (inPrep()) { $("pFiles").innerHTML = filesHTML(false); $("pBrief").innerHTML = prepBriefHTML(S.prep || {}); } else renderCompanion(); renderContext(); }
 async function removeFile(fid) {
   try {
     const r = await api("/api/prep/file/" + encodeURIComponent(fid), undefined, "DELETE");
@@ -1165,6 +1260,177 @@ async function removeFile(fid) {
 }
 $("docFile").onchange = () => { const fs = [...$("docFile").files]; $("docFile").value = ""; if (fs.length) uploadFiles(fs); };
 $("attachBtn").onclick = () => $("docFile").click();
+
+/* ------------------------------------------------------------------ sidebar: meetings, explore, context */
+const SX = S.side;
+// what is already in the context: the server names added meetings and passages like this (server.py h_prep_context)
+const ctxNames = () => new Set((S.prep?.files || []).map((f) => f.name));
+const cleanName = (x, n) => String(x || "").replace(/[^A-Za-z0-9 ,.-]+/g, " ").slice(0, n).trim();
+const meetingInCtx = (m) => ctxNames().has(`Meeting ${String(m.start || "").slice(0, 10)} ${cleanName(m.title, 60)}.md`);
+const refInCtx = (d) => ctxNames().has(`Ref ${cleanName(String(d.label || "reference").slice(0, 80), 60)}.md`);
+function contextChanged() {
+  renderContext(); renderMeetings(); if (SX.q) renderExplore();
+  const b = document.querySelector("#pastView .phead [data-use]");
+  if (b && S.past) { const used = meetingInCtx(S.past); b.className = "tb" + (used ? "" : " pri"); b.innerHTML = `${icon(used ? "check" : "plus", 15)}${used ? "In context" : "Use as context"}`; }
+}
+function sideKey() { return S.state?.session?.live ? "side-live" : "side-idle"; }   // collapsed by default while recording
+function sideShown() { return PHONE ? S.drawer : pref(sideKey(), S.state?.session?.live ? "0" : "1") === "1"; }
+function applySide() {
+  document.body.classList.toggle("side-closed", !PHONE && !sideShown());
+  document.body.classList.toggle("drawer", PHONE && S.drawer);
+  $("sideBtn").classList.toggle("on", !PHONE && sideShown());
+}
+function setDrawer(on) { S.drawer = on; applySide(); if (on) refreshSide(); }
+$("sideBtn").onclick = () => {
+  if (PHONE) { setDrawer(!S.drawer); return; }
+  setPref(sideKey(), sideShown() ? "0" : "1"); applySide(); if (sideShown()) refreshSide();
+};
+$("sideScrim").onclick = () => setDrawer(false);
+function setTab(t) {
+  SX.tab = t; setPref("side-tab", t);
+  document.querySelectorAll(".stabs [data-tab]").forEach((b) => { b.classList.toggle("on", b.dataset.tab === t); b.setAttribute("aria-selected", b.dataset.tab === t); });
+  $("tabMeetings").hidden = t !== "meetings"; $("tabExplore").hidden = t !== "explore"; $("tabContext").hidden = t !== "context";
+  refreshSide();
+}
+document.querySelector(".stabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); });
+function refreshSide() {
+  if (!sideShown()) return;
+  if (SX.tab === "meetings" && (!SX.loaded || Date.now() - (SX.at || 0) > 30000)) loadSessions();
+  if (SX.tab === "explore" && !SX.cloud && !SX.q) loadCloud();
+  if (SX.tab === "context") renderContext();
+}
+async function loadSessions() {
+  try { const r = await api("/api/sessions"); SX.sessions = r.sessions || []; SX.loaded = true; SX.at = Date.now(); renderMeetings(); }
+  catch (e) { /* the list stays as it was */ }
+}
+function when(start, long) {
+  const d = new Date(start); if (isNaN(d)) return "";
+  const now = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5), hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  if (diff === 0) return `Today ${hm}`;
+  if (diff === 1) return `Yesterday ${hm}`;
+  const date = d.toLocaleDateString("en-GB", diff < 7 && diff > 0 ? { weekday: "short", day: "numeric", month: "short" }
+    : Object.assign({ day: "numeric", month: "short" }, d.getFullYear() !== now.getFullYear() || long ? { year: "numeric" } : {}));
+  return long ? `${date}, ${hm}` : date;
+}
+function renderMeetings() {
+  const box = $("tabMeetings");
+  if (!SX.loaded) { box.innerHTML = ""; return; }
+  if (!SX.sessions.length) { box.innerHTML = `<div class="sempty">No meetings yet</div>`; return; }
+  const v = viewMode();
+  box.innerHTML = SX.sessions.map((m) => {
+    const live = m.current && S.state?.session?.live;
+    const on = v === "past" ? S.past?.id === m.id : (m.current && v === "live");
+    const used = meetingInCtx(m);
+    const meta = live ? `<span class="livedot"></span>Live` : [when(m.start), m.minutes >= 1 ? `${Math.round(m.minutes)} min` : ""].filter(Boolean).join(" · ");
+    return `<div class="mrow${on ? " on" : ""}" data-meeting="${esc(m.id)}" role="button" tabindex="0" title="${esc(m.first || m.title)}">
+      <div class="mt">${esc(m.title)}</div><div class="mm">${meta}${m.current ? "" : `<button class="use${used ? " done" : ""}" data-use="${esc(m.id)}">${used ? "In context" : "Use as context"}</button>`}</div></div>`;
+  }).join("");
+}
+async function useAsContext(id) {
+  const m = SX.sessions.find((x) => x.id === id) || (S.past?.id === id ? S.past : null);
+  if (m && meetingInCtx(m)) return;
+  try { const r = await api("/api/prep/context", { meeting: id }); setPrep(r.prep); toast("Added to context"); }
+  catch (e) { toast(e.message, "err"); }
+}
+async function openMeeting(id) {
+  const m = SX.sessions.find((x) => x.id === id);
+  if (PHONE) setDrawer(false);
+  if (m?.current) { S.past = null; S.prepMode = false; applyMode(); return; }   // back to the live (or just ended) session
+  try { const r = await api("/api/sessions/" + encodeURIComponent(id)); S.past = r.session; applyMode(); renderPast(); }
+  catch (e) { toast(e.message, "err"); }
+}
+function closePast() { S.past = null; applyMode(); }
+function renderPast() {
+  const m = S.past, box = $("pastView"); if (!m) { box.innerHTML = ""; return; }
+  const colors = new Map(); const col = (n) => { if (!colors.has(n)) colors.set(n, colors.size % 6); return `var(--sp${colors.get(n)})`; };
+  let prev = null;
+  const lines = (m.lines || []).map((ln) => {
+    const cont = prev && prev.speaker === ln.speaker && ln.t - prev.end < (ln.speaker ? 60 : 7); prev = ln;
+    return `<div class="pl${cont ? " cont" : ""}" data-t="${ln.t}">${cont ? "" : `<div class="who">${ln.speaker ? `<span style="color:${col(ln.speaker)}">${esc(ln.speaker)}</span>` : ""}<span class="tm">${clock(ln.t)}</span></div>`}
+      <div class="tx">${esc(ln.text)}</div>${ln.en && ln.en !== ln.text ? `<div class="en">${esc(ln.en)}</div>` : ""}</div>`;
+  }).join("");
+  const cards = (m.cards || []).filter((c) => c.status !== "dismissed");
+  const qs = cards.filter((c) => c.kind === "question" || c.kind === "clarify");
+  const replies = cards.filter((c) => c.kind === "reply"), answers = cards.filter((c) => c.kind === "answer");
+  const photos = m.photos || [];
+  const kind = m.kind && m.kind !== "auto" && m.kind !== "lecture" && KIND[m.kind] ? KIND[m.kind] : "";
+  const meta = [when(m.start, true), m.minutes >= 1 ? `${Math.round(m.minutes)} min` : "", kind].filter(Boolean).join(" · ");
+  const used = meetingInCtx(m);
+  box.innerHTML = `<div class="past"><div class="phead"><div class="grow"><h1>${esc(m.title)}</h1><div class="pm">${esc(meta)}</div></div>
+    <button class="tb${used ? "" : " pri"}" data-use="${esc(m.id)}">${icon(used ? "check" : "plus", 15)}${used ? "In context" : "Use as context"}</button>
+    <button class="iconbtn" id="pastClose" title="Close">${icon("x", 18)}</button></div>
+    <div class="pgrid"><div class="ptx">${lines}</div><aside class="pside">
+    ${m.summary ? `<section class="sec"><div class="lab">Summary</div><div class="md psum">${md(m.summary)}</div></section>` : ""}
+    ${qs.length ? `<section class="sec"><div class="lab">Questions</div>${qs.map((c) => `<div class="pq2${c.status === "asked" ? " asked" : ""}" title="${c.status === "asked" ? "Asked" : ""}">${c.status === "asked" ? icon("check", 15) : icon("sparkle", 15)}<span>${esc(c.title)}</span></div>`).join("")}</section>` : ""}
+    ${replies.length ? `<section class="sec"><div class="lab">Asked of you</div>${replies.map((c) => `<div class="ans"><div class="aq">${esc(c.asked_by ? c.asked_by + ": " : "")}${esc(c.title)}</div><div class="ab">${esc(c.detail)}</div></div>`).join("")}</section>` : ""}
+    ${answers.length ? `<section class="sec"><div class="lab">Your questions</div>${answers.map((c) => `<div class="ans"><div class="aq">${esc(c.title)}</div><div class="ab md">${md(c.detail)}</div></div>`).join("")}</section>` : ""}
+    ${photos.length ? `<section class="sec"><div class="lab">Photos</div><div class="thumbs">${photos.map((ph) => `<button data-lightbox="${esc(ph.url)}" title="${clock(ph.t)}"><img src="${esc(withT(ph.url))}" alt="" loading="lazy"><span class="st">${clock(ph.t)}</span></button>`).join("")}</div></section>` : ""}
+    ${m.brief ? `<details class="sec fold"><summary>${icon("chev", 14)}Brief</summary><div class="fbody">${briefBody(m.brief, false)}</div></details>` : ""}
+    </aside></div></div>`;
+  box.scrollTop = 0;
+}
+
+/* explore: a cloud of what stands out in the context, and search */
+async function loadCloud() {
+  try { const r = await api("/api/explore"); SX.cloud = r.cloud || []; SX.error = ""; }
+  catch (e) { SX.error = e.message; }
+  renderExplore();
+}
+let exTimer = null, exSeq = 0;
+async function runSearch(q) {
+  SX.q = q = q.trim(); $("exClear").hidden = !q;
+  if (!q) { SX.items = null; renderExplore(); if (!SX.cloud) loadCloud(); return; }
+  const seq = ++exSeq; SX.items = null; SX.error = ""; renderExplore();
+  try { const r = await api("/api/explore?q=" + encodeURIComponent(q)); if (seq !== exSeq) return; SX.items = r.items || []; SX.open.clear(); }
+  catch (e) { if (seq !== exSeq) return; SX.error = e.message; SX.items = []; }
+  renderExplore();
+}
+$("exQ").addEventListener("input", () => { clearTimeout(exTimer); const q = $("exQ").value; exTimer = setTimeout(() => runSearch(q), q.trim() ? 450 : 0); });
+$("exQ").addEventListener("keydown", (e) => { if (e.key === "Enter") { clearTimeout(exTimer); runSearch($("exQ").value); } if (e.key === "Escape") { $("exQ").value = ""; runSearch(""); } });
+$("exClear").onclick = () => { $("exQ").value = ""; runSearch(""); $("exQ").focus(); };
+function renderExplore() {
+  const box = $("exBody");
+  if (SX.q) {
+    if (!SX.items) { box.innerHTML = `<div class="sempty shimmer">Searching</div>`; return; }
+    if (SX.error) { box.innerHTML = `<div class="sempty">${esc(SX.error)}</div>`; return; }
+    if (!SX.items.length) { box.innerHTML = `<div class="sempty">Nothing found</div>`; return; }
+    box.innerHTML = SX.items.map((d, i) => {
+      const open = SX.open.has(i), added = refInCtx(d);
+      return `<div class="lk xr${open ? " open" : ""}" data-xr="${i}"><div class="lkrow">${icon(REF_ICON[d.kind] || "paper", 14)}<span class="lkl">${esc(d.label)}</span>
+        ${d.title && d.kind === "paper" ? `<span class="lkt">${esc(d.title)}</span>` : ""}
+        <button class="xadd${added ? " done" : ""}" data-xadd="${i}" title="${added ? "In context" : "Add to context"}">${icon(added ? "check" : "plus", 14)}</button></div>
+        <div class="lks">${esc(d.text)}<div class="acts"><button class="tb sm${added ? "" : " pri"}" data-xadd="${i}">${added ? "In context" : "Add to context"}</button>
+        ${d.doi ? `<a class="tb sm" href="https://doi.org/${esc(d.doi)}" target="_blank" rel="noopener">DOI</a>` : ""}</div></div></div>`;
+    }).join("");
+    return;
+  }
+  if (SX.error && !SX.cloud) { box.innerHTML = `<div class="sempty">${esc(SX.error)}</div>`; return; }
+  const terms = [...(SX.cloud || [])].sort((a, b) => a.term.localeCompare(b.term));
+  box.innerHTML = `<div class="cloud">${terms.map((c) => { const w = Math.max(0, Math.min(1, +c.weight || 0));
+    return `<button data-term="${esc(c.term)}" style="font-size:${(12.5 + w * 9.5).toFixed(1)}px;opacity:${(0.42 + w * 0.58).toFixed(2)}">${esc(c.term)}</button>`; }).join("")}</div>`;
+}
+async function addRef(i) {
+  const d = SX.items?.[i]; if (!d || refInCtx(d)) return;
+  try {
+    const r = await api("/api/prep/context", { ref: { kind: d.kind, label: d.label, title: d.title || "", text: d.text || "", doi: d.doi || null } });
+    setPrep(r.prep); toast("Added to context");
+  } catch (e) { toast(e.message, "err"); }
+}
+function renderContext() {
+  const n = (S.prep?.files || []).length;
+  $("ctxCount").textContent = n ? String(n) : "";
+  if (SX.tab === "context") $("tabContext").innerHTML = filesHTML(true);
+}
+document.getElementById("side").addEventListener("click", (e) => {
+  const t = e.target;
+  const term = t.closest("[data-term]"); if (term) { $("exQ").value = term.dataset.term; runSearch(term.dataset.term); return; }
+  const xa = t.closest("[data-xadd]"); if (xa) { addRef(+xa.dataset.xadd); return; }
+  const xr = t.closest("[data-xr]"); if (xr && !t.closest("a")) { const i = +xr.dataset.xr; SX.open.has(i) ? SX.open.delete(i) : SX.open.add(i); xr.classList.toggle("open"); return; }
+});
+$("side").addEventListener("keydown", (e) => { const r = e.target.closest?.("[data-meeting]"); if (r && e.key === "Enter" && e.target === r) openMeeting(r.dataset.meeting); });
+if (PHONE) { $("sideBtn").innerHTML = icon("menu", 20); $("sideBtn").title = "Meetings, explore, context"; }
+setTab(pref("side-tab", "meetings"));
 
 /* ------------------------------------------------------------------ header and state */
 function renderStreams(st) {
@@ -1177,9 +1443,9 @@ function renderStreams(st) {
   }).join("");
 }
 function renderHeader() {
-  const st = S.state || {}; const s = st.session, live = !!s?.live, prep = inPrep();
-  $("brand").hidden = !!s && !prep;
-  $("recBtn").hidden = !s || prep; $("titlebox").hidden = !s || prep; $("hgrow").hidden = !!s && !prep;
+  const st = S.state || {}; const s = st.session, live = !!s?.live, v = viewMode();
+  const showRec = !!s && (v === "live" || (v === "past" && live)), showTitle = !!s && v === "live";
+  $("recBtn").hidden = !showRec; $("titlebox").hidden = !showTitle; $("hgrow").hidden = showTitle; $("brand").hidden = showRec;
   $("camBtn").hidden = !live;
   const rb = $("recBtn"); rb.className = "recbtn" + (live ? " live" : "");
   const sig = live ? "live" : "ended";
@@ -1195,8 +1461,11 @@ function renderState(st) {
   if (live) S.prepMode = false;
   let prepChanged = false;
   if (st.prep !== undefined) { const ps = JSON.stringify(st.prep); if (ps !== S.prepSig) { S.prepSig = ps; S.prep = st.prep; prepChanged = true; } }
-  const mode = inPrep();
-  if (mode !== S.modeWas) { S.modeWas = mode; applyMode(); } else { renderHeader(); if (prepChanged && mode) renderPrep(); }
+  const mode = viewMode(), prepping = mode === "prep";
+  if (mode !== S.modeWas) { S.modeWas = mode; applyMode(); } else { renderHeader(); if (prepChanged && prepping) renderPrep(); }
+  if (prepChanged) contextChanged();
+  applySide();   // the sidebar's default differs while recording
+  const ssig = `${s?.id}|${live}`; if (ssig !== S.sessSig) { S.sessSig = ssig; loadSessions(); }
   if (document.activeElement !== $("title") && s) $("title").textContent = s.title;
   renderStreams(st);
   const pill = $("agentPill"); pill.hidden = !!a.reachable || !s;
@@ -1206,7 +1475,7 @@ function renderState(st) {
   const spk = JSON.stringify(Object.entries(s?.speakers || {}).map(([k, v]) => [k, v?.name || "", !!v?.background]));
   if (spk !== S.spkSig) { S.spkSig = spk; S.segs.forEach((x) => segNode(x)); regroupAll(); caption(); }
   const set = setting();
-  const sig = JSON.stringify([s?.id, s?.topic, s?.notes, live, a.busy > 0, a.reachable, a.note, a.postprocessing, set, mode ? "" : S.prepSig]);
+  const sig = JSON.stringify([s?.id, s?.topic, s?.notes, live, a.busy > 0, a.reachable, a.note, a.postprocessing, set, prepping ? "" : S.prepSig]);
   if (sig !== S.nowSig) { S.nowSig = sig; renderCompanion(); }
   if (photoWord() !== S.boardWas) { S.boardWas = photoWord(); S.photos.forEach(upsertPhoto); }   // "Board", "Slide" or "Photo" labels
   const psig = JSON.stringify([st.asr?.source, a.auto_questions, a.auto_photos, a.reachable, a.backend, a.note]);
@@ -1261,6 +1530,10 @@ document.addEventListener("click", async (e) => {
   if (S.who && !t.closest("#whoPop") && !t.closest(".spk")) closeWho();
   const bm = t.closest(".bgm");
   if (bm) { const head = bm.closest(".seg"); S.openBg.has(head.id) ? S.openBg.delete(head.id) : S.openBg.add(head.id); bgRun(head); return; }
+  const us = t.closest("[data-use]"); if (us) { useAsContext(us.dataset.use); return; }
+  const mr = t.closest("[data-meeting]"); if (mr) { openMeeting(mr.dataset.meeting); return; }
+  if (t.closest("#pastClose")) { closePast(); return; }
+  const lb = t.closest("[data-lightbox]"); if (lb) { lightbox(lb.dataset.lightbox); return; }
   const sp = t.closest(".spk"); if (sp) { if (S.who === sp.dataset.spk) closeWho(); else openWho(sp); return; }
   if (t.closest("#welcomePhone") || t.closest("#phoneBtn")) return phoneModal();
   if (t.closest("[data-addfile]")) { $("docFile").click(); return; }
@@ -1308,7 +1581,8 @@ async function ask(prompt, deep) {
 $("askBtn").onclick = () => ask();
 askBox.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(undefined, e.ctrlKey || e.metaKey); } });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "/" && !inPrep() && !e.target.closest("[contenteditable], textarea, input")) { e.preventDefault(); askBox.focus(); }
+  if (e.key === "/" && viewMode() === "live" && !e.target.closest("[contenteditable], textarea, input")) { e.preventDefault(); askBox.focus(); }
+  if (e.key === "Escape" && S.drawer) { setDrawer(false); return; }
   if (e.key === "Escape") { closePop(); closeWho(); document.querySelector(".scrim")?.remove(); $("lightbox").style.display = "none"; document.body.classList.remove("sheet"); }
 });
 
@@ -1327,7 +1601,7 @@ $("camFile").onchange = () => { const f = $("camFile").files[0]; if (f) sendImag
 document.addEventListener("dragover", (e) => {
   if (![...(e.dataTransfer?.types || [])].includes("Files")) return;
   e.preventDefault();
-  document.body.dataset.drop = S.state?.session?.live ? "Drop a photo of the board or slide, or a file for the context" : "Drop files to prepare from them";
+  document.body.dataset.drop = "Drop to add";
   document.body.classList.add("dropping");
 });
 document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dropping"); });
@@ -1343,7 +1617,7 @@ async function phoneModal() {
   let d; try { d = await api("/api/phone-link"); } catch (e) { toast(e.message, "err"); return; }
   const sc = document.createElement("div"); sc.className = "scrim";
   sc.innerHTML = `<div class="modal" role="dialog" aria-label="Open on your phone"><h3>Open on your phone</h3>
-    <div class="muted">Scan with the phone's camera (the phone needs Tailscale). The Meetings Live app shows the same view and adds its microphone and camera.</div>
+    <div class="muted">Needs Tailscale on the phone.</div>
     <div class="qr">${d.svg || ""}</div>
     <div class="url"><span>${esc(d.url)}</span><button class="btn sm" id="copyUrl">${icon("copy", 14)}Copy</button></div>
     <div class="acts"><a class="linkbtn" href="${esc(withT("/pair"))}" target="_blank" rel="noopener">Install the app instead</a>
