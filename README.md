@@ -1,5 +1,10 @@
 # Merry Meetings (Meetings Live)
 
+## ▶ [Live demo: browse example sessions](https://meetings-live-direct.onbetterstack.com/)
+
+Deployed on Better Stack Cloud. Open it to scroll through example meetings: transcripts, suggested answers, slide
+explanations and tasks. The people and data in them are invented.
+
 A live companion for lectures, meetings and one-on-one explanations at the whiteboard. It listens with you
 (laptop and phone), transcribes as people speak, and knows your context: your papers, your earlier meetings and
 the files you give it before you start. While you listen it:
