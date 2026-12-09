@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The laptop serves plain HTTP over Tailscale (WireGuard encrypts the link) or localhost over USB;
+     the token guards it. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

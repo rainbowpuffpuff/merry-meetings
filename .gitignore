@@ -1,0 +1,6 @@
+.venv/
+models/
+notes/
+__pycache__/
+*.egg-info/
+android/build/

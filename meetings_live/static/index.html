@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meetings Live</title>
+<meta name="description" content="Live transcript, photos and the agent's questions for the current session.">
+<style>
+:root {
+  --bg: #f6f6f4; --surface: #ffffff; --surface-2: #f0f0f3; --ink: #17161d; --muted: #5f6070; --faint: #9a9aa8;
+  --line: #e3e3e9; --accent: #5a48d0; --accent-soft: #ecebfc; --accent-ink: #4535b8;
+  --ok: #1d7f47; --ok-soft: #e2f4e9; --warn: #8a5a00; --warn-soft: #fdf3dc; --rec: #c62828; --rec-soft: #fdeaea;
+  --shadow: 0 1px 2px rgba(20,20,30,.05), 0 4px 16px rgba(20,20,30,.05);
+  --mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121218; --surface: #1a1a22; --surface-2: #23232d; --ink: #e9e8f0; --muted: #a3a2b3; --faint: #6e6d7e;
+    --line: #2d2d39; --accent: #9d92f3; --accent-soft: #252244; --accent-ink: #bdb5ff;
+    --ok: #55c98a; --ok-soft: #17301f; --warn: #f0c060; --warn-soft: #2e2614; --rec: #ff6b6b; --rec-soft: #3a1a1a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121218; --surface: #1a1a22; --surface-2: #23232d; --ink: #e9e8f0; --muted: #a3a2b3; --faint: #6e6d7e;
+  --line: #2d2d39; --accent: #9d92f3; --accent-soft: #252244; --accent-ink: #bdb5ff;
+  --ok: #55c98a; --ok-soft: #17301f; --warn: #f0c060; --warn-soft: #2e2614; --rec: #ff6b6b; --rec-soft: #3a1a1a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 "Inter", "Noto Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 6px 12px; font-size: .88rem; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.rec { background: var(--rec); border-color: var(--rec); color: #fff; }
+.btn.small { padding: 3px 9px; font-size: .8rem; border-radius: 7px; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* header */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--line); }
+#title { font-weight: 650; font-size: 1.05rem; min-width: 8ch; max-width: 60ch; padding: 2px 6px; border-radius: 6px;
+  outline: none; border: 1px solid transparent; }
+#title:hover, #title:focus { border-color: var(--line); background: var(--surface-2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); padding: 3px 9px;
+  border-radius: 999px; background: var(--surface-2); white-space: nowrap; }
+.chip.live { color: var(--rec); background: var(--rec-soft); font-weight: 600; }
+.chip.good { color: var(--ok); background: var(--ok-soft); }
+.chip.warn { color: var(--warn); background: var(--warn-soft); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+.chip.live .dot { animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.meter { width: 46px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+.grow { flex: 1; }
+.seg-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg-toggle button { border: 0; background: none; padding: 3px 10px; font-size: .8rem; color: var(--muted); }
+.seg-toggle button.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+label.switch { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; color: var(--muted); cursor: pointer; }
+
+/* layout */
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); min-height: 0; }
+.pane { display: flex; flex-direction: column; min-height: 0; }
+.pane + .pane { border-left: 1px solid var(--line); }
+.pane-head { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--line);
+  font-size: .85rem; color: var(--muted); }
+.pane-head h2 { font-size: .95rem; margin: 0; color: var(--ink); }
+.scroll { flex: 1; overflow-y: auto; padding: 8px 0 24px; }
+
+/* transcript */
+.seg { display: grid; grid-template-columns: 56px 1fr; gap: 10px; padding: 4px 16px; }
+.seg .time { color: var(--faint); font-size: .78rem; font-variant-numeric: tabular-nums; padding-top: 3px; text-align: right; }
+.seg .text { border-radius: 6px; padding: 1px 6px; margin: 0 -6px; outline: none; cursor: text; white-space: pre-wrap; }
+.seg .text:hover { background: var(--surface-2); }
+.seg .text:focus { background: var(--surface); box-shadow: 0 0 0 2px var(--accent); }
+.seg.edited .text { border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; }
+.seg .en { color: var(--muted); font-size: .93em; margin-top: 1px; }
+.seg .en::before { content: "EN  "; font-size: .7rem; font-weight: 650; letter-spacing: .04em; color: var(--accent-ink); }
+.seg .en.pending { font-style: italic; color: var(--faint); }
+.seg .lang { font-size: .68rem; font-weight: 650; color: var(--faint); letter-spacing: .04em; display: block; }
+body.hide-en .seg .en { display: none; }
+.seg .src { font-size: .66rem; font-weight: 650; letter-spacing: .04em; color: var(--faint); display: block; text-transform: uppercase; }
+.seg.dup { display: none; }
+body.show-dups .seg.dup { display: grid; opacity: .45; }
+body.show-dups .seg.dup .text::after { content: "  (also heard by the other mic)"; font-size: .75em; color: var(--faint); }
+.seg.flash .text { background: var(--accent-soft); transition: background 1.5s; }
+.partial { color: var(--faint); font-style: italic; }
+.empty { color: var(--muted); padding: 40px 24px; text-align: center; }
+.photo { margin: 10px 16px 14px 82px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  overflow: hidden; box-shadow: var(--shadow); }
+.photo img { display: block; width: 100%; max-height: 360px; object-fit: contain; background: #000; cursor: zoom-in; }
+.photo .body { padding: 10px 14px; font-size: .9rem; }
+.photo .meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .8rem; margin-bottom: 6px; }
+.photo details summary { cursor: pointer; color: var(--muted); font-size: .8rem; }
+.photo pre { white-space: pre-wrap; font: .8rem/1.45 var(--mono); background: var(--surface-2); padding: 8px; border-radius: 8px; }
+.status { font-size: .8rem; color: var(--accent-ink); }
+.status.err { color: var(--rec); }
+.md p { margin: 0 0 8px; } .md ul { margin: 0 0 8px; padding-left: 18px; } .md li { margin: 2px 0; }
+.md code { font: .85em var(--mono); background: var(--surface-2); padding: 0 4px; border-radius: 4px; }
+
+/* agent */
+.topic { margin: 10px 14px 4px; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); }
+.topic b { color: var(--accent-ink); }
+.tabs { display: flex; gap: 4px; padding: 8px 14px 0; flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: 5px 10px; border-radius: 8px; font-size: .85rem; color: var(--muted); }
+.tabs button.on { background: var(--surface-2); color: var(--ink); font-weight: 600; }
+.tabs .n { font-size: .75rem; color: var(--faint); margin-left: 3px; }
+.card { margin: 8px 14px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); }
+.card.new { border-color: var(--accent); }
+.card.pinned { border-left: 4px solid var(--warn); }
+.card .q { font-weight: 600; line-height: 1.4; }
+.card .why { color: var(--muted); font-size: .86rem; margin-top: 4px; }
+.card .row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tlink { border: 0; background: var(--surface-2); color: var(--muted); border-radius: 6px; padding: 1px 7px; font-size: .78rem;
+  font-variant-numeric: tabular-nums; }
+.ref { display: inline-block; font-size: .76rem; color: var(--accent-ink); background: var(--accent-soft); border-radius: 6px;
+  padding: 1px 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .fix { font-family: var(--mono); font-size: .88rem; }
+.card .fix s { color: var(--rec); } .card .fix b { color: var(--ok); }
+.ask { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--surface); }
+.ask textarea { flex: 1; resize: none; font: inherit; font-size: .9rem; padding: 7px 10px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 38px; max-height: 120px; }
+.note { margin: 6px 14px; font-size: .8rem; color: var(--warn); }
+.dropping::after { content: "Drop an image to add it as a slide photo"; position: fixed; inset: 12px; border: 3px dashed var(--accent);
+  border-radius: 16px; display: grid; place-items: center; font-weight: 650; color: var(--accent-ink); background: color-mix(in srgb, var(--bg) 80%, transparent); }
+#lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; place-items: center; z-index: 20; cursor: zoom-out; }
+#lightbox img { max-width: 96vw; max-height: 94vh; }
+
+/* phone view (the Android app's WebView) */
+body.phone header { padding: 8px 12px; gap: 6px 10px; }
+body.phone .desk { display: none !important; }
+body.phone main { display: flex; flex-direction: column; }
+body.phone .pane + .pane { border-left: 0; }
+body.phone #agentPane { order: 1; flex: 3; min-height: 0; }
+body.phone #transcriptPane { order: 2; flex: 1; min-height: 22vh; border-top: 1px solid var(--line); }
+body.phone .topic { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+body.phone .topic.open { -webkit-line-clamp: unset; }
+body.phone .ask { padding: 8px 12px; }
+body.phone .photo { margin: 8px 12px; }
+body.phone .seg { grid-template-columns: 44px 1fr; padding: 3px 12px; }
+@media (max-width: 760px) {
+  main { display: flex; flex-direction: column; }
+  .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+  #agentPane { min-height: 50vh; }
+  .photo { margin-left: 16px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span id="recChip" class="chip"><span class="dot"></span><span id="recText">No session</span></span>
+  <span id="title" contenteditable="true" spellcheck="false" title="Click to rename">Meetings Live</span>
+  <span class="grow"></span>
+  <span class="chip" title="Laptop microphone">Laptop <span class="meter"><i id="lvlLaptop"></i></span></span>
+  <span class="chip" title="Phone microphone">Phone <span class="meter"><i id="lvlPhone"></i></span></span>
+  <span class="seg-toggle desk" title="Which microphone the live transcript comes from (both are recorded)">
+    <button data-src="both" title="Transcribe every microphone; speech both hear is kept once">Both</button><button data-src="laptop">Laptop</button><button data-src="phone">Phone</button></span>
+  <span id="agentChip" class="chip" title="The agent runs on GLM 5.3 at AurumLLM (institute)">Agent</span>
+  <label class="switch desk"><input type="checkbox" id="autoQ"> auto questions</label>
+  <label class="switch desk"><input type="checkbox" id="autoP"> explain photos</label>
+  <button id="photoBtn" class="btn desk" title="Add an image as a slide photo (or drop one on the page)">Add photo</button>
+  <input id="photoFile" type="file" accept="image/*" hidden>
+  <button id="startBtn" class="btn primary">Start</button>
+</header>
+<main>
+  <section class="pane" id="transcriptPane">
+    <div class="pane-head"><h2>Transcript</h2><span id="lag"></span><span class="grow"></span>
+      <label class="switch" title="Show the English translation under Czech lines"><input type="checkbox" id="showEn" checked> CZ → EN</label>
+      <label class="switch" title="Show lines that both microphones heard (normally kept once)"><input type="checkbox" id="showDups"> duplicates</label>
+      <label class="switch"><input type="checkbox" id="follow" checked> follow</label></div>
+    <div class="scroll" id="transcript"><div class="empty" id="emptyT">Start a session: the laptop (and the phone, if it records) are transcribed live with Parakeet. Click any line to correct it.</div></div>
+  </section>
+  <section class="pane" id="agentPane">
+    <div class="pane-head"><h2>Agent</h2><span id="agentState"></span><span class="grow"></span>
+      <button class="btn small" id="digestBtn" title="Ask the agent to look at the last few minutes now">Analyse now</button></div>
+    <div id="topic"></div>
+    <div class="note" id="agentNote" hidden></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="scroll" id="cards"></div>
+    <div class="ask"><textarea id="askBox" rows="1" placeholder="Ask the agent about the talk… (Enter)"></textarea>
+      <button class="btn primary" id="askBtn">Ask</button></div>
+  </section>
+</main>
+<div id="lightbox"><img alt=""></div>
+<script>
+"use strict";
+const qs = new URLSearchParams(location.search);
+const TOKEN = qs.get("t") || "";
+if (qs.get("view") === "phone") document.body.classList.add("phone");
+const S = { state: null, segs: new Map(), order: [], photos: new Map(), cards: new Map(), tab: "question", partial: null };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clock = (t) => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`; };
+const withT = (u) => TOKEN ? u + (u.includes("?") ? "&" : "?") + "t=" + encodeURIComponent(TOKEN) : u;
+async function api(path, body, method) {
+  const r = await fetch(withT(path), { method: method || (body === undefined ? "GET" : "POST"),
+    headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  let data = {}; try { data = await r.json(); } catch (e) { /* empty */ }
+  if (!r.ok) throw new Error(data.detail || data.error || r.status);
+  return data;
+}
+function md(s) {   // a tiny, safe markdown: escape first, then **bold**, *italic*, `code`, lists, paragraphs
+  const lines = esc(s || "").split(/\n/); let out = "", list = false;
+  const inline = (x) => x.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|\W)\*([^*\n]+)\*(?=\W|$)/g, "$1<i>$2</i>");
+  for (const l of lines) {
+    const m = l.match(/^\s*[-*•]\s+(.*)/) || l.match(/^\s*\d+[.)]\s+(.*)/);
+    if (m) { if (!list) { out += "<ul>"; list = true; } out += `<li>${inline(m[1])}</li>`; continue; }
+    if (list) { out += "</ul>"; list = false; }
+    if (l.trim()) out += `<p>${inline(l.replace(/^#+\s*/, ""))}</p>`;
+  }
+  return out + (list ? "</ul>" : "");
+}
+
+/* ---------------------------------------------------------------- transcript */
+function segNode(seg) {
+  let el = document.getElementById("seg-" + seg.id);
+  if (!el) {
+    el = document.createElement("div"); el.className = "seg"; el.id = "seg-" + seg.id;
+    el.innerHTML = `<div class="time"></div><div><div class="text" contenteditable="true" spellcheck="true"></div><div class="en" hidden></div></div>`;
+    const tx = el.querySelector(".text");
+    tx.addEventListener("focus", () => { tx.dataset.before = tx.textContent; });
+    tx.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); tx.blur(); }
+      if (e.key === "Escape") { tx.textContent = tx.dataset.before; tx.blur(); }
+    });
+    tx.addEventListener("blur", async () => {
+      const text = tx.textContent.trim();
+      if (text === (tx.dataset.before || "").trim()) return;
+      try { const r = await api(`/api/segment/${seg.id}/edit`, { text }); upsertSeg(r.segment); } catch (e) { tx.textContent = tx.dataset.before; }
+    });
+  }
+  const cz = seg.lang === "cs";
+  const multi = new Set([...S.segs.values()].map((x) => x.source)).size > 1;
+  el.querySelector(".time").innerHTML = esc(clock(seg.start)) + (cz ? '<span class="lang">CZ</span>' : "")
+    + (multi ? `<span class="src">${esc(seg.source === "laptop" ? "laptop" : seg.source)}</span>` : "");
+  el.classList.toggle("dup", !!seg.hidden);
+  const tx = el.querySelector(".text");
+  if (document.activeElement !== tx) tx.textContent = seg.text;
+  const en = el.querySelector(".en");
+  en.hidden = !cz;
+  en.textContent = cz ? (seg.en || "translating…") : "";
+  en.classList.toggle("pending", cz && !seg.en);
+  en.title = seg.en_by === "glm" ? "Translated by GLM 5.3 (AurumLLM)" : (seg.en_by === "local" ? "Translated on this laptop (opus-mt-cs-en)" : "");
+  el.classList.toggle("edited", !!seg.edited);
+  tx.title = seg.edited ? "Machine heard: " + seg.orig : "Click to correct";
+  return el;
+}
+function placeByTime(el, t) {   // keep segments and photos in time order
+  const box = $("transcript"); const items = [...box.querySelectorAll(":scope > .seg, :scope > .photo")];
+  const after = items.find((x) => x !== el && parseFloat(x.dataset.t) > t);
+  el.dataset.t = t;
+  if (after) box.insertBefore(el, after); else box.insertBefore(el, $("partialRow") || null);
+}
+function upsertSeg(seg) {
+  const isNew = !S.segs.has(seg.id); S.segs.set(seg.id, seg);
+  const el = segNode(seg);
+  if (isNew) { placeByTime(el, seg.start); $("emptyT").hidden = true; follow(); }
+}
+function setPartial(text) {
+  let el = $("partialRow");
+  if (!text) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "partialRow"; el.className = "seg"; el.innerHTML = `<div class="time">…</div><div class="partial"></div>`; $("transcript").appendChild(el); }
+  el.querySelector(".partial").textContent = text; follow();
+}
+function follow() { if ($("follow").checked) { const b = $("transcript"); b.scrollTop = b.scrollHeight; } }
+function jumpTo(t) {
+  const items = [...$("transcript").querySelectorAll(".seg[data-t]")];
+  let best = null; for (const x of items) { if (parseFloat(x.dataset.t) <= t + 0.5) best = x; }
+  if (best) { $("follow").checked = false; best.scrollIntoView({ block: "center", behavior: "smooth" }); best.classList.add("flash"); setTimeout(() => best.classList.remove("flash"), 1600); }
+}
+
+/* ---------------------------------------------------------------- photos */
+const PHOTO_STATUS = { new: "waiting for the agent", reading: "reading the slide…", explaining: "explaining in context…", done: "", error: "" };
+function upsertPhoto(p) {
+  S.photos.set(p.id, p);
+  let el = document.getElementById("photo-" + p.id);
+  if (!el) { el = document.createElement("div"); el.className = "photo"; el.id = "photo-" + p.id; placeByTime(el, p.t); $("emptyT").hidden = true; follow(); }
+  const st = p.status === "error" ? `<span class="status err">${esc(p.error || "failed")}</span>` : (PHOTO_STATUS[p.status] ? `<span class="status">${PHOTO_STATUS[p.status]}</span>` : "");
+  const qs = (p.questions || []).map((q) => `<li>${esc(q)}</li>`).join("") + (p.clarify || []).map((q) => `<li><i>${esc(q)}</i></li>`).join("");
+  const refs = (p.refs || []).map((r) => `<span class="ref" title="${esc(r.text)}">${esc(r.label)}</span>`).join(" ");
+  el.innerHTML = `<img src="${esc(withT(p.url))}" alt="Slide photo at ${clock(p.t)}" loading="lazy">
+    <div class="body"><div class="meta"><button class="tlink">${clock(p.t)}</button> photo from the ${esc(p.source)} ${st}<span class="grow"></span>
+    <button class="btn small" data-explain="${p.id}">${p.status === "done" ? "Explain again" : "Explain"}</button></div>
+    ${p.explanation ? `<div class="md">${md(p.explanation)}</div>` : ""}
+    ${qs ? `<ul>${qs}</ul>` : ""}${refs ? `<div class="row">${refs}</div>` : ""}
+    ${p.slide_text ? `<details><summary>What the slide says</summary><pre>${esc(p.slide_text)}</pre></details>` : ""}</div>`;
+  el.querySelector("img").onclick = () => { $("lightbox").querySelector("img").src = withT(p.url); $("lightbox").style.display = "grid"; };
+  el.querySelector(".tlink").onclick = () => jumpTo(p.t);
+  if (S.tab === "slides") renderCards(); else renderTabs();
+}
+$("lightbox").onclick = () => { $("lightbox").style.display = "none"; };
+
+/* ---------------------------------------------------------------- cards */
+const TABS = [["question", "Questions"], ["clarify", "Clarify"], ["slides", "Slides"], ["fix", "Fixes"], ["answer", "Answers"], ["pinned", "Pinned"]];
+function renderTabs() {
+  const count = (k) => k === "slides" ? S.photos.size : [...S.cards.values()].filter((c) => (k === "pinned" ? c.status === "pinned" : c.kind === k) && c.status !== "dismissed" && !(k === "fix" && c.status === "accepted")).length;
+  $("tabs").innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}">${n}<span class="n">${count(k) || ""}</span></button>`).join("");
+}
+function cardHTML(c) {
+  const refs = (c.refs || []).map((r) => `<span class="ref" title="${esc(r.text)}">${esc(r.label)}</span>`).join(" ");
+  const t = `<button class="tlink" data-jump="${c.t}">${clock(c.t)}</button>`;
+  const photo = c.photo_id ? `<span class="chip">slide ${esc(c.photo_id)}</span>` : "";
+  if (c.kind === "fix") {
+    return `<div class="fix"><s>${esc(c.fix?.from)}</s> → <b>${esc(c.fix?.to)}</b></div>${c.detail ? `<div class="why">${esc(c.detail)}</div>` : ""}
+      <div class="row">${t}<span class="grow"></span>${c.status === "accepted" ? '<span class="chip good">applied</span>' :
+      `<button class="btn small primary" data-card="${c.id}" data-st="accepted">Apply</button>`}
+      <button class="btn small" data-card="${c.id}" data-st="dismissed">Dismiss</button></div>`;
+  }
+  const body = c.kind === "answer" ? `<div class="q">${esc(c.title)}</div><div class="md why">${md(c.detail)}</div>`
+    : `<div class="q">${esc(c.title)}</div>${c.detail ? `<div class="why">${esc(c.detail)}</div>` : ""}`;
+  return `${body}${refs ? `<div class="row">${refs}</div>` : ""}<div class="row">${t}${photo}<span class="grow"></span>
+    <button class="btn small" data-card="${c.id}" data-st="${c.status === "pinned" ? "new" : "pinned"}">${c.status === "pinned" ? "Unpin" : "Pin"}</button>
+    <button class="btn small" data-card="${c.id}" data-st="dismissed" title="Hide">✕</button></div>`;
+}
+function slidesHTML() {
+  const ps = [...S.photos.values()].sort((a, b) => b.t - a.t);
+  if (!ps.length) return `<div class="empty">Photos of slides appear here with the agent's explanation: take one with the phone's Photo button, or drop an image on this page.</div>`;
+  return ps.map((p) => {
+    const st = p.status === "error" ? `<span class="status err">${esc(p.error || "failed")}</span>` : (PHOTO_STATUS[p.status] ? `<span class="status">${PHOTO_STATUS[p.status]}</span>` : "");
+    const qs = (p.questions || []).map((q) => `<li>${esc(q)}</li>`).join("") + (p.clarify || []).map((q) => `<li><i>${esc(q)}</i></li>`).join("");
+    const refs = (p.refs || []).map((r) => `<span class="ref" title="${esc(r.text)}">${esc(r.label)}</span>`).join(" ");
+    return `<div class="card"><img src="${esc(withT(p.url))}" alt="Slide at ${clock(p.t)}" data-zoom="${esc(p.url)}" style="width:100%;max-height:220px;object-fit:contain;background:#000;border-radius:8px;cursor:zoom-in">
+      <div class="row"><button class="tlink" data-jump="${p.t}">${clock(p.t)}</button>${st}<span class="grow"></span>
+      <button class="btn small" data-explain="${p.id}">${p.status === "done" ? "Explain again" : "Explain"}</button></div>
+      ${p.explanation ? `<div class="md" style="margin-top:6px">${md(p.explanation)}</div>` : ""}${qs ? `<ul>${qs}</ul>` : ""}${refs ? `<div class="row">${refs}</div>` : ""}</div>`;
+  }).join("");
+}
+function renderCards() {
+  renderTabs();
+  if (S.tab === "slides") { $("cards").innerHTML = slidesHTML(); return; }
+  const list = [...S.cards.values()].filter((c) => c.status !== "dismissed" && c.kind !== "topic" &&
+    (S.tab === "pinned" ? c.status === "pinned" : c.kind === S.tab)).sort((a, b) => b.created_at - a.created_at);
+  const box = $("cards");
+  if (!list.length) {
+    const hint = { question: "Deep questions appear here as the talk goes on (every minute or so of speech), and for each slide you photograph.",
+      clarify: "Questions about details that were skipped or unclear.", fix: "Words the transcript probably misheard, with the correction. Apply fixes the line.",
+      answer: "Ask the agent anything below; it answers from the talk, the slides, the group's papers and your earlier meetings.", pinned: "Pin the questions you want to ask." }[S.tab];
+    box.innerHTML = `<div class="empty">${hint}</div>`; return;
+  }
+  box.innerHTML = list.map((c) => `<div class="card ${c.status}" id="card-${c.id}">${cardHTML(c)}</div>`).join("");
+}
+function renderTopic() {
+  const topics = [...S.cards.values()].filter((c) => c.kind === "topic").sort((a, b) => b.created_at - a.created_at);
+  $("topic").innerHTML = topics.length ? `<div class="topic"><b>${esc(topics[0].title)}</b>${topics[0].detail ? " · " + esc(topics[0].detail) : ""}</div>` : "";
+}
+function upsertCard(c) { S.cards.set(c.id, c); renderCards(); renderTopic(); }
+document.addEventListener("click", async (e) => {
+  const tab = e.target.closest("[data-tab]"); if (tab) { S.tab = tab.dataset.tab; renderCards(); return; }
+  const z = e.target.closest("[data-zoom]"); if (z) { $("lightbox").querySelector("img").src = withT(z.dataset.zoom); $("lightbox").style.display = "grid"; return; }
+  const tp = e.target.closest(".topic"); if (tp) { tp.classList.toggle("open"); return; }
+  const j = e.target.closest("[data-jump]"); if (j) { jumpTo(parseFloat(j.dataset.jump)); return; }
+  const cb = e.target.closest("[data-card]"); if (cb) { try { const r = await api(`/api/card/${cb.dataset.card}`, { status: cb.dataset.st }); upsertCard(r.card); } catch (err) { alert(err.message); } return; }
+  const ex = e.target.closest("[data-explain]"); if (ex) { try { await api(`/api/photo/${ex.dataset.explain}/explain`, {}); } catch (err) { alert(err.message); } }
+});
+
+/* ---------------------------------------------------------------- state */
+function renderState(st) {
+  S.state = st; const s = st.session, live = !!(s && s.live);
+  $("recChip").className = "chip" + (live ? " live" : "");
+  $("recText").textContent = live ? "REC " + clock(s.elapsed) : (s ? "Ended · " + clock(s.elapsed) : "No session");
+  if (document.activeElement !== $("title")) $("title").textContent = s ? s.title : "Meetings Live";
+  $("startBtn").textContent = live ? "Stop" : "Start"; $("startBtn").className = "btn " + (live ? "rec" : "primary");
+  $("lvlLaptop").style.width = Math.min(100, st.sources.laptop.level * 160) + "%";
+  $("lvlPhone").style.width = Math.min(100, st.sources.phone.level * 160) + "%";
+  document.querySelectorAll("[data-src]").forEach((b) => b.classList.toggle("on", b.dataset.src === st.asr.source));
+  const a = st.agent;
+  $("agentChip").className = "chip " + (a.reachable ? "good" : "warn");
+  $("agentChip").textContent = a.reachable ? (a.busy ? `Agent thinking (${a.busy})` : "Agent ready") : "Agent offline";
+  $("agentState").textContent = a.postprocessing ? "finishing: speakers and summary…" : (a.context ? "" : "loading context…");
+  $("agentNote").hidden = !a.note; $("agentNote").textContent = a.note || "";
+  $("autoQ").checked = a.auto_questions; $("autoP").checked = a.auto_photos;
+  $("lag").textContent = st.asr.lag_s > 2 ? `transcript ${st.asr.lag_s.toFixed(0)} s behind` : (st.asr.error || "");
+}
+function hello(m) {
+  S.segs.clear(); S.photos.clear(); S.cards.clear();
+  const box = $("transcript"); box.querySelectorAll(".seg, .photo").forEach((x) => x.remove());
+  $("emptyT").hidden = !!(m.segments.length || m.photos.length);
+  m.segments.forEach(upsertSeg); m.photos.forEach(upsertPhoto); m.cards.forEach((c) => S.cards.set(c.id, c));
+  renderCards(); renderTopic(); renderState(m.state); follow();
+}
+let ws, backoff = 500;
+function connect() {
+  ws = new WebSocket(withT((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws"));
+  ws.onopen = () => { backoff = 500; };
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.type === "hello") hello(m);
+    else if (m.type === "segment") { upsertSeg(m.segment); }
+    else if (m.type === "partial") setPartial(m.text);
+    else if (m.type === "photo") upsertPhoto(m.photo);
+    else if (m.type === "card") upsertCard(m.card);
+    else if (m.type === "state") renderState(m.state);
+  };
+  ws.onclose = () => { setTimeout(connect, backoff); backoff = Math.min(backoff * 2, 8000); };
+}
+connect();
+
+/* ---------------------------------------------------------------- controls */
+$("startBtn").onclick = async () => {
+  const live = S.state?.session?.live; $("startBtn").disabled = true;
+  try { await api(live ? "/api/session/stop" : "/api/session/start", live ? {} : { kind: "lecture" }); } catch (e) { alert(e.message); }
+  $("startBtn").disabled = false;
+};
+$("title").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("title").blur(); } });
+$("title").addEventListener("blur", () => { const t = $("title").textContent.trim(); if (S.state?.session && t && t !== S.state.session.title) api("/api/session/title", { title: t }).catch(() => {}); });
+document.querySelectorAll("[data-src]").forEach((b) => b.onclick = () => api("/api/asr/source", { source: b.dataset.src }).then(renderState));
+$("autoQ").onchange = () => api("/api/agent/auto", { questions: $("autoQ").checked }).then(renderState);
+$("autoP").onchange = () => api("/api/agent/auto", { photos: $("autoP").checked }).then(renderState);
+$("digestBtn").onclick = () => api("/api/agent/ask", {}).catch((e) => alert(e.message));
+async function ask() { const p = $("askBox").value.trim(); if (!p) return; $("askBox").value = ""; S.tab = "answer"; renderCards();
+  try { await api("/api/agent/ask", { prompt: p }); } catch (e) { alert(e.message); } }
+$("askBtn").onclick = ask;
+$("askBox").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } });
+async function sendImage(file) {   // any image -> JPEG, long side <= 2560 px
+  const img = await createImageBitmap(file); const k = Math.min(1, 2560 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88));
+  const r = await fetch(withT("/api/photo"), { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg", "X-Taken-At": String(Date.now()), "X-Source": "laptop" } });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); alert(d.detail || d.error || "upload failed"); }
+}
+$("photoBtn").onclick = () => $("photoFile").click();
+$("photoFile").onchange = () => { const f = $("photoFile").files[0]; if (f) sendImage(f); $("photoFile").value = ""; };
+document.addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("dropping"); });
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dropping"); });
+document.addEventListener("drop", (e) => { e.preventDefault(); document.body.classList.remove("dropping");
+  const f = [...(e.dataTransfer?.files || [])].find((x) => x.type.startsWith("image/")); if (f) sendImage(f); });
+document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/")); if (f) sendImage(f); });
+try { if (localStorage.getItem("ml-show-en") === "0") { $("showEn").checked = false; document.body.classList.add("hide-en"); } } catch (e) { /* private window */ }
+$("showDups").onchange = () => document.body.classList.toggle("show-dups", $("showDups").checked);
+$("showEn").onchange = () => { document.body.classList.toggle("hide-en", !$("showEn").checked);
+  try { localStorage.setItem("ml-show-en", $("showEn").checked ? "1" : "0"); } catch (e) { /* private window */ } };
+$("transcript").addEventListener("wheel", () => { const b = $("transcript"); if (b.scrollHeight - b.scrollTop - b.clientHeight > 80) $("follow").checked = false; });
+</script>
+</body>
+</html>
