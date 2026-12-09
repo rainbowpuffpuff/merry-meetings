@@ -25,11 +25,20 @@ KEY_FILE = ROOT / ".betterstack" / "elevenlabs-key"
 API = "https://api.elevenlabs.io/v1"
 DEFAULT_VOICES = {"female": "Sarah", "male": "George"}    # premade voices every account has
 FALLBACK_IDS = {"Sarah": "EXAVITQu4vr4xnSDxMaL", "George": "JBFqnCBsd6RMkjVDRZzb"}
-MODEL = "eleven_multilingual_v2"
+MODEL = "eleven_v4"   # as the film (Video Studio default)
+
+
+ENV_FILE = Path.home() / ".config" / "elevenlabs" / "api.env"   # an env file with ELEVENLABS_API_KEY=...
 
 
 def key() -> str:
     k = os.environ.get("ELEVENLABS_API_KEY") or (KEY_FILE.read_text().strip() if KEY_FILE.exists() else "")
+    if not k and ENV_FILE.exists():   # "ELEVENLABS_API_KEY=..." or the bare key
+        for line in ENV_FILE.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                k = line.split("=", 1)[1].strip().strip('"\'') if "=" in line else line
+                break
     if not k:
         sys.exit(f"no ElevenLabs key: set ELEVENLABS_API_KEY or save it in {KEY_FILE}")
     return k
@@ -77,14 +86,15 @@ def main() -> int:
         if ln.get("silent"):
             continue
         name = a.voice or DEFAULT_VOICES.get(str(ln.get("voice") or "female"), "Sarah")
-        vid = have.get(name) or FALLBACK_IDS.get(name) or name
+        vid = (have.get(name) or next((v for n, v in have.items() if n.split(" - ")[0].strip() == name), None)
+               or FALLBACK_IDS.get(name) or name)   # "Matilda" matches "Matilda - Knowledgable, Professional"
         tag = hashlib.sha1(f"{vid}|{MODEL}|{ln['text']}".encode()).hexdigest()[:10]
         f = STAGE / f"line-{i + 1}.mp3"
         if not (f.exists() and ln.get("audio_tag") == tag):
             print(f"line {i + 1} ({ln['speaker']}, {name}): recording")
             f.write_bytes(call(f"/text-to-speech/{vid}?output_format=mp3_44100_128",
                                {"text": ln["text"], "model_id": MODEL,
-                                "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.25}}))
+                                "voice_settings": {"stability": 0.5, "similarity_boost": 0.8}}))
         ln["audio"], ln["audio_tag"], ln["dur"] = f.name, tag, duration(f)
     at = 0.0
     for i, ln in enumerate(script):   # re-time: each line after the previous one, same pauses as before
