@@ -62,7 +62,7 @@
   {"label": "Javanainen 2023", "doi": "10.1021/acs.jctc.3c00648", "title": "Quantitative Comparison against Experiments Reveals Imperfections in Force Fields’ Descriptions of POPC–Cholesterol Interactions"}
  ],
  "meetings": [
-  {"label": "Group meeting: calcium at POPS with scaled charges (6 Oct)", "id": "2026-10-06-1000", "t": 25,
+  {"label": "Group meeting: calcium at POPS with scaled charges (6 Oct)", "id": "2026-10-06-1000", "t": 195,
    "text": "Tomáš: with the ECC calcium, charges scaled by 0.75, binding is clearly weaker; bound calcium per lipid drops to about half of the full-charge values. Lenka: Petra's alpha and beta order parameters respond in opposite directions as calcium binds."},
   {"label": "Collaboration call with Marta: binding constants (30 Nov)", "id": "2026-11-30-1500", "t": 412,
    "text": "Marta: for the 20 percent POPS vesicles the titration is endothermic, so the binding is driven by entropy: the water released from the ion and the lipids."},

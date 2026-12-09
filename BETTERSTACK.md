@@ -9,10 +9,10 @@ Created 2026-12-09 for the hackathon demo. No secrets in this file.
 | Team | `t650766` ("Your team") | |
 | Server | `meetings-live`, id `4ca77866-830a-4ddc-9cc4-8395cd6de3f0` | AM4 (4 vCPU, 4 GB, 80 GB), `eu-central-1a`, Ubuntu 26.04, monthly term |
 | IPs | `<server-ip>`, `<server-ipv6>` | tailnet: `meetings-live-cloud`, `<server-tailnet-ip>` |
-| Hostnames | `meetings-live.onbetterstack.com` (Cloudflare-proxied), `meetings-live-direct.onbetterstack.com` (direct) | HTTPS by Caddy (Let's Encrypt) |
+| Hostnames | `meetings-live.onbetterstack.com` (Cloudflare-proxied), `meetings-live-direct.onbetterstack.com` (direct) | HTTPS by Caddy (Let's Encrypt). The proxied name didn't resolve on 2026-12-09 (Cloudflare served no record), so use `-direct` |
 | Firewall | `meetings-live-fw`, id `88fcf4c4-12c8-4ff3-84c4-d667cc2919f6` | inbound TCP 22, 80, 443 and UDP 41641 (Tailscale) from anywhere |
 | SSH key | `laptop-ed25519` | `~/.ssh/id_ed25519.pub`, sent without its comment |
-| Monitor | `Meetings Live demo`, id `5384891` | expects HTTP 401 at `/` (the page asks for the token), every 3 min from the EU |
+| Monitor | `Meetings Live demo`, id `5384891` | expects HTTP 401 at `https://meetings-live-direct.onbetterstack.com/` (the page asks for the token), every 3 min from the EU |
 
 Cost: AM4 $29.19 + public IPv4 about $3, so about **$32/month** from the $300 credit. Credit used before this deploy: $0.
 Observability (collector) is on and is billed as Logs/Metrics usage.
@@ -34,7 +34,7 @@ Observability (collector) is on and is billed as Logs/Metrics usage.
 
 ## Use
 
-- Demo link: `https://meetings-live.onbetterstack.com/?t=<token>`. The token is on the server in
+- Demo link: `https://meetings-live-direct.onbetterstack.com/?t=<token>&demo=1` (saved in `.betterstack/demo-link.txt`). The token is on the server in
   `/opt/meetings-live/deploy/data/config/token`, and locally in `deploy/data/config/token`.
 - Update after code changes: `deploy/push.sh` (rsync plus `docker compose up -d --build`). Rebuild data first with
   `.venv/bin/python deploy/build_data.py` when the pack's papers change.

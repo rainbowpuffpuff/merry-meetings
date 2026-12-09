@@ -5,6 +5,8 @@ import asyncio
 import shutil
 import ipaddress
 import json
+import math
+import os
 import re
 import subprocess
 import threading
@@ -24,9 +26,14 @@ from .context import Retriever
 from .llm import LLM
 from .session import Session
 from .context import as_ref
-from .util import read_json, touch
+from .util import read_json, touch, write_json
 
 STATIC = Path(__file__).resolve().parent / "static"
+# A server without speech models or a microphone (a cloud server): sessions start without Parakeet and without the
+# laptop mic; audio that is uploaded is still recorded. The stage demo never needs either.
+NO_ASR = os.environ.get("MEETINGS_LIVE_NO_ASR", "") not in ("", "0", "false")
+STAGE_DIR = Path(os.environ.get("MEETINGS_LIVE_STAGE_DIR") or config.PROJECT / "stage").expanduser()   # pack + slides
+DEMO_DIR = Path(os.environ.get("MEETINGS_LIVE_DEMO_DIR") or config.LOG_DIR / "demo-sessions").expanduser()
 TAILNET4 = ipaddress.ip_network("<tailnet-ip>/10")
 TAILNET6 = ipaddress.ip_network("fd7a:115c:a1e0::/48")
 SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -52,6 +59,391 @@ def tailscale_urls() -> list:
 def clock_s(t: float) -> str:
     t = int(max(0, t))
     return f"{t // 60}:{t % 60:02d}"
+
+
+WORD_S = 1 / 2.7   # a scripted line's spoken length per word, when the pack gives no "dur"
+_STOPW = frozenset("""the and for are but not you your yours with what why how who does did that this these those from
+into get gets got can could would should will was were been has have had its it's they them their there here than then
+when where which while about only just also more most some any all one two our out over very""".split())
+
+
+def _words(text: str) -> set:
+    return {w for w in re.findall(r"[a-z0-9]+", (text or "").lower()) if len(w) > 2 and w not in _STOPW}
+
+
+class StageDemo:
+    """The stage demo, about 30 s end to end, from stage/pack.json (the user edits it; it is read at every start):
+    - start: a fresh session (in DEMO_DIR) with the pack's canned brief (no model call) and its speakers named; the
+      scripted lines play as if live: a "say" event (the page speaks the line), partials while it is spoken, then
+      the segment, which the agent hears like any other line. No microphone, no speech model.
+    - the line that asks the user something ("reply" in the pack): the agent's fast tier answers it live. When no
+      reply card exists REPLY_WAIT_S after the line (or the live round fails, or decides it wasn't a question), the
+      pack's prepared reply is shown instead: the same kind of card, never both.
+    - a photo: the photo card at once; the vision read streams, and as soon as its text names one of the pack's
+      slides (the words of the slide's question, its keywords, embedding similarity), that slide's prepared
+      contribution and questions are shown, marked as prepared. Without a match after PHOTO_WAIT_S, or when the read
+      fails, the default slide's. The live explanation follows into the photo's "more" fields.
+    - reset: stop and drop the demo session (the page goes blank), for the next rehearsal.
+    The timeline (seconds from the session start) is in GET /api/demo and <session>/live/demo.json."""
+
+    REPLY_WAIT_S = 3.0
+    PHOTO_WAIT_S = 5.0
+    KEEP = 12   # demo session folders kept in DEMO_DIR
+
+    def __init__(self, srv: "Server"):
+        self.srv = srv
+        self.pack: dict | None = None
+        self.session: Session | None = None
+        self.spk: dict = {}
+        self.timeline: list = []
+        self.tasks: set = set()
+        self._agent_before: set = set()
+        self._slide_vecs: dict = {}
+
+    # ---------------------------------------------------------------- state
+    def state_json(self) -> dict:
+        s = self.session
+        return {"available": (STAGE_DIR / "pack.json").is_file(),
+                "active": bool(s is not None and s is self.srv.session and s.live)}
+
+    def info(self) -> dict:
+        p = self.pack or {}
+        return dict(self.state_json(), session=self.session.id if self.session else None,
+                    title=(p.get("brief") or {}).get("title", ""), timeline=self.timeline,
+                    slides=[{"id": x.get("id"), "file": x.get("file"), "question": x.get("question")}
+                            for x in p.get("slides") or [] if isinstance(x, dict)])
+
+    def log(self, ev: str, **kw) -> None:
+        s = self.session
+        item = {"t": round(time.time() - s.started_at, 2) if s else 0.0, "ev": ev, **kw}
+        self.timeline.append(item)
+        self.srv.broadcast({"type": "demo", "event": item})
+        if s is not None:
+            try:
+                write_json(s.folder / "live" / "demo.json", {"timeline": self.timeline})
+            except OSError:
+                pass
+
+    def spawn(self, coro) -> asyncio.Task:
+        t = asyncio.get_running_loop().create_task(coro)
+        self.tasks.add(t)
+        t.add_done_callback(self.tasks.discard)
+        return t
+
+    @staticmethod
+    async def sleep_until(t: float) -> None:
+        if t > time.time():
+            await asyncio.sleep(t - time.time())
+
+    # ---------------------------------------------------------------- the pack
+    @staticmethod
+    def load_pack() -> dict:
+        pack = json.loads((STAGE_DIR / "pack.json").read_text())
+        if not isinstance(pack, dict) or not isinstance(pack.get("brief"), dict):
+            raise ValueError('needs a "brief" object')
+        if not isinstance(pack.get("script"), list) or not pack["script"]:
+            raise ValueError('needs a "script" list of lines')
+        for ln in pack["script"]:
+            if not isinstance(ln, dict) or not str(ln.get("text", "")).strip() or not str(ln.get("speaker", "")).strip():
+                raise ValueError("every script line needs a speaker and a text")
+        slides = [x for x in pack.get("slides") or [] if isinstance(x, dict)]
+        if slides and not any(x.get("default") for x in slides):
+            slides[0]["default"] = True
+        pack["slides"] = slides
+        return pack
+
+    def ref(self, label) -> dict:
+        """A ref (context.as_ref's shape) for a label of the pack's papers or meetings."""
+        if isinstance(label, dict):
+            return label
+        lab, p = str(label).strip(), self.pack or {}
+        for x in p.get("papers") or []:
+            if x.get("label") == lab:
+                return {"kind": "paper", "label": lab, "text": x.get("title", ""), "meeting": None, "t": None,
+                        "doi": x.get("doi")}
+        for x in p.get("meetings") or []:
+            if x.get("label") == lab:
+                return {"kind": "meeting", "label": lab, "text": x.get("text", ""), "meeting": x.get("id"),
+                        "t": x.get("t"), "doi": None}
+        return {"kind": "file", "label": lab, "text": "", "meeting": None, "t": None, "doi": None}
+
+    def refs(self, labels) -> list:
+        return [self.ref(x) for x in labels or [] if isinstance(x, dict) or str(x).strip()]
+
+    def brief(self, pack: dict) -> dict:
+        b = json.loads(json.dumps(pack["brief"]))
+        if b.get("setting") not in ("talk", "meeting", "explain", "chat"):
+            b["setting"] = "meeting"
+        for key in ("know", "threads", "opening", "watch", "terms"):
+            b.setdefault(key, [])
+        b.setdefault("people", list(dict.fromkeys(ln["speaker"].strip() for ln in pack["script"])))
+        for key in ("threads", "opening", "watch"):
+            for item in b[key]:
+                if isinstance(item, dict) and item.get("refs"):
+                    item["refs"] = self.refs(item["refs"])
+        return b
+
+    @staticmethod
+    def default_slide(slides: list) -> dict:
+        return next((x for x in slides if x.get("default")), slides[0])
+
+    @staticmethod
+    def questions(slide: dict) -> list:
+        out = []
+        for q in slide.get("questions") or []:
+            q = q if isinstance(q, dict) else {"q": str(q)}
+            if str(q.get("q", "")).strip():
+                out.append({"q": str(q["q"]).strip(), "why": str(q.get("why", "")).strip()})
+        return out[:2]
+
+    # ---------------------------------------------------------------- start / reset
+    async def start(self) -> Session:
+        await self.reset(quiet=True)
+        pack = self.pack = self.load_pack()
+        from .prep import Prep
+        brief = self.brief(pack)
+        prep = Prep(note=str(pack.get("note") or ""), kind=brief["setting"], title=str(brief.get("title") or ""))
+        prep.brief, prep.status, prep.built_at = brief, "ready", time.time()
+        prep.built_version = prep.version
+        self.timeline, self._slide_vecs = [], {}
+        self._agent_before = set(self.srv.agent._tasks)
+        sess = await self.srv.start_session(prep.title, brief["setting"], demo_prep=prep)
+        if not sess.demo:
+            raise ValueError("another session is recording")
+        self.session = sess
+        self.spk = {}
+        for ln in pack["script"]:   # the speakers, named: k1, k2, ... in the order they first speak
+            self.spk.setdefault(ln["speaker"].strip(), f"k{len(self.spk) + 1}")
+        sess.speakers = {k: {"name": name, "known": False, "score": 0.0,
+                             "n": sum(1 for ln in pack["script"] if ln["speaker"].strip() == name)}
+                         for name, k in self.spk.items()}
+        sess.changed()
+        self.srv.broadcast({"type": "state"})
+        self.log("start", session=sess.id, lines=len(pack["script"]), slides=[x.get("id") for x in pack["slides"]],
+                 reachable=self.srv.llm.reachable)
+        self.spawn(self.play(sess, pack))
+        self.spawn(self.embed_slides(pack))
+        return sess
+
+    async def reset(self, quiet: bool = False) -> None:
+        for t in list(self.tasks):
+            t.cancel()
+        self.tasks.clear()
+        srv, sess = self.srv, self.srv.session
+        if sess is not None and sess.demo:
+            srv.agent.cancel(keep=self._agent_before)   # nothing of this session may write into the next one
+            if sess.live:
+                await srv.stop_session()
+            if srv.broadcast in sess.listeners:
+                sess.listeners.remove(srv.broadcast)
+            srv.recent = [s for s in srv.recent if s is not sess]
+            srv.session, srv.tracker = None, None
+            srv.agent.session, srv.agent.brief, srv.agent.topic = None, None, ""
+        self.session = None
+        if not quiet:
+            srv.broadcast({"type": "hello", **srv.hello()})
+        await asyncio.get_running_loop().run_in_executor(None, self.prune)
+
+    def prune(self) -> None:
+        """Keep the newest KEEP demo sessions (folders this demo made: meeting.json says "demo")."""
+        try:
+            old = sorted(d for d in DEMO_DIR.iterdir() if d.is_dir()
+                         and (read_json(d / "meeting.json", {}) or {}).get("demo"))
+        except OSError:
+            return
+        cur = self.srv.session.folder if self.srv.session is not None else None
+        for d in old[:-self.KEEP]:
+            if d != cur:
+                shutil.rmtree(d, ignore_errors=True)
+
+    # ---------------------------------------------------------------- the conversation
+    async def play(self, sess: Session, pack: dict) -> None:
+        t0 = sess.started_at + float(pack.get("lead_s", 1.0))
+        order = sorted(range(len(pack["script"])), key=lambda i: float(pack["script"][i].get("at", 0)))
+        for i in order:
+            ln = pack["script"][i]
+            text = " ".join(str(ln["text"]).split())
+            words = text.split()
+            dur = float(ln.get("dur") or max(1.2, len(words) * WORD_S + 0.3))
+            await self.sleep_until(t0 + float(ln.get("at", 0)))
+            if sess is not self.srv.session or not sess.live:
+                return
+            name = ln["speaker"].strip()
+            spk = self.spk.get(name, "")
+            start = round(sess.elapsed, 2)
+            self.srv.broadcast({"type": "say", "text": text, "speaker": name, "spk": spk, "i": i,
+                                "voice": str(ln.get("voice") or ""), "dur": round(dur, 2)})
+            self.log("say", i=i, speaker=name)
+            steps = max(2, int(dur / 0.35))   # what a recogniser shows while the line is spoken: the words so far
+            for k in range(1, steps):
+                self.srv.broadcast({"type": "partial", "text": " ".join(words[:max(1, math.ceil(len(words) * k / steps))]),
+                                    "start": start, "source": "laptop"})
+                await asyncio.sleep(dur / steps)
+            await asyncio.sleep(dur / steps)
+            self.srv.broadcast({"type": "partial", "text": "", "start": start, "source": "laptop"})
+            seg = sess.add_segment({"start": start, "end": round(sess.elapsed, 2), "text": text, "spk": spk,
+                                    "speaker": name}, "laptop")
+            self.log("line", i=i, speaker=name, segment=seg["id"], start=seg["start"], end=seg["end"],
+                     asks=bool(ln.get("reply")))
+            if ln.get("reply"):
+                self.spawn(self.guard_reply(sess, seg, ln))
+            self.srv.agent.on_segment(seg)
+        self.log("script_done")
+
+    async def guard_reply(self, sess: Session, seg: dict, ln: dict) -> None:
+        """The question to the user: keep the live reply when it comes first; else the prepared one."""
+        agent, landed, live = self.srv.agent, time.monotonic(), False
+        name = ln["speaker"].strip()
+        while sess is self.srv.session and sess.live:
+            await asyncio.sleep(0.05)
+            waited = round(time.monotonic() - landed, 2)
+            card = next((c for c in sess.cards if c["kind"] == "reply" and seg["id"] in (c.get("segment_ids") or [])),
+                        None)
+            if card is not None and not card.get("canned"):
+                if not live:
+                    live = True
+                    self.log("reply", source="live", after_s=waited, card=card["id"])
+                if card.get("streaming") or card.get("checking"):
+                    if waited < 90:
+                        continue
+                if not str(card.get("detail") or "").strip() or card.get("status") == "dismissed":
+                    sess.update_card(card["id"], detail=str(ln["reply"]).strip(), status="new", streaming=False,
+                                     checking=False, canned=True)   # the live round came out empty
+                    self.log("reply_filled", source="canned", after_s=waited, card=card["id"])
+                else:
+                    self.log("reply_done", source="live", after_s=waited, card=card["id"],
+                             refined=bool(card.get("refined")))
+                return
+            outcome = agent.reply_watch.get(seg["id"], "")
+            if outcome in ("none", "failed") or waited >= self.REPLY_WAIT_S:
+                agent.claimed_replies.add(seg["id"])
+                c = sess.add_card("reply", str(ln.get("question") or ln["text"]).strip(), str(ln["reply"]).strip(),
+                                  t=seg["end"], segment_ids=[seg["id"]], refs=self.refs(ln.get("refs")),
+                                  tier="prepared", asked_by=name, asked_spk=self.spk.get(name, ""), streaming=False,
+                                  canned=True)
+                self.log("reply", source="canned", reason=outcome if outcome in ("none", "failed") else "timeout",
+                         after_s=waited, card=c["id"])
+                return
+
+    # ---------------------------------------------------------------- photos
+    async def embed_slides(self, pack: dict) -> None:
+        for _ in range(240):   # the embedding model loads with the context at session start
+            if self.srv.retriever.ready and self.srv.retriever.model is not None:
+                break
+            await asyncio.sleep(0.5)
+        else:
+            return
+        slides = pack["slides"]
+        texts = [f"{x.get('question', '')} {' '.join(map(str, x.get('keywords') or []))}" for x in slides]
+        if texts:
+            vecs = await asyncio.get_running_loop().run_in_executor(None, self.srv.retriever.embed_many, texts)
+            self._slide_vecs = {x.get("id"): v for x, v in zip(slides, vecs)}
+
+    def on_photo(self, sess: Session, pid: str) -> None:
+        self.spawn(self.photo(sess, pid))
+
+    async def photo(self, sess: Session, pid: str) -> None:
+        t0 = time.monotonic()
+        slides = (self.pack or {}).get("slides") or []
+        self.log("photo", pid=pid)
+        if not slides:   # a pack without slides: the normal explanation
+            self.srv.agent.explain_photo(pid)
+            return
+        sess.update_photo(pid, status="reading", demo=True)
+        state = {"shown": None}
+        self.spawn(self.read(sess, pid, slides, state, t0))
+        while state["shown"] is None and time.monotonic() - t0 < self.PHOTO_WAIT_S:
+            await asyncio.sleep(0.05)
+        if state["shown"] is None:
+            self.show(sess, pid, self.default_slide(slides), "timeout", state, t0)
+
+    async def read(self, sess: Session, pid: str, slides: list, state: dict, t0: float) -> None:
+        from .agent import READ_PROMPTS
+        from .llm import LLMError, image_part
+        agent, text, tried, stats = self.srv.agent, "", 0, {}
+        vec_at = [0]
+        try:
+            jpeg = await asyncio.get_running_loop().run_in_executor(None, sess.photo_bytes, pid)
+            msgs = [{"role": "user", "content": [{"type": "text", "text": READ_PROMPTS.get(agent.setting, READ_PROMPTS["auto"])},
+                                                 image_part(jpeg)]}]
+            async for d in self.srv.llm.stream(msgs, model="fast", effort="low", max_tokens=3000, think=300,
+                                               timeout=120, stats=stats):
+                text += d
+                if state["shown"] is None and len(text) - tried >= 24:
+                    tried = len(text)
+                    m = await self.match(text, slides, False, vec_at)
+                    if m is not None:
+                        self.show(sess, pid, m[0], "read", state, t0, score=m[1])
+            self.log("photo_read", pid=pid, after_s=round(time.monotonic() - t0, 2), chars=len(text),
+                     first_s=stats.get("first"), model_s=stats.get("total"))
+        except (LLMError, OSError) as exc:
+            self.log("photo_read_failed", pid=pid, after_s=round(time.monotonic() - t0, 2), error=str(exc)[:160])
+            if state["shown"] is None:
+                self.show(sess, pid, self.default_slide(slides), "fallback", state, t0)
+            if not text.strip():
+                sess.update_photo(pid, status="done", more_error="The slide couldn't be read this time.")
+                self.log("photo_more", pid=pid, after_s=round(time.monotonic() - t0, 2), ok=False)
+                return
+        if state["shown"] is None:
+            m = await self.match(text, slides, True, vec_at)
+            self.show(sess, pid, m[0] if m else self.default_slide(slides), "read" if m else "fallback", state, t0,
+                      score=m[1] if m else None)
+        sess.update_photo(pid, slide_text=text.strip(), status="explaining")
+        task = agent.explain_photo(pid, more=True)   # the live explanation, under "More detail"
+        try:
+            await task
+        except asyncio.CancelledError:
+            if not task.cancelled():
+                raise
+        p = sess.photo(pid) or {}
+        if p.get("status") in ("reading", "explaining"):
+            sess.update_photo(pid, status="done", more_error=p.get("more_error") or "No more detail this time.")
+        self.log("photo_more", pid=pid, after_s=round(time.monotonic() - t0, 2), ok=bool(p.get("more")))
+
+    async def match(self, text: str, slides: list, final: bool, vec_at: list) -> tuple | None:
+        """The slide the read names, as (slide, score), or None. The words of the slide's question (its big title)
+        found in the text count most, then its keywords, then the embedding similarity of the text to the slide's
+        question and keywords. It needs a clear winner over the other slides."""
+        low, words = text.lower(), _words(text)
+        rows = []
+        for sl in slides:
+            qw = _words(sl.get("question", ""))
+            q = len(qw & words) / max(1, len(qw))
+            hits = sum(1 for k in sl.get("keywords") or [] if str(k).strip() and str(k).lower() in low)
+            rows.append({"slide": sl, "q": q, "k": min(1.0, hits / 2), "e": 0.0})
+        if self._slide_vecs and (final or len(text) - vec_at[0] >= 150):
+            vec_at[0] = len(text)
+            v = await self.srv.agent.embed(text[:1500])
+            if v is not None:
+                for r in rows:
+                    sv = self._slide_vecs.get(r["slide"].get("id"))
+                    r["e"] = max(0.0, min(1.0, (float(v @ sv) - 0.55) / 0.3)) if sv is not None else 0.0
+        for r in rows:
+            r["s"] = 0.55 * r["q"] + 0.3 * r["k"] + 0.15 * r["e"]
+        rows.sort(key=lambda r: -r["s"])
+        best, second = rows[0], (rows[1]["s"] if len(rows) > 1 else 0.0)
+        need, margin = (0.3, 0.1) if final else (0.55, 0.15)
+        if best["s"] >= need and best["s"] - second >= margin:
+            return best["slide"], round(best["s"], 3)
+        return None
+
+    def show(self, sess: Session, pid: str, slide: dict, how: str, state: dict, t0: float, score=None) -> None:
+        """The slide's prepared contribution and questions, on the photo and as question cards."""
+        photo = sess.photo(pid)
+        if state["shown"] is not None or photo is None:
+            return
+        state["shown"] = slide.get("id") or "slide"
+        after = round(time.monotonic() - t0, 2)
+        refs, qs = self.refs(slide.get("refs")), self.questions(slide)
+        sess.update_photo(pid, prepared={"slide": slide.get("id"), "question": slide.get("question", ""), "match": how,
+                                         "score": score, "after_s": after},
+                          explanation=str(slide.get("contribution", "")).strip(), questions=[q["q"] for q in qs],
+                          refs=refs, error="")
+        have = {c["title"].strip().lower() for c in sess.cards}
+        for q in reversed(qs):   # the first question is added last: it becomes "Ask next"
+            if q["q"].lower() not in have:
+                sess.add_card("question", q["q"], q["why"], t=photo["t"], refs=refs[:2], photo_id=pid, tier="prepared")
+        self.log("photo_prepared", pid=pid, slide=slide.get("id"), match=how, after_s=after, score=score)
 
 
 class Server:
@@ -81,6 +473,7 @@ class Server:
         self.lexicon = None                    # lexicon.Lexicon: the dictionary of terms from the local context
         self.fixer = None                      # lexicon.TermFixer: the smart pass over lines with suspect words
         self.lexicon_n = 0                     # its size, for the state
+        self.demo = StageDemo(self)            # the stage demo (stage/pack.json)
 
     # ================================================================ state / broadcast
     def state(self) -> dict:
@@ -101,7 +494,9 @@ class Server:
                 "prep": prep.to_json() if prep else self.empty_prep(),
                 "voices": self.bank.people() if self.bank else [],
                 "sources": sources,
+                "demo": self.demo.state_json(),
                 "asr": {"source": self.settings.get("asr_source", "both"), "ready": asr_mod._RECOGNIZER is not None,
+                        "off": NO_ASR,
                         "lag_s": round(max((a.lag_s for a in asrs), default=0.0), 1),
                         "error": next((a.error for a in asrs if a.error), "")},
                 "agent": {"backend": self.llm.name, "deep": self.llm.model("deep"), "fast": self.llm.model("fast"),
@@ -163,42 +558,52 @@ class Server:
                 asr_mod.unload()
 
     # ================================================================ session control
-    async def start_session(self, title: str | None, kind: str) -> Session:
+    async def start_session(self, title: str | None, kind: str, demo_prep=None) -> Session:
+        """demo_prep: the stage demo's prep (its canned brief). The session then goes into DEMO_DIR, takes no audio
+        and loads no speech model; the user's pending prep stays pending."""
         async with self.busy_starting:
             if self.session and self.session.live:
                 return self.session
             loop = asyncio.get_running_loop()
-            await loop.run_in_executor(None, LiveASR(lambda raw: None, lambda t, s: None).load)   # the model, once
+            demo = demo_prep is not None
+            listen = not (NO_ASR or demo)   # speech recognition, the laptop mic and the speaker tracker
+            if listen:
+                await loop.run_in_executor(None, LiveASR(lambda raw: None, lambda t, s: None).load)   # the model, once
             if not self.retriever.ready:
                 loop.run_in_executor(None, self._load_context)
-            if self.settings.get("translate", True) and translate.LocalTranslator.available():
+            if listen and self.settings.get("translate", True) and translate.LocalTranslator.available():
                 loop.run_in_executor(None, translate.local().load)
-            prep = self.prep
+            prep = demo_prep if demo else self.prep
             if prep is not None:
                 title = title or prep.title or ((prep.brief or {}).get("title") if prep.brief else None)
                 kind = kind if kind and kind != "auto" else (prep.kind or "auto")
-            sess = Session.create(title, kind or "auto")
+            sess = Session.create(title, kind or "auto", root=DEMO_DIR if demo else None)
+            if demo:
+                sess.demo = True
+                sess.write_meta()
             sess.listeners.append(self.broadcast)
             self.session, self._unload_at, self.streams = sess, 0.0, {}
             self.recent = [s for s in self.recent if s is not sess][-3:] + [sess]
             self.agent.attach(sess)
             self.tracker = None
-            if self.settings.get("live_speakers", True):
+            if listen and self.settings.get("live_speakers", True):
                 try:
                     self.tracker = await loop.run_in_executor(self.spk_pool, self._new_tracker, sess.id)
                 except Exception as exc:
                     self.agent.note = f"speaker recognition off: {str(exc)[:120]}"
-            self.agent.spawn(self.ensure_lexicon(prep))
-            if prep is None:
+            if listen:   # the dictionary corrects what the recogniser heard (brief and files merged in: cheap, cached)
+                self.agent.spawn(self.ensure_lexicon(prep, rebuild=prep is not None, reset=True))
+            if prep is None or demo:
                 self.retriever.files = None   # files of an earlier session
-            else:                  # the prepared brief and files belong to this session now
-                self.prep = None
+            if prep is not None:   # the prepared brief and files belong to this session now
+                if not demo:
+                    self.prep = None
                 sess.prep_obj = prep
                 await loop.run_in_executor(None, prep.save, sess.folder / "prep")
                 if prep.brief:
                     self.attach_brief(sess, prep)
             self.mic = LaptopMic(self._on_laptop_pcm)
-            if self.settings.get("laptop_mic", True):
+            if listen and self.settings.get("laptop_mic", True):
                 self.asr_for("laptop")
                 self.mic.start()
             self.agent.spawn(self.llm.check(force=True))
@@ -211,7 +616,7 @@ class Server:
         except Exception as exc:
             self.retriever.error = str(exc)
 
-    async def ensure_lexicon(self, prep=None, rebuild: bool = False):
+    async def ensure_lexicon(self, prep=None, rebuild: bool = False, reset: bool = False):
         """The dictionary: terms from the papers, earlier meetings, the brief and the files, plus the user's own."""
         try:
             from .lexicon import Lexicon, TermFixer
@@ -223,6 +628,8 @@ class Server:
             self.lexicon = await loop.run_in_executor(None, Lexicon, folder)
             self.fixer = TermFixer(self.llm, self.lexicon)
             rebuild = True
+        if reset:   # a new session: the fixer's sense of how technical the talk is starts over
+            self.fixer.reset()
         if rebuild and await self.context_ready():
             try:
                 await loop.run_in_executor(None, self.lexicon.build, self.retriever, prep)
@@ -239,8 +646,11 @@ class Server:
         i = sess.segments.index(seg) if seg in sess.segments else len(sess.segments)
         context = [g for g in sess.segments[max(0, i - 6):i] if not g.get("hidden") and not g.get("bg")]
         brief = sess.prep or {}
+        if getattr(self, "_fix_lock", None) is None:
+            self._fix_lock = asyncio.Lock()
         try:
-            fixes = await self.fixer.check(seg, machine, context, tuple(brief.get("terms") or ()) + tuple(brief.get("people") or ()))
+            async with self._fix_lock:   # one line at a time, in order: the fixer follows the conversation
+                fixes = await self.fixer.check(seg, machine, context, tuple(brief.get("terms") or ()) + tuple(brief.get("people") or ()))
         except Exception as exc:
             self.agent.note = f"term fixes: {str(exc)[:120]}"
             return
@@ -415,11 +825,13 @@ class Server:
         return sess
 
     async def _after(self, sess: Session) -> None:
+        if sess.demo:   # a rehearsal: no notes, no speaker pass
+            return
         try:
             await self.agent.summary(sess)
         except Exception:
             pass
-        if self.settings.get("postprocess", True):
+        if self.settings.get("postprocess", True) and not NO_ASR:
             self.post_running += 1
             try:
                 await asyncio.get_running_loop().run_in_executor(None, postprocess.run, sess.folder)
@@ -451,7 +863,7 @@ class Server:
     def asr_for(self, name: str) -> LiveASR | None:
         """The stream's own live transcriber, started on first use (the model is loaded once and shared)."""
         st = self.stream(name)
-        if not self.transcribes(name):
+        if not self.transcribes(name) or NO_ASR or (self.session is not None and self.session.demo):
             return None
         if st["asr"] is None and self.session and self.session.live:
             a = LiveASR(lambda raw, n=name: self._on_segment_thread(n, raw),
@@ -601,6 +1013,10 @@ class Server:
         r.add_delete("/api/prep/file/{fid}", self.h_prep_file_delete)
         r.add_post("/api/speaker", self.h_speaker)
         r.add_post("/api/speaker/forget", self.h_speaker_forget)
+        r.add_post("/api/demo/start", self.h_demo_start)
+        r.add_post("/api/demo/reset", self.h_demo_reset)
+        r.add_get("/api/demo", self.h_demo)
+        r.add_get("/stage/{file}", self.h_stage_file)
         r.add_get("/ws", self.h_ws)
 
     async def page(self, request: web.Request) -> web.Response:
@@ -670,6 +1086,10 @@ class Server:
     async def h_audio(self, request):
         """A stream's audio: POST /api/audio/phone (also phone2, …; laptop only when the laptop mic is off)."""
         sess = self.need_session()
+        if sess.demo:   # the demo's conversation is scripted: a phone app that streams its microphone is not heard
+            while await request.content.read(1 << 16):
+                pass
+            return web.json_response({"received_s": 0.0, "demo": True})
         name = request.match_info.get("source", "phone")
         if not re.fullmatch(r"[a-z][a-z0-9-]{0,19}", name) or (name == "laptop" and self.mic and self.mic.live):
             return web.json_response({"error": "source", "detail": f"not an audio stream name: {name}"}, status=400)
@@ -745,7 +1165,9 @@ class Server:
         if not (sess.started_at - 3600 < taken < time.time() + 120):
             taken = time.time()
         photo = sess.add_photo(jpeg, taken, request.headers.get("X-Source", "phone"))
-        if self.settings.get("auto_photos", True):
+        if sess.demo:   # the prepared contribution for the slide within seconds, the live explanation after it
+            self.demo.on_photo(sess, photo["id"])
+        elif self.settings.get("auto_photos", True):
             self.agent.explain_photo(photo["id"])
         return web.json_response({"photo": photo})
 
@@ -754,7 +1176,11 @@ class Server:
         pid = request.match_info["pid"]
         if not sess or sess.photo(pid) is None:
             return web.json_response({"error": "photo", "detail": "no such photo in this session"}, status=404)
-        if sess.photo(pid)["status"] not in ("reading", "explaining"):
+        if sess.photo(pid).get("prepared"):   # a demo photo: its prepared part stays, the live part is redone
+            if sess.photo(pid)["status"] not in ("reading", "explaining"):
+                sess.update_photo(pid, status="explaining", more="", more_questions=[], more_refs=[], more_error="")
+                self.agent.explain_photo(pid, more=True)
+        elif sess.photo(pid)["status"] not in ("reading", "explaining"):
             sess.update_photo(pid, explanation="", questions=[], clarify=[], refs=[], error="")
             self.agent.explain_photo(pid)
         return web.json_response({"photo": sess.photo(pid)}, status=202)
@@ -796,6 +1222,12 @@ class Server:
         card = sess.set_card_status(request.match_info["cid"], status) if sess else None
         if card is None:
             return web.json_response({"error": "card"}, status=404)
+        fix = card.get("fix") or {}
+        if status == "accepted" and card.get("kind") == "fix" and self.lexicon is not None and fix.get("to"):
+            # an accepted fix is a mishearing worth remembering: next time it's a sure match
+            await asyncio.get_running_loop().run_in_executor(
+                None, lambda: self.lexicon.add(fix["to"], [fix["from"]] if fix.get("from") else [], via="card"))
+            self.lexicon_n = len(self.lexicon)
         return web.json_response({"card": card})
 
     async def h_photo_file(self, request):
@@ -803,6 +1235,8 @@ class Server:
         if not SAFE.match(sid) or not SAFE.match(name):
             raise web.HTTPNotFound()
         f = config.MEETINGS_DIR / sid / "photos" / name
+        if not f.is_file():
+            f = DEMO_DIR / sid / "photos" / name
         if not f.is_file():
             raise web.HTTPNotFound()
         return web.FileResponse(f, headers={"Cache-Control": "max-age=86400"})
@@ -1179,6 +1613,41 @@ screen off: Settings → Apps → Meetings Live → Battery → Unrestricted.</d
             n = 0
         self.broadcast({"type": "state"})
         return web.json_response({"changed": n})
+
+    # ---------------------------------------------------------------- the stage demo
+    async def h_demo_start(self, request):
+        b = await self.body(request)
+        s = self.session
+        if s is not None and s.live and not s.demo:
+            if not b.get("force"):
+                return web.json_response({"error": "recording", "detail": "A session is recording. Stop it first."},
+                                         status=409)
+            await self.stop_session()
+        try:
+            sess = await self.demo.start()
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return web.json_response({"error": "pack", "detail": f"stage/pack.json: {str(exc)[:300]}"}, status=500)
+        return web.json_response({"session": sess.to_json(), "demo": self.demo.info()})
+
+    async def h_demo_reset(self, request):
+        s = self.session
+        if s is not None and s.live and not s.demo:
+            return web.json_response({"error": "recording", "detail": "A session is recording; the demo isn't running."},
+                                     status=409)
+        await self.demo.reset()
+        return web.json_response({"demo": self.demo.info()})
+
+    async def h_demo(self, request):
+        return web.json_response(self.demo.info())
+
+    async def h_stage_file(self, request):
+        """The demo's slides (stage/slide-*.html) and their pictures, so any screen can open them."""
+        name = request.match_info["file"]
+        f = STAGE_DIR / name
+        if not SAFE.match(name) or name.startswith(".") or f.suffix.lower() not in (
+                ".html", ".png", ".jpg", ".jpeg", ".svg", ".css", ".woff2") or not f.is_file():
+            raise web.HTTPNotFound()
+        return web.FileResponse(f, headers={"Cache-Control": "no-store"})
 
     async def h_ws(self, request):
         ws = web.WebSocketResponse(heartbeat=20)

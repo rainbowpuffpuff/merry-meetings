@@ -114,6 +114,8 @@ def main() -> int:
     if not pack.exists():
         print("  stage/pack.json is missing: no papers this time (rebuild once the pack exists)")
     wanted = (json.loads(pack.read_text()).get("papers") or []) if pack.exists() else []
+    wanted = [w if isinstance(w, str) else (w.get("doi") or w.get("title") or "") for w in wanted]   # {label,doi,title}
+    wanted = [w for w in wanted if w]
     token_file = OUT / "config" / "token"
     old_token = token_file.read_text() if token_file.exists() else ""
     if OUT.exists():
