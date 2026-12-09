@@ -1,0 +1,22 @@
+# Host networking: the app reaches the laptop relay over the host's Tailscale. Port 8790 stays closed to the
+# internet (the firewall opens only 22, 80, 443); Caddy serves HTTPS on 443 and proxies to 127.0.0.1:8790.
+services:
+  app:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    volumes: ["./data:/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,os; urllib.request.urlopen('http://127.0.0.1:8790/api/state?t='+open('/data/config/token').read().strip(), timeout=5)"]
+      interval: 30s
+      timeout: 8s
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    network_mode: host
+    environment: ["DOMAIN=${DOMAIN}"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data"]
+    depends_on: [app]
+volumes:
+  caddy_data:

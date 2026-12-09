@@ -1,0 +1,13 @@
+[Unit]
+Description=Meetings Live relay: the cloud demo server's tailnet route to the laptop model proxy
+After=network-online.target tailscaled.service
+
+[Service]
+EnvironmentFile=%h/.config/meetings-live/relay.env
+ExecStart=%h/Downloads/software_i_built/meetings-live/.venv/bin/python -m meetings_live.relay
+WorkingDirectory=%h/Downloads/software_i_built/meetings-live
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

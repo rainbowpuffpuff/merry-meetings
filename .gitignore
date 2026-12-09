@@ -4,3 +4,5 @@ notes/
 __pycache__/
 *.egg-info/
 android/build/
+deploy/data/
+.betterstack/

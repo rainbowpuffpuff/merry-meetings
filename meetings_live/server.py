@@ -9,6 +9,8 @@ import re
 import subprocess
 import threading
 import time
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +23,8 @@ from .audio import LaptopMic
 from .context import Retriever
 from .llm import LLM
 from .session import Session
-from .util import touch
+from .context import as_ref
+from .util import read_json, touch
 
 STATIC = Path(__file__).resolve().parent / "static"
 TAILNET4 = ipaddress.ip_network("<tailnet-ip>/10")
@@ -70,6 +73,14 @@ class Server:
         self._last_state = ""
         self._unload_at = 0.0
         self.tq: asyncio.Queue | None = None   # Czech lines waiting for English
+        self.prep = None                       # prep.Prep being prepared for the next session (files, note, brief)
+        self._brief_task: asyncio.Task | None = None
+        self.bank = None                       # speakers.VoiceBank (loaded with the first session)
+        self.tracker = None                    # speakers.SpeakerTracker of the current session
+        self.spk_pool = ThreadPoolExecutor(1, thread_name_prefix="speakers")   # one thread: lines stay in order
+        self.lexicon = None                    # lexicon.Lexicon: the dictionary of terms from the local context
+        self.fixer = None                      # lexicon.TermFixer: the smart pass over lines with suspect words
+        self.lexicon_n = 0                     # its size, for the state
 
     # ================================================================ state / broadcast
     def state(self) -> dict:
@@ -83,15 +94,22 @@ class Server:
                                  "transcribed": self.transcribes(name)}
         sources.setdefault("phone", {"live": False, "level": 0.0, "last_seen": 0.0, "transcribed": self.transcribes("phone")})
         asrs = [st["asr"] for st in self.streams.values() if st.get("asr")]
+        prep = self.current_prep()
         return {"server": {"version": __version__, "urls": self.urls},
-                "session": dict(s.to_json(), notes=s.notes, topic=self.agent.topic,
+                "session": dict(s.to_json(), notes=s.notes, topic=self.agent.topic, speakers=s.speakers,
                                 streams=sorted({g.get("source", "laptop") for g in s.segments})) if s else None,
+                "prep": prep.to_json() if prep else self.empty_prep(),
+                "voices": self.bank.people() if self.bank else [],
                 "sources": sources,
                 "asr": {"source": self.settings.get("asr_source", "both"), "ready": asr_mod._RECOGNIZER is not None,
                         "lag_s": round(max((a.lag_s for a in asrs), default=0.0), 1),
                         "error": next((a.error for a in asrs if a.error), "")},
                 "agent": {"backend": self.llm.name, "deep": self.llm.model("deep"), "fast": self.llm.model("fast"),
                           "profile": config.PROFILE_NAME, "reachable": self.llm.reachable, "busy": self.llm.busy,
+                          "setting": getattr(self.agent, "setting", "") or (s.kind if s else ""),
+                          "setting_source": getattr(self.agent, "setting_source", ""),
+                          "name_hints": getattr(self.agent, "name_hints", {}) or {},
+                          "dictionary": self.lexicon_n,
                           "auto_photos": bool(self.settings["auto_photos"]),
                           "auto_questions": bool(self.settings["auto_questions"]),
                           "context": self.retriever.ready, "note": self.agent.note,
@@ -155,11 +173,30 @@ class Server:
                 loop.run_in_executor(None, self._load_context)
             if self.settings.get("translate", True) and translate.LocalTranslator.available():
                 loop.run_in_executor(None, translate.local().load)
-            sess = Session.create(title, kind)
+            prep = self.prep
+            if prep is not None:
+                title = title or prep.title or ((prep.brief or {}).get("title") if prep.brief else None)
+                kind = kind if kind and kind != "auto" else (prep.kind or "auto")
+            sess = Session.create(title, kind or "auto")
             sess.listeners.append(self.broadcast)
             self.session, self._unload_at, self.streams = sess, 0.0, {}
             self.recent = [s for s in self.recent if s is not sess][-3:] + [sess]
             self.agent.attach(sess)
+            self.tracker = None
+            if self.settings.get("live_speakers", True):
+                try:
+                    self.tracker = await loop.run_in_executor(self.spk_pool, self._new_tracker, sess.id)
+                except Exception as exc:
+                    self.agent.note = f"speaker recognition off: {str(exc)[:120]}"
+            self.agent.spawn(self.ensure_lexicon(prep))
+            if prep is None:
+                self.retriever.files = None   # files of an earlier session
+            else:                  # the prepared brief and files belong to this session now
+                self.prep = None
+                sess.prep_obj = prep
+                await loop.run_in_executor(None, prep.save, sess.folder / "prep")
+                if prep.brief:
+                    self.attach_brief(sess, prep)
             self.mic = LaptopMic(self._on_laptop_pcm)
             if self.settings.get("laptop_mic", True):
                 self.asr_for("laptop")
@@ -174,6 +211,189 @@ class Server:
         except Exception as exc:
             self.retriever.error = str(exc)
 
+    async def ensure_lexicon(self, prep=None, rebuild: bool = False):
+        """The dictionary: terms from the papers, earlier meetings, the brief and the files, plus the user's own."""
+        try:
+            from .lexicon import Lexicon, TermFixer
+        except ImportError:
+            return None
+        loop = asyncio.get_running_loop()
+        if self.lexicon is None:
+            folder = config.LOG_DIR / "profiles" / (config.PROFILE_NAME or "default") / "lexicon"
+            self.lexicon = await loop.run_in_executor(None, Lexicon, folder)
+            self.fixer = TermFixer(self.llm, self.lexicon)
+            rebuild = True
+        if rebuild and await self.context_ready():
+            try:
+                await loop.run_in_executor(None, self.lexicon.build, self.retriever, prep)
+            except Exception as exc:
+                self.agent.note = f"dictionary: {str(exc)[:120]}"
+        self.lexicon_n = len(await loop.run_in_executor(None, self.lexicon.terms))
+        return self.lexicon
+
+    async def fix_terms(self, sess: Session, seg: dict) -> None:
+        """Words the recogniser probably got wrong, checked against the dictionary by the fast model."""
+        if self.fixer is None or not self.settings.get("term_fixes", True) or seg.get("hidden") or seg.get("bg"):
+            return
+        machine = next((m for m in reversed(sess.machine) if m.get("id") == seg["id"]), None)
+        i = sess.segments.index(seg) if seg in sess.segments else len(sess.segments)
+        context = [g for g in sess.segments[max(0, i - 6):i] if not g.get("hidden") and not g.get("bg")]
+        brief = sess.prep or {}
+        try:
+            fixes = await self.fixer.check(seg, machine, context, tuple(brief.get("terms") or ()) + tuple(brief.get("people") or ()))
+        except Exception as exc:
+            self.agent.note = f"term fixes: {str(exc)[:120]}"
+            return
+        cur = sess.segment(seg["id"])
+        if not fixes or cur is None:
+            return
+        sure = [f for f in fixes if float(f.get("conf", 0)) >= float(self.settings.get("term_fix_auto", 0.85))]
+        if sure:
+            sess.autofix_segment(seg["id"], sure)
+            self.queue_translation(sess, cur)
+        for f in fixes:
+            if f in sure or not f.get("from") or not f.get("to"):
+                continue
+            sess.add_card("fix", f"{f['from'].strip()} → {f['to'].strip()}", f.get("why", ""), t=seg["start"],
+                          segment_ids=[seg["id"]], fix={"from": f["from"].strip(), "to": f["to"].strip()}, tier="fast")
+
+    async def context_ready(self) -> bool:
+        if not self.retriever.ready:
+            await asyncio.get_running_loop().run_in_executor(None, self._load_context)
+        return self.retriever.ready
+
+    # ---------------------------------------------------------------- speakers
+    def _new_tracker(self, session_id: str):     # speaker thread
+        from . import speakers
+        if self.bank is None:
+            self.bank = speakers.VoiceBank(config.VOICEBANK_DIR)
+        return speakers.SpeakerTracker(self.bank, session_id)
+
+    async def _speaker_then_agent(self, sess: Session, seg: dict, samples) -> None:
+        tr = self.tracker
+        if tr is not None and samples is not None and sess is self.session:
+            try:
+                r = await asyncio.get_running_loop().run_in_executor(
+                    self.spk_pool, tr.assign, seg["id"], samples, seg["source"], seg["start"], seg["end"])
+                sess.set_segment_speaker(seg["id"], r.get("spk") or "", r.get("name") or "")
+                for sid, (spk, name) in (r.get("changed") or {}).items():   # earlier lines of a voice just recognised
+                    sess.set_segment_speaker(sid, spk or "", name or "")
+                sess.speakers = tr.clusters()
+                if r.get("background"):
+                    self.mark_bg(sess, [seg["id"]], True)
+            except Exception as exc:
+                self.agent.note = f"speaker recognition: {str(exc)[:120]}"
+        if not seg.get("hidden"):
+            self.agent.on_segment(seg)
+
+    async def relabel(self, sess: Session, labels: dict | None = None) -> int:
+        tr = self.tracker
+        if tr is None:
+            return 0
+        loop = asyncio.get_running_loop()
+        if labels is None:
+            labels = await loop.run_in_executor(self.spk_pool, tr.relabel_all)
+        n = 0
+        for sid, (spk, name) in labels.items():
+            seg = sess.segment(sid)
+            if seg is not None and (seg.get("spk") != spk or seg.get("speaker") != (name or "")):
+                sess.set_segment_speaker(sid, spk, name or "")
+                n += 1
+        sess.speakers = tr.clusters()
+        await loop.run_in_executor(self.spk_pool, self.save_speakers, sess)
+        self.broadcast({"type": "state"})
+        return n
+
+    def mark_bg(self, sess: Session, sids: list, bg: bool) -> None:
+        for sid in sids:
+            seg = sess.segment(sid)
+            if seg is not None and bool(seg.get("bg")) != bg:
+                seg["bg"] = bg
+                sess.changed()
+                sess.emit({"type": "segment", "segment": seg})
+
+    def save_speakers(self, sess: Session) -> None:
+        if self.tracker is not None and sess is self.session:
+            (sess.folder / "live").mkdir(exist_ok=True)
+            self.tracker.save(sess.folder / "live" / "speakers.json")
+
+    # ---------------------------------------------------------------- prep (files and a note before the meeting)
+    _EMPTY_PREP = None
+
+    def empty_prep(self) -> dict:
+        if Server._EMPTY_PREP is None:
+            from .prep import Prep
+            Server._EMPTY_PREP = Prep().to_json()
+        return Server._EMPTY_PREP
+
+    def current_prep(self):
+        s = self.session
+        if s is not None and s.live and getattr(s, "prep_obj", None) is not None:
+            return s.prep_obj
+        return self.prep
+
+    def editable_prep(self):
+        p = self.current_prep()
+        if p is None:
+            from .prep import Prep
+            p = self.prep = Prep()
+            if self.session is not None and self.session.live:   # files given during a session belong to it
+                self.session.prep_obj, self.prep = p, None
+        return p
+
+    def schedule_brief(self, prep, delay: float = 1.5) -> None:
+        if self._brief_task and not self._brief_task.done():
+            self._brief_task.cancel()
+        self._brief_task = self.agent.spawn(self._build_brief(prep, delay))
+
+    async def _build_brief(self, prep, delay: float) -> None:
+        from . import prep as prep_mod
+        await asyncio.sleep(delay)
+        try:
+            if not await self.context_ready():
+                raise RuntimeError("the local context isn't loaded")
+            await self.file_corpus(prep)
+            await prep_mod.build_brief(self.llm, self.retriever, prep,
+                                       notify=lambda p: self.broadcast({"type": "prep", "prep": p.to_json()}))
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            prep.status, prep.error = "error", str(exc)[:300]
+        self.broadcast({"type": "prep", "prep": prep.to_json()})
+        self.broadcast({"type": "state"})
+        if prep.brief and self.lexicon is not None:   # the brief's terms and the files join the dictionary
+            self.agent.spawn(self.ensure_lexicon(prep, rebuild=True))
+        sess = self.session
+        if prep.brief and sess is not None and sess.live and getattr(sess, "prep_obj", None) is prep:
+            await asyncio.get_running_loop().run_in_executor(None, prep.save, sess.folder / "prep")
+            self.attach_brief(sess, prep)
+
+    async def file_corpus(self, prep) -> None:
+        """Embed the prep's files (once per file) and let every search include them."""
+        if await self.context_ready():
+            self.retriever.files = await asyncio.get_running_loop().run_in_executor(None, prep.corpus, self.retriever)
+
+    async def read_image_file(self, prep, fid: str) -> None:
+        """An image given as a file (a board, a slide, a page): the vision model writes down what it shows."""
+        from .agent import SLIDE_READ
+        from .llm import image_part
+        data = prep.file_bytes(fid)
+        if not data or not await self.agent.ready():
+            return
+        try:
+            text = await self.llm.chat([{"role": "user", "content": [{"type": "text", "text": SLIDE_READ}, image_part(data)]}],
+                                       model="fast", effort="low", max_tokens=4000, think=800, timeout=300)
+            prep.set_text(fid, text.strip())
+        except Exception as exc:
+            prep.error = f"couldn't read the image: {str(exc)[:160]}"
+        self.broadcast({"type": "prep", "prep": prep.to_json()})
+        self.schedule_brief(prep, 0.3)
+
+    def attach_brief(self, sess: Session, prep) -> None:
+        sess.prep = prep.brief
+        sess.changed()
+        self.agent.set_prep(prep.brief)
+
     async def stop_session(self) -> Session | None:
         sess = self.session
         if not sess or not sess.live:
@@ -187,6 +407,8 @@ class Server:
                 await loop.run_in_executor(None, st["asr"].finish)
         sess.live = True
         sess.stop()
+        if self.tracker is not None:
+            await loop.run_in_executor(self.spk_pool, self.save_speakers, sess)
         self.broadcast({"type": "state"})
         self._unload_at = time.time() + 600
         self.agent.spawn(self._after(sess))
@@ -247,9 +469,21 @@ class Server:
         sess = self.session
         if not sess:
             return
+        samples = raw.pop("samples", None)   # the line's audio (float32, 16 kHz): for the speaker tracker
+        if samples is not None and len(samples):
+            db = float(20 * np.log10(float(np.sqrt(np.mean(np.square(samples, dtype=np.float64)))) + 1e-9))
+            ref = [g["db"] for g in sess.segments[-40:] if g.get("source") == name and g.get("db") is not None
+                   and not g.get("bg") and not g.get("faint")]
+            raw["db"] = round(db, 1)
+            raw["faint"] = len(ref) >= 5 and db < float(np.median(ref)) - 12
         seg = sess.add_segment(raw, name)
         if not seg.get("hidden"):
             self.queue_translation(sess, seg)
+        if not seg.get("hidden"):
+            self.agent.spawn(self.fix_terms(sess, seg))
+        if self.tracker is not None and not seg.get("hidden"):
+            self.agent.spawn(self._speaker_then_agent(sess, seg, samples))
+        elif not seg.get("hidden"):
             self.agent.on_segment(seg)
 
     def queue_translation(self, sess: Session, seg: dict) -> None:
@@ -320,9 +554,11 @@ class Server:
             ip = ipaddress.ip_address(peer.split("%")[0])
         except ValueError:
             ip = None
-        local = ip is not None and ip.is_loopback
+        local = ip is not None and ip.is_loopback and not config.PUBLIC
+        if config.PUBLIC and request.path in ("/", "/favicon.ico") and not request.query.get("t"):
+            return web.Response(text="Meetings Live: open the link with its ?t= token.", status=401)
         if not local:
-            if not self.lan and not (ip and (ip in TAILNET4 or ip in TAILNET6)):
+            if not self.lan and not config.PUBLIC and not (ip and (ip in TAILNET4 or ip in TAILNET6)):
                 return web.json_response({"error": "network", "detail": "only this laptop and the tailnet"}, status=403)
             tok = request.query.get("t") or request.headers.get("X-Token", "")
             if tok != self.token:
@@ -350,6 +586,21 @@ class Server:
         r.add_get("/pair", self.h_pair)
         r.add_get("/api/linked", self.h_linked)
         r.add_get("/api/phone-link", self.h_phone_link)
+        r.add_get("/api/agent-sessions/search", self.h_agent_sessions_search)
+        r.add_post("/api/agent-sessions/ask", self.h_agent_sessions_ask)
+        r.add_post("/api/agent-sessions/index", self.h_agent_sessions_index)
+        r.add_get("/api/sessions", self.h_sessions)
+        r.add_get("/api/sessions/{sid}", self.h_session_view)
+        r.add_get("/api/explore", self.h_explore)
+        r.add_post("/api/prep/context", self.h_prep_context)
+        r.add_get("/api/lexicon", self.h_lexicon)
+        r.add_post("/api/lexicon", self.h_lexicon_add)
+        r.add_delete("/api/lexicon/{term}", self.h_lexicon_delete)
+        r.add_post("/api/prep", self.h_prep)
+        r.add_post("/api/prep/file", self.h_prep_file)
+        r.add_delete("/api/prep/file/{fid}", self.h_prep_file_delete)
+        r.add_post("/api/speaker", self.h_speaker)
+        r.add_post("/api/speaker/forget", self.h_speaker_forget)
         r.add_get("/ws", self.h_ws)
 
     async def page(self, request: web.Request) -> web.Response:
@@ -372,7 +623,16 @@ class Server:
     async def h_start(self, request):
         b = await self.body(request)
         try:
-            sess = await self.start_session(b.get("title"), b.get("kind") or "lecture")
+            kind = str(b.get("kind") or "auto")
+            note = str(b.get("note") or "").strip()
+            if note and not (self.session and self.session.live):   # Start pressed before the note was posted
+                p = self.editable_prep()
+                if p.note != note:
+                    p.note = note
+                    self.schedule_brief(p, 0.1)
+            if kind == "lecture" and request.headers.get("User-Agent", "").startswith(("okhttp", "Dalvik", "Java")):
+                kind = "auto"   # older phone apps always said "lecture"
+            sess = await self.start_session(b.get("title"), kind)
         except Exception as exc:
             return web.json_response({"error": "start", "detail": str(exc)[:300]}, status=500)
         return web.json_response({"session": sess.to_json()})
@@ -508,7 +768,7 @@ class Server:
             if sess.photo(str(b["photo"])):
                 self.agent.explain_photo(str(b["photo"]))
         elif str(b.get("prompt", "")).strip():
-            self.agent.ask(str(b["prompt"]).strip())
+            self.agent.ask(str(b["prompt"]).strip(), deep=bool(b.get("deep")))
         else:
             self.agent.start_digest()
         return web.json_response({}, status=202)
@@ -516,10 +776,15 @@ class Server:
     async def h_edit(self, request):
         sess = self.session
         b = await self.body(request)
+        before = (sess.segment(request.match_info["sid"]) or {}).get("text", "") if sess else ""
         seg = sess.edit_segment(request.match_info["sid"], str(b.get("text", ""))) if sess else None
         if seg is None:
             return web.json_response({"error": "segment"}, status=404)
         self.queue_translation(sess, seg)
+        if self.lexicon is not None and before and before != seg["text"]:   # the user's corrections teach the dictionary
+            learned = await asyncio.get_running_loop().run_in_executor(None, self.lexicon.learn_from_edit, before, seg["text"])
+            if learned:
+                return web.json_response({"segment": seg, "learned": learned})
         return web.json_response({"segment": seg})
 
     async def h_card(self, request):
@@ -612,6 +877,308 @@ an unknown app (it is your own build): choose Install anyway.</div></div>
 screen off: Settings → Apps → Meetings Live → Battery → Unrestricted.</div></div>
 </body></html>"""
         return web.Response(text=html, content_type="text/html", headers={"Cache-Control": "no-store"})
+
+    # ---------------------------------------------------------------- earlier sessions, explore, add context
+    @staticmethod
+    def meeting_record(folder: Path) -> dict | None:
+        """An earlier meeting or session: its metadata, transcript lines, cards, photos and notes."""
+        meta = read_json(folder / "meeting.json", None)
+        if not isinstance(meta, dict):
+            return None
+        segs = read_json(folder / "live" / "segments.json", None)
+        lines = []
+        if isinstance(segs, list):
+            lines = [{"t": g["start"], "end": g["end"], "speaker": g.get("speaker") or "", "text": g["text"],
+                      "en": g.get("en") or ""} for g in segs if not g.get("hidden") and not g.get("bg")]
+        elif (folder / "transcript.srt").exists():
+            for block in re.split(r"\n\s*\n", (folder / "transcript.srt").read_text(errors="replace").strip()):
+                rows = block.strip().splitlines()
+                m = re.match(r"(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)", rows[1] if len(rows) > 1 else "")
+                if not m:
+                    continue
+                t0 = int(m[1]) * 3600 + int(m[2]) * 60 + int(m[3]) + int(m[4]) / 1000
+                t1 = int(m[5]) * 3600 + int(m[6]) * 60 + int(m[7]) + int(m[8]) / 1000
+                text = " ".join(rows[2:]).strip()
+                who, _, rest = text.partition(": ")
+                speaker, text = (who, rest) if rest and len(who) < 30 else ("", text)
+                lines.append({"t": t0, "end": t1, "speaker": speaker, "text": text, "en": ""})
+        summary = ""
+        for name in ("notes/summary.md", "summary.md"):
+            if (folder / name).exists():
+                summary = (folder / name).read_text(errors="replace")
+                break
+        return {"id": folder.name, "title": meta.get("title") or folder.name, "start": meta.get("start", ""),
+                "kind": meta.get("kind", ""), "source": meta.get("source", ""), "live": bool(meta.get("live")),
+                "minutes": round((lines[-1]["end"] if lines else 0) / 60, 1), "lines": lines, "summary": summary,
+                "cards": read_json(folder / "live" / "cards.json", []), "photos": read_json(folder / "live" / "photos.json", []),
+                "brief": (read_json(folder / "prep" / "prep.json", {}) or {}).get("brief")}
+
+    async def h_sessions(self, request):
+        def scan():
+            out = []
+            for d in sorted(config.MEETINGS_DIR.iterdir(), reverse=True) if config.MEETINGS_DIR.is_dir() else []:
+                if not d.is_dir() or not (d / "meeting.json").exists():
+                    continue
+                rec = self.meeting_record(d)
+                if rec is None or (not rec["lines"] and not (self.session and d.name == self.session.id)):
+                    continue
+                first = next((ln["en"] or ln["text"] for ln in rec["lines"] if len((ln["text"] or "").split()) > 5), "")
+                out.append({k: rec[k] for k in ("id", "title", "start", "kind", "source", "live", "minutes")}
+                           | {"summary": bool(rec["summary"]), "lines": len(rec["lines"]), "first": first[:160],
+                              "current": bool(self.session and d.name == self.session.id)})
+            return out
+        return web.json_response({"sessions": await asyncio.get_running_loop().run_in_executor(None, scan)})
+
+    async def h_session_view(self, request):
+        sid = request.match_info["sid"]
+        if not SAFE.match(sid) or not (config.MEETINGS_DIR / sid / "meeting.json").exists():
+            return web.json_response({"error": "session", "detail": "no such session"}, status=404)
+        rec = await asyncio.get_running_loop().run_in_executor(None, self.meeting_record, config.MEETINGS_DIR / sid)
+        return web.json_response({"session": rec})
+
+    _CLOUD = None
+
+    def cloud(self) -> list:
+        """The words that stand out in the local context (meetings and paper titles), for the explore view."""
+        if Server._CLOUD is not None or not self.retriever.ready:
+            return Server._CLOUD or []
+        from collections import Counter
+        from .context import tokens
+        texts = [re.sub(r"^task: ", "", d["text"]) for d in (self.retriever.meetings.docs if self.retriever.meetings else [])]
+        texts += list({d.get("title") or "" for d in (self.retriever.papers.docs if self.retriever.papers else [])})
+        generic = set("""supervisor postdoc collaborator presenter speaker chapter thesis paper papers model models
+            simulation simulations result results data work study studies method methods using based also time system
+            systems value values group meeting week month first second next would could should need want think start
+            question questions answer analysis approach show shows shown different number figure table section case cases
+            effect effects general known important small large high higher lower point points part since within
+            molecular dynamics window error compare action item response initio good bulk prior task tasks run runs script scripts send check plot plots share draft email
+            slide slides note notes update look make take need try give find keep done ready later today tomorrow
+            one two three four five six seven eight nine ten half unit file pair block count frame full short bar
+            machine roughly whole back read project bound axis last every whether thank something around exactly
+            plus pipeline training hour already come least mostly real problem long version review space report shared
+            image label setup versus target test near ones gives sense""".split())
+        def norm(w):   # plural -> singular, so "membranes" and "membrane" count once
+            if len(w) > 4 and w.endswith("ies"):
+                return w[:-3] + "y"
+            return w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith(("ss", "us", "is", "cs", "ous")) else w
+        df, tf = Counter(), Counter()
+        for t in texts:
+            toks = [norm(w) for w in tokens(t) if len(w) > 3 and not w.isdigit() and "'" not in w]
+            grams = [w for w in toks if w not in generic]
+            grams += [f"{x} {y}" for x, y in zip(toks, toks[1:]) if x != y and x not in generic and y not in generic]
+            tf.update(grams)
+            df.update(set(grams))
+        n = max(1, len(texts))
+        def phrase(g):   # a real phrase, not two words that happen to meet: it carries a good part of its words
+            x, y = g.split()
+            return tf[g] >= 0.2 * min(tf[x] or 1, tf[y] or 1)
+        # domain words only: a term must also occur in the papers, but not in most of them ("exactly", "around")
+        pdf = Counter()
+        chunks = [d["text"] for d in (self.retriever.papers.docs if self.retriever.papers else [])]
+        for t in chunks:
+            toks = [norm(w) for w in tokens(t) if len(w) > 3 and "'" not in w]
+            pdf.update(set(toks) | {f"{x} {y}" for x, y in zip(toks, toks[1:])})
+        cap = max(20, 0.12 * len(chunks))
+        npc = max(1, len(chunks))
+        def domain(g):   # research vocabulary: about as common in the papers as in the talk (fillers aren't)
+            if " " in g:
+                return pdf[g] >= 1
+            return 3 <= pdf[g] <= cap and (pdf[g] / npc) / (df[g] / n) >= 1.0
+        score = {g: c * np.log(1 + n / df[g]) * (1.8 if " " in g else 1.0) for g, c in tf.items()
+                 if df[g] >= 2 and (" " not in g or phrase(g)) and (not chunks or domain(g))}
+        for g in [g for g in score if " " in g]:   # a word that mostly appears inside a phrase: keep the phrase
+            for w in g.split():
+                if w in score and tf[w] < 1.6 * tf[g]:
+                    score[w] = 0.0
+        top = sorted(((v, g) for g, v in score.items() if v > 0), reverse=True)[:48]
+        hi = top[0][0] if top else 1.0
+        Server._CLOUD = [{"term": g, "weight": round(float(w / hi), 3)} for w, g in top]
+        return Server._CLOUD
+
+    async def h_explore(self, request):
+        q = request.query.get("q", "").strip()
+        if not await self.context_ready():
+            return web.json_response({"error": "context", "detail": self.retriever.error or "context not loaded"}, status=503)
+        r = self.retriever
+        counts = {"papers": len(r.papers.docs) if r.papers else 0, "meetings": len(r.meetings.docs) if r.meetings else 0,
+                  "files": len(r.files.docs) if r.files else 0}
+        if not q:
+            cloud = await asyncio.get_running_loop().run_in_executor(None, self.cloud)
+            return web.json_response({"cloud": cloud, "counts": counts, "items": []})
+        docs = await asyncio.get_running_loop().run_in_executor(None, lambda: r.search(q, 8, 6, None, 4))
+        items = [dict(as_ref(d, 400), title=d.get("title", ""), score=d.get("score")) for d in docs]
+        return web.json_response({"items": items, "counts": counts})
+
+    async def h_prep_context(self, request):
+        """Add an earlier meeting or a found passage to what the agent knows for this (or the next) session."""
+        b = await self.body(request)
+        prep = self.editable_prep()
+        if b.get("meeting"):
+            mid = str(b["meeting"])
+            if not SAFE.match(mid) or not (config.MEETINGS_DIR / mid / "meeting.json").exists():
+                return web.json_response({"error": "meeting", "detail": "no such meeting"}, status=404)
+            rec = await asyncio.get_running_loop().run_in_executor(None, self.meeting_record, config.MEETINGS_DIR / mid)
+            body = f"# {rec['title']} ({rec['start'][:10]})\n\n"
+            if rec["summary"]:
+                body += rec["summary"].strip() + "\n\n## Transcript\n\n"
+            body += "\n".join(f"[{clock_s(ln['t'])}] {ln['speaker'] + ': ' if ln['speaker'] else ''}{ln['en'] or ln['text']}"
+                              for ln in rec["lines"])
+            name = f"Meeting {rec['start'][:10]} {re.sub(r'[^A-Za-z0-9 ,.-]+', ' ', rec['title'])[:60].strip()}.md"
+        elif isinstance(b.get("ref"), dict):
+            ref = b["ref"]
+            label = str(ref.get("label", "reference"))[:80]
+            body = f"# {label}\n{ref.get('title') or ''}\n{('doi: ' + ref['doi']) if ref.get('doi') else ''}\n\n{ref.get('text', '')}"
+            name = f"Ref {re.sub(r'[^A-Za-z0-9 ,.-]+', ' ', label)[:60].strip()}.md"
+        else:
+            return web.json_response({"error": "args", "detail": "give meeting or ref"}, status=400)
+        f = await asyncio.get_running_loop().run_in_executor(None, prep.add_file, body.encode(), name)
+        self.agent.spawn(self.file_corpus(prep))
+        self.schedule_brief(prep)
+        self.broadcast({"type": "prep", "prep": prep.to_json()})
+        return web.json_response({"file": f, "prep": prep.to_json()})
+
+    # ---------------------------------------------------------------- the user's coding-agent sessions (sessions.py)
+    def _agent_index(self):
+        from . import sessions as agent_sessions
+        return agent_sessions.get_index(None, model=self.retriever.model if self.retriever.ready else None)
+
+    async def h_agent_sessions_search(self, request):
+        from . import sessions as agent_sessions
+        q = request.query.get("q", "").strip()
+        try:
+            k = max(1, min(20, int(request.query.get("k", "5"))))
+        except ValueError:
+            k = 5
+        if not q:
+            return web.json_response({"hits": []})
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(None, self._agent_index)
+        hits = await loop.run_in_executor(None, agent_sessions.search, q, k)
+        return web.json_response({"hits": hits})
+
+    async def h_agent_sessions_ask(self, request):
+        from . import sessions as agent_sessions
+        b = await self.body(request)
+        sid, question = str(b.get("id", "")).strip(), str(b.get("question", "")).strip()
+        mode = b.get("mode") if b.get("mode") in ("auto", "read", "resume") else "auto"
+        if not sid or not question:
+            return web.json_response({"error": "args", "detail": "id and question are required"}, status=400)
+        await asyncio.get_running_loop().run_in_executor(None, self._agent_index)
+        return web.json_response(await agent_sessions.ask(sid, question, mode=mode, llm=self.llm))
+
+    async def h_agent_sessions_index(self, request):
+        from . import sessions as agent_sessions
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(None, self._agent_index)
+        return web.json_response(await loop.run_in_executor(None, agent_sessions.build))
+
+    # ---------------------------------------------------------------- the dictionary
+    async def h_lexicon(self, request):
+        lex = await self.ensure_lexicon(self.current_prep())
+        if lex is None:
+            return web.json_response({"error": "lexicon", "detail": "the dictionary module isn't available"}, status=503)
+        terms = await asyncio.get_running_loop().run_in_executor(None, lex.terms)
+        self.lexicon_n = len(terms)
+        custom = [t for t in terms if t.get("source") == "custom"]
+        auto = [t for t in terms if t.get("source") != "custom"]
+        return web.json_response({"custom": custom, "auto": len(auto), "sample": auto[:60]})
+
+    async def h_lexicon_add(self, request):
+        b = await self.body(request)
+        term = re.sub(r"\s+", " ", str(b.get("term", ""))).strip()[:80]
+        heard = [str(h).strip()[:80] for h in (b.get("heard") or []) if str(h).strip()][:8]
+        lex = await self.ensure_lexicon(self.current_prep())
+        if lex is None or not term:
+            return web.json_response({"error": "args", "detail": "term is required"}, status=400)
+        await asyncio.get_running_loop().run_in_executor(None, lambda: lex.add(term, heard))
+        return await self.h_lexicon(request)
+
+    async def h_lexicon_delete(self, request):
+        lex = await self.ensure_lexicon(self.current_prep())
+        if lex is None:
+            return web.json_response({"error": "lexicon"}, status=503)
+        await asyncio.get_running_loop().run_in_executor(None, lex.remove, urllib.parse.unquote(request.match_info["term"]))
+        return await self.h_lexicon(request)
+
+    async def h_prep(self, request):
+        b = await self.body(request)
+        prep = self.editable_prep()
+        before = (prep.note, prep.kind)
+        prep.update(**{k: str(b[k] or "") for k in ("note", "kind", "title") if k in b})
+        changed = (prep.note, prep.kind) != before
+        if changed or b.get("rebuild") or (prep.brief is None and (prep.note or prep.files) and prep.status != "thinking"):
+            self.schedule_brief(prep, 0.3)
+        self.broadcast({"type": "prep", "prep": prep.to_json()})
+        return web.json_response({"prep": prep.to_json()})
+
+    async def h_prep_file(self, request):
+        data = await request.read()
+        name = urllib.parse.unquote(request.headers.get("X-Filename", "") or "file.txt")
+        name = Path(name).name[:120] or "file.txt"
+        if not data:
+            return web.json_response({"error": "empty", "detail": "send the file's bytes as the body"}, status=400)
+        prep = self.editable_prep()
+        prep.status = "reading"
+        self.broadcast({"type": "prep", "prep": prep.to_json()})
+        try:
+            f = await asyncio.get_running_loop().run_in_executor(None, prep.add_file, data, name)
+        except Exception as exc:
+            prep.status = "error"
+            prep.error = f"{name}: {str(exc)[:200]}"
+            self.broadcast({"type": "prep", "prep": prep.to_json()})
+            return web.json_response({"error": "file", "detail": prep.error}, status=400)
+        if f.get("kind") == "image":
+            self.agent.spawn(self.read_image_file(prep, f["id"]))
+        else:
+            self.agent.spawn(self.file_corpus(prep))   # embedding a paper takes ~10 s: start while the note is typed
+            self.schedule_brief(prep)
+        return web.json_response({"file": f, "prep": prep.to_json()})
+
+    async def h_prep_file_delete(self, request):
+        prep = self.current_prep()
+        if prep is None:
+            return web.json_response({"error": "prep"}, status=404)
+        prep.remove_file(request.match_info["fid"])
+        self.schedule_brief(prep)
+        return web.json_response({"prep": prep.to_json()})
+
+    async def h_speaker(self, request):
+        b = await self.body(request)
+        sess, tr = self.session, self.tracker
+        spk, name = str(b.get("spk", "")).strip(), re.sub(r"\s+", " ", str(b.get("name", ""))).strip()[:60]
+        if sess is None or tr is None:
+            return web.json_response({"error": "speakers", "detail": "speaker recognition isn't running"}, status=409)
+        if spk and "background" in b:   # other people talking nearby: their lines stay out of the agent's view
+            bg = bool(b["background"])
+            ids = await asyncio.get_running_loop().run_in_executor(self.spk_pool, tr.set_background, spk, bg)
+            sess.speakers = tr.clusters()
+            self.mark_bg(sess, list(ids or []) or [g["id"] for g in sess.segments if g.get("spk") == spk], bg)
+            await asyncio.get_running_loop().run_in_executor(self.spk_pool, self.save_speakers, sess)
+            self.broadcast({"type": "state"})
+            return web.json_response({"changed": 0, "speakers": sess.speakers})
+        if not spk or not name:
+            return web.json_response({"error": "args", "detail": "spk and name are required"}, status=400)
+        try:
+            await asyncio.get_running_loop().run_in_executor(self.spk_pool, tr.name, spk, name)
+        except (KeyError, ValueError) as exc:
+            return web.json_response({"error": "speaker", "detail": str(exc)[:200]}, status=400)
+        n = await self.relabel(sess)
+        return web.json_response({"changed": n, "speakers": sess.speakers})
+
+    async def h_speaker_forget(self, request):
+        b = await self.body(request)
+        name = str(b.get("name", "")).strip()
+        if self.bank is None or not name:
+            return web.json_response({"error": "args"}, status=400)
+        loop = asyncio.get_running_loop()
+        if self.tracker is not None and self.session is not None:
+            labels = await loop.run_in_executor(self.spk_pool, self.tracker.forget, name)
+            n = await self.relabel(self.session, labels)
+        else:
+            await loop.run_in_executor(self.spk_pool, self.bank.remove, name)
+            n = 0
+        self.broadcast({"type": "state"})
+        return web.json_response({"changed": n})
 
     async def h_ws(self, request):
         ws = web.WebSocketResponse(heartbeat=20)

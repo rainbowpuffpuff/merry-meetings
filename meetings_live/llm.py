@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import os
 import re
 import time
 
@@ -68,7 +69,7 @@ class LLM:
     async def _ping(self, p: dict) -> bool:
         try:
             s = await self.http()
-            async with s.get(f"{p['url']}/models", timeout=aiohttp.ClientTimeout(total=6)) as r:
+            async with s.get(f"{p['url']}/models", headers=provider_headers(p), timeout=aiohttp.ClientTimeout(total=6)) as r:
                 return r.status == 200
         except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
             return False
@@ -107,7 +108,7 @@ class LLM:
                 self.busy += 1
                 try:
                     s = await self.http()
-                    async with s.post(f"{p['url']}/chat/completions", json=body,
+                    async with s.post(f"{p['url']}/chat/completions", json=body, headers=provider_headers(p),
                                       timeout=aiohttp.ClientTimeout(total=timeout)) as r:
                         text = await r.text()
                         if r.status != 200:
@@ -153,7 +154,8 @@ class LLM:
                 try:
                     s = await self.http()
                     deadline = time.time() + (first_timeout or 0)
-                    req = s.post(f"{p['url']}/chat/completions", json=body, timeout=aiohttp.ClientTimeout(total=timeout))
+                    req = s.post(f"{p['url']}/chat/completions", json=body, headers=provider_headers(p),
+                                 timeout=aiohttp.ClientTimeout(total=timeout))
                     if first_timeout:
                         try:
                             resp = await asyncio.wait_for(req, first_timeout)
@@ -229,6 +231,16 @@ class LLM:
                 raise LLMError(f"{p['name']} {name}: empty answer (finish_reason {finish})")
             return
         raise LLMError("no model service answers")
+
+
+def provider_headers(p: dict) -> dict:
+    """Extra request headers of a provider; "headers_env" names environment variables that hold secret values
+    (e.g. {"X-Relay-Token": "MEETINGS_LIVE_RELAY_TOKEN"} for the cloud demo's relay), so profiles hold no secrets."""
+    out = dict(p.get("headers") or {})
+    for k, env in (p.get("headers_env") or {}).items():
+        if os.environ.get(env):
+            out[k] = os.environ[env]
+    return out
 
 
 def image_part(jpeg: bytes) -> dict:

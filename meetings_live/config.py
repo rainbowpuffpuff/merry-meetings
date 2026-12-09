@@ -42,6 +42,8 @@ def _path(env: str, key: str, default) -> Path:
 MEETINGS_DIR = _path("MEETINGS_DIR", "meetings_dir", HOME / "Downloads" / "work" / "meetings")
 
 PORT = int(os.environ.get("MEETINGS_LIVE_PORT") or 8790)
+# On a public server (behind a reverse proxy) every request needs the token, even from localhost: the proxy is local.
+PUBLIC = os.environ.get("MEETINGS_LIVE_PUBLIC", "") not in ("", "0", "false")
 RATE = 16000
 
 # speech
@@ -89,7 +91,15 @@ DEFAULTS = {
     "laptop_mic": True,         # record the laptop's microphone
     "partials": True,           # show speech in progress
     "postprocess": True,        # speaker pass after stop
-    "question_every_s": 60,     # about this much new speech between two rounds of questions
+    "fast_questions": True,     # a quick question (GLM 5.3 Flash, ~2-3 s) after about fast_every_s of new speech
+    "fast_every_s": 18,
+    "deep_every_s": 90,         # the deeper round (notes, topic, fixes, better questions) after this much speech
+    "fast_think": 300,          # thinking budget of the quick calls (tokens); at effort low it is barely used
+    "auto_replies": True,       # someone asks you: a suggested answer within ~2 s
+    "refine_replies": True,     # then a slower check (~10 s) that may rewrite it
+    "instant_min": 0.76,        # prepared questions: cosine of the newest line to the question's cue
+    "instant_margin": 0.10,
+    "my_name": "",              # your name as speakers are tagged ("Me" works too), so replies go to others' questions
     "digest_model": "deep",     # questions each round: "deep" or "fast" model
     "digest_effort": "low",     # how long it thinks: low (GLM 5.3 on MetaCentrum: ~16 s a round), medium (~2-3 min)
     "photo_effort": "low",      # same for explaining a slide photo
@@ -98,7 +108,8 @@ DEFAULTS = {
     "translator": "auto",       # auto = the fast model when a service answers, else the local model; or "local" / "glm"
     "voicebank": True,          # name speakers from the voice bank after the meeting
     "live_speakers": True,      # tell speakers apart live and name the ones the user tagged before
-    "session_roots": [],        # coding-agent sessions (sessions.py) only from these folders; empty = all
+    "term_fixes": True,         # check suspect words against the dictionary with the fast model
+    "term_fix_auto": 0.85,      # apply a fix at once at this confidence; below it, a card to accept
 }
 
 
