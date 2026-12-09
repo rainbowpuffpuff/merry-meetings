@@ -13,6 +13,11 @@ from .translate import detect_lang
 from .util import GrowingWav, clock, read_json, touch, write_json
 
 
+KINDS = ("auto", "talk", "meeting", "explain", "chat", "lecture")
+KIND_NAMES = {"auto": "Session", "talk": "Talk", "meeting": "Meeting", "explain": "Explanation", "chat": "Conversation",
+              "lecture": "Lecture"}
+
+
 class Session:
     def __init__(self, folder: Path, title: str, kind: str, started_at: float):
         self.folder, self.id = folder, folder.name
@@ -27,10 +32,12 @@ class Session:
         self.dirty = False
         self.wavs: dict = {"laptop": GrowingWav(folder / "laptop.wav")}   # one WAV per audio stream
         self.notes = ""            # the agent's running notes
+        self.speakers: dict = {}   # cluster id -> {"name", "known", "score", "n"} (speakers.SpeakerTracker fills it)
+        self.prep: dict | None = None   # the brief prepared before the session (prep.py), if any
 
     # ---------------------------------------------------------------- create / meta
     @classmethod
-    def create(cls, title: str | None = None, kind: str = "lecture") -> "Session":
+    def create(cls, title: str | None = None, kind: str = "auto") -> "Session":
         now = datetime.now()
         base = now.strftime("%Y-%m-%d-%H%M")
         folder, n = config.MEETINGS_DIR / base, 2
@@ -38,8 +45,8 @@ class Session:
             folder, n = config.MEETINGS_DIR / f"{base}-{n}", n + 1
         (folder / "live").mkdir(parents=True)
         (folder / "photos").mkdir()
-        kind = kind if kind in ("lecture", "talk", "meeting") else "lecture"
-        title = (title or "").strip() or f"{kind.capitalize()}, {now.day} {now:%b} {now:%H:%M}"
+        kind = kind if kind in KINDS else "auto"
+        title = (title or "").strip() or f"{KIND_NAMES[kind]}, {now.day} {now:%b} {now:%H:%M}"
         s = cls(folder, title, kind, time.time())
         s.write_meta()
         s.dirty = True
@@ -115,7 +122,9 @@ class Session:
         lp = raw.get("logp") or []
         seg = {"id": sid, "start": raw["start"], "end": raw["end"], "text": raw["text"], "orig": raw["text"],
                "edited": False, "source": source, "lang": detect_lang(raw["text"]), "en": "", "en_by": "",
-               "conf": round(sum(lp) / len(lp), 3) if lp else None, "hidden": False, "dup_of": None}
+               "conf": round(sum(lp) / len(lp), 3) if lp else None, "hidden": False, "dup_of": None,
+               "spk": raw.get("spk") or "", "speaker": raw.get("speaker") or "",
+               "db": raw.get("db"), "faint": bool(raw.get("faint")), "bg": False}
         self.segments.append(seg)
         loser = self.dedupe(seg)
         self.changed()
@@ -161,6 +170,28 @@ class Session:
         self.emit({"type": "segment", "segment": seg})
         return seg
 
+    def autofix_segment(self, sid: str, fixes: list) -> dict | None:
+        """Apply dictionary fixes (TermFixer) to a line: [{"from", "to"}]. The line keeps "orig" (what was heard) and
+        "autofix" (what was changed); it is not marked as edited by the user."""
+        seg = self.segment(sid)
+        if seg is None:
+            return None
+        text, done = seg["text"], []
+        for f in fixes:
+            new = replace_phrase(text, f["from"], f["to"])
+            if new != text:
+                text = new
+                done.append({"from": f["from"], "to": f["to"]})
+        if not done:
+            return seg
+        edited = seg.get("edited", False)
+        self.edit_segment(sid, text)
+        seg["edited"] = edited                     # a user edit stays one; a machine fix is shown as autofix
+        seg["autofix"] = (seg.get("autofix") or []) + done
+        self.changed()
+        self.emit({"type": "segment", "segment": seg})
+        return seg
+
     def set_translation(self, sid: str, en: str, engine: str) -> None:
         seg = self.segment(sid)
         if seg is None or not en.strip():
@@ -172,7 +203,8 @@ class Session:
     def window(self, end_t: float | None = None, seconds: float = 240, max_words: int = 1600) -> list:
         """The segments of the last `seconds` before end_t, trimmed to about max_words from the end."""
         end_t = self.segments[-1]["end"] if end_t is None and self.segments else (end_t or 0.0)
-        segs = [s for s in self.segments if end_t - seconds <= s["end"] <= end_t + 1 and not s.get("hidden")]
+        segs = [s for s in self.segments if end_t - seconds <= s["end"] <= end_t + 1 and not s.get("hidden")
+                and not s.get("bg")]
         out, words = [], 0
         for s in reversed(segs):
             words += len(s["text"].split())
@@ -222,15 +254,35 @@ class Session:
 
     # ---------------------------------------------------------------- cards
     def add_card(self, kind: str, title: str, detail: str = "", t: float | None = None, refs: list | None = None,
-                 segment_ids: list | None = None, fix: dict | None = None, photo_id: str | None = None) -> dict:
+                 segment_ids: list | None = None, fix: dict | None = None, photo_id: str | None = None,
+                 **extra) -> dict:
         card = {"id": f"c{len(self.cards) + 1:04d}", "kind": kind,
                 "t": round(t if t is not None else self.elapsed, 1), "title": title.strip(), "detail": detail.strip(),
                 "refs": refs or [], "segment_ids": segment_ids or [], "fix": fix, "photo_id": photo_id,
-                "status": "new", "created_at": time.time()}
+                "status": "new", "created_at": time.time(), **extra}
         self.cards.append(card)
         self.changed()
         self.emit({"type": "card", "card": card})
         return card
+
+    def update_card(self, cid: str, **fields) -> dict | None:
+        """Change a card in place (e.g. an answer that is still streaming) and send it again."""
+        c = self.card(cid)
+        if c is None:
+            return None
+        c.update(fields)
+        self.changed()
+        self.emit({"type": "card", "card": c})
+        return c
+
+    def set_segment_speaker(self, sid: str, spk: str, name: str) -> dict | None:
+        seg = self.segment(sid)
+        if seg is None or (seg.get("spk") == spk and seg.get("speaker") == name):
+            return seg
+        seg["spk"], seg["speaker"] = spk, name
+        self.changed()
+        self.emit({"type": "segment", "segment": seg})
+        return seg
 
     def card(self, cid: str) -> dict | None:
         return next((c for c in self.cards if c["id"] == cid), None)

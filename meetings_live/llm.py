@@ -20,6 +20,25 @@ class LLMError(Exception):
     pass
 
 
+_MOJIBAKE = re.compile("[\xc2-\xf4][\x80-\xbf]+")
+_PARTIAL = re.compile("[\xc2-\xf4][\x80-\xbf]{0,2}$")
+
+
+def fix_mojibake(text: str) -> str:
+    """Repairs UTF-8 bytes that arrived as Latin-1 characters ("â\x80\x94" for an em dash): the service's streaming
+    detokenizer does that now and then (seen once in ~15 scenario runs)."""
+    def one(m):
+        try:
+            return m.group(0).encode("latin-1").decode("utf-8")
+        except UnicodeError:
+            return m.group(0)
+    return _MOJIBAKE.sub(one, text) if text else text
+
+
+class _Stalled(Exception):
+    """Nothing at all (no reasoning, no content) arrived within the first-chunk timeout."""
+
+
 class LLM:
     def __init__(self, providers: list | None = None):
         self.providers = providers or config.PROVIDERS
@@ -103,36 +122,59 @@ class LLM:
                     self.busy -= 1
             self.reachable = True
             choice = data["choices"][0]
-            content = (choice["message"].get("content") or "").strip()
+            content = fix_mojibake((choice["message"].get("content") or "").strip())
             if not content:
                 raise LLMError(f"{p['name']} {name}: empty answer (finish_reason {choice.get('finish_reason')})")
             return content
         raise LLMError("no model service answers")
 
     async def stream(self, messages: list, model: str = "fast", effort: str = "low", max_tokens: int = 1500,
-                     think: int = 300, timeout: float = 120, stats: dict | None = None):
+                     think: int = 300, timeout: float = 120, stats: dict | None = None,
+                     first_timeout: float | None = None):
         """An async generator of the answer's content deltas (reasoning deltas are skipped), with the same service
         choice as chat(). It moves to the next service only when the first one fails before writing anything.
-        stats (optional) gets "service", "model", "first" (s to the first content delta), "total" (s) and
-        "reasoning_chars"."""
+        first_timeout: when no chunk at all (reasoning or content) arrives within that many seconds, the request is
+        dropped and sent once more (the scenario runs saw single requests wait 23-37 s for a first token while others
+        took 1-2 s). stats (optional) gets "service", "model", "first" (s to the first content delta, from the first
+        attempt), "total" (s), "reasoning_chars" and "retried"."""
+        t_start = time.time()
         for attempt in range(2):
             if self.active is None and not await self.check(force=True):
                 raise LLMError("no model service answers (" + ", ".join(p["name"] for p in self.providers) + ")")
             p = self.active
             name = p.get(model, model)
             body = dict(self._body(name, messages, effort, max_tokens, think), stream=True)
-            got, t0, finish = False, time.time(), None
+            got, alive, t0, finish, held = False, False, t_start, None, ""
             if stats is not None:
-                stats.update(service=p["name"], model=name, first=None, total=None, reasoning_chars=0)
+                stats.update(service=p["name"], model=name, first=None, total=None, reasoning_chars=0,
+                             retried=stats.get("retried", False))
             async with self._sems[p["name"]]:
                 self.busy += 1
                 try:
                     s = await self.http()
-                    async with s.post(f"{p['url']}/chat/completions", json=body,
-                                      timeout=aiohttp.ClientTimeout(total=timeout)) as r:
+                    deadline = time.time() + (first_timeout or 0)
+                    req = s.post(f"{p['url']}/chat/completions", json=body, timeout=aiohttp.ClientTimeout(total=timeout))
+                    if first_timeout:
+                        try:
+                            resp = await asyncio.wait_for(req, first_timeout)
+                        except asyncio.TimeoutError:
+                            raise _Stalled() from None
+                    else:
+                        resp = await req
+                    async with resp as r:
                         if r.status != 200:
                             raise LLMError(f"{p['name']} {name}: HTTP {r.status} {(await r.text())[:300]}")
-                        async for raw in r.content:
+                        while True:
+                            if alive or not first_timeout:
+                                raw = await r.content.readline()
+                            else:   # until something arrives, the deadline counts from the request
+                                try:
+                                    raw = await asyncio.wait_for(r.content.readline(),
+                                                                 max(0.01, deadline - time.time()))
+                                except asyncio.TimeoutError:
+                                    raise _Stalled() from None
+                            if not raw:
+                                break
                             line = raw.decode("utf-8", "replace").strip()
                             if not line.startswith("data:"):
                                 continue
@@ -148,15 +190,28 @@ class LLM:
                             for ch in d.get("choices") or []:
                                 finish = ch.get("finish_reason") or finish
                                 delta = ch.get("delta") or {}
+                                alive = alive or bool(delta.get("reasoning_content") or delta.get("reasoning")
+                                                      or delta.get("content"))
                                 if stats is not None:
                                     stats["reasoning_chars"] += len(delta.get("reasoning_content") or
                                                                     delta.get("reasoning") or "")
                                 text = delta.get("content")
                                 if text:
+                                    text = held + text   # a broken character may be split over two deltas
+                                    m = _PARTIAL.search(text)
+                                    held = m.group(0) if m else ""
+                                    text = fix_mojibake(text[:len(text) - len(held)])
+                                if text:
                                     if not got and stats is not None:
                                         stats["first"] = round(time.time() - t0, 2)
                                     got = True
                                     yield text
+                except _Stalled:
+                    if attempt == 0:
+                        if stats is not None:
+                            stats["retried"] = True
+                        continue
+                    raise LLMError(f"{p['name']} {name}: no answer within {first_timeout} s, twice") from None
                 except (aiohttp.ClientError, asyncio.TimeoutError, OSError) as exc:
                     self.active, self.reachable = None, False
                     if attempt == 0 and not got and not isinstance(exc, asyncio.TimeoutError):
@@ -167,6 +222,9 @@ class LLM:
                     if stats is not None:
                         stats["total"] = round(time.time() - t0, 2)
             self.reachable = True
+            if held:
+                got = True
+                yield fix_mojibake(held)
             if not got:
                 raise LLMError(f"{p['name']} {name}: empty answer (finish_reason {finish})")
             return
