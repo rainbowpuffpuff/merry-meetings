@@ -68,6 +68,12 @@ MEETINGS_CONTEXT_DIR = _path("MEETINGS_LIVE_MEETINGS_CONTEXT", "meetings_context
 MACRAE_INDEX = _path("MEETINGS_LIVE_PAPERS_INDEX", "papers_index",
                      HOME / "Downloads" / "software_i_built" / "local-macrae" / "index")
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+
+# voices of people the user has named (speakers.VoiceBank: voices.json + voices.npz, the Meetings app's format)
+VOICEBANK_DIR = _path("MEETINGS_LIVE_VOICEBANK", "voicebank_dir",
+                      LOG_DIR / "profiles" / (PROFILE_NAME or "default") / "voices")
+SPEAKER_MODEL = _path("MEETINGS_LIVE_SPEAKER_MODEL", "speaker_model",
+                      HOME / ".cache" / "call-copilot" / "3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx")
 EMBED_CACHE = HOME / ".local" / "share" / "meetings" / "models"
 
 # the speaker pass after a session (the same scripts the meetings were processed with)
@@ -91,6 +97,7 @@ DEFAULTS = {
     "translate": True,          # translate Czech lines to English
     "translator": "auto",       # auto = the fast model when a service answers, else the local model; or "local" / "glm"
     "voicebank": True,          # name speakers from the voice bank after the meeting
+    "live_speakers": True,      # tell speakers apart live and name the ones the user tagged before
 }
 
 

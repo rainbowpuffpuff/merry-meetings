@@ -88,6 +88,7 @@ class Retriever:
         self.model = None
         self.papers: Corpus | None = None
         self.meetings: Corpus | None = None
+        self.files: Corpus | None = None     # the files given for this session (prep.py), searched first
         self.ready = False
         self.error = ""
 
@@ -149,11 +150,18 @@ class Retriever:
         v = np.asarray(next(iter(self.model.embed([text[:2000]]))), dtype=np.float32)
         return v / (np.linalg.norm(v) or 1.0)
 
-    def search(self, query: str, k_papers: int = 5, k_meetings: int = 4, exclude_meeting: str | None = None) -> list:
+    def embed_many(self, texts: list) -> np.ndarray:
+        v = np.asarray(list(self.model.embed([t[:2000] for t in texts])), dtype=np.float32)
+        return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+
+    def search(self, query: str, k_papers: int = 5, k_meetings: int = 4, exclude_meeting: str | None = None,
+               k_files: int = 3) -> list:
         if not self.ready or not query.strip():
             return []
         qv = self.embed(query)
         out = []
+        if self.files and k_files:
+            out += self.files.search(qv, query, k_files)
         if self.papers:
             out += self.papers.search(qv, query, k_papers)
         if self.meetings:
