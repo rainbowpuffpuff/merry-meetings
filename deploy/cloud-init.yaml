@@ -1,0 +1,14 @@
+#cloud-config
+# First boot of the Meetings Live demo server: Docker + Compose, Tailscale (joined later over ssh with a one-off key,
+# never here: root can read user_data), automatic security updates, /opt for the app. No secrets in this file.
+package_update: true
+package_upgrade: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - rsync
+  - unattended-upgrades
+runcmd:
+  - systemctl enable --now docker
+  - mkdir -p /opt/meetings-live
+  - curl -fsSL https://tailscale.com/install.sh | sh

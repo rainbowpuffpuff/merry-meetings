@@ -98,6 +98,12 @@ def main() -> int:
             if t["name"] == sys.argv[2]:
                 print(t.get("description", ""))
                 print(json.dumps(t.get("inputSchema", {}), indent=1))
+    elif cmd in ("read", "write"):   # a deferred tool: bs.py read servers '{"availability_zone": ...}'
+        out = c.call(f"call_{cmd}_tool", {"name": sys.argv[2],
+                                          "arguments": json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}})
+        r = out["result"]
+        print(r if isinstance(r, str) else json.dumps(r, indent=1, ensure_ascii=False))
+        return 1 if out["error"] else 0
     elif cmd == "call":
         out = c.call(sys.argv[2], json.loads(sys.argv[3]) if len(sys.argv) > 3 else {})
         print(json.dumps(out, indent=1, ensure_ascii=False))
