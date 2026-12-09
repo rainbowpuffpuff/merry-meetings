@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Meetings: how it works</title>
+<style>
+:root {
+  --bg: #f7f6f2; --fg: #1c1c1f; --muted: #66666d; --card: #ffffff; --line: #d8d5cc; --soft: #eeece6;
+  --accent: #3b5bdb; --accent-bg: #edf2ff;
+  --ok: #2b8a3e; --ok-bg: #ebfbee; --chg: #c2410c; --chg-bg: #fff4e6; --new: #1864ab; --new-bg: #e7f5ff;
+  --serif: "Iowan Old Style", Charter, Georgia, "Noto Serif", "DejaVu Serif", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416; --fg: #ececef; --muted: #a0a0a8; --card: #1e1e22; --line: #3a3a41; --soft: #26262b;
+    --accent: #91a7ff; --accent-bg: #1f2540;
+    --ok: #69db7c; --ok-bg: #18291d; --chg: #ffa94d; --chg-bg: #2f2216; --new: #74c0fc; --new-bg: #14263a;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 21px; margin: 48px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 26px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+h4 { margin: 0; font-size: 15.5px; }
+p { margin: 6px 0 10px; }
+code { font: 13px ui-monospace, "SF Mono", Menlo, monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+.lede { font-size: 16.5px; margin: 2px 0 16px; max-width: 860px; }
+nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav div { max-width: 1240px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 14px; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--accent); }
+.goal { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 18px 0 8px; }
+.goal div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.goal b { display: block; font-size: 13px; color: var(--accent); margin-bottom: 2px; }
+
+/* diagram */
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin: 6px 0 10px; flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legend .l-ok::before { background: var(--ok); } .legend .l-new::before { background: var(--new); }
+.legend #counts::before { display: none; }
+.diagram { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow-x: auto; }
+svg { width: 100%; height: auto; display: block; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.box { cursor: pointer; }
+.box:focus { outline: none; }
+.box .frame { fill: var(--card); stroke: var(--line); stroke-width: 1.2; }
+.box:hover .frame, .box:focus-visible .frame { stroke: var(--accent); }
+.box.sel .frame { stroke: var(--accent); stroke-width: 2.6; }
+.box .t { font-size: 14px; font-weight: 650; fill: var(--fg); }
+.box .s { font-size: 11.8px; fill: var(--muted); }
+.box .tag { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.ok .stripe { fill: var(--ok); } .ok .tag { fill: var(--ok); }
+.new .stripe { fill: var(--new); } .new .tag { fill: var(--new); }
+.new .frame { fill: var(--new-bg); }
+.col { font-size: 12px; font-weight: 700; fill: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.arrow { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.arrow.dash { stroke-dasharray: 5 4; }
+.ah { fill: var(--muted); }
+.lbl { font-size: 11px; fill: var(--muted); font-style: italic; }
+.sepline { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 6 5; fill: none; }
+.detail { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; min-height: 110px; }
+.detail h4 { font-size: 17px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.detail .row { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin-top: 8px; font-size: 14px; }
+.detail .row > div:nth-child(odd) { color: var(--muted); }
+.detail ul { margin: 0; padding-left: 18px; }
+.detail li { margin: 0 0 3px; }
+.pill { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 99px; }
+.pill.ok { color: var(--ok); background: var(--ok-bg); } .pill.chg { color: var(--chg); background: var(--chg-bg); } .pill.new { color: var(--new); background: var(--new-bg); }
+.pill.no { color: var(--muted); background: var(--soft); }
+.chip { display: inline-block; font-size: 12.5px; padding: 1px 8px; margin: 2px 4px 2px 0; border-radius: 99px; border: 1px solid var(--line); background: var(--soft); color: var(--fg); cursor: pointer; text-decoration: none; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.comp-chips { display: none; margin-top: 8px; }
+.scroll-hint { display: none; font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+
+/* timeline */
+.timeline { list-style: none; padding: 0; margin: 10px 0; border-left: 2px solid var(--line); }
+.timeline li { position: relative; padding: 4px 0 10px 22px; display: grid; grid-template-columns: 112px 1fr; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); }
+.timeline .when { font: 600 13px ui-monospace, Menlo, monospace; color: var(--accent); padding-top: 2px; }
+.timeline .dim { color: var(--muted); font-size: 13.5px; }
+
+/* live screen mock */
+.mock { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13.5px; }
+.mock .bar { display: flex; gap: 14px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--soft); flex-wrap: wrap; }
+.mock .sbtn { width: 22px; height: 18px; border: 1.5px solid var(--muted); border-radius: 4px; position: relative; flex: none; }
+.mock .sbtn::after { content: ""; position: absolute; left: 5px; top: 1px; bottom: 1px; border-left: 1.5px solid var(--muted); }
+.mock .recpill { background: var(--card); border-radius: 99px; padding: 2px 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.mock .recpill::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e03131; margin-right: 7px; vertical-align: 1px; }
+.mock .dim, .mock .meta { color: var(--muted); }
+.meter { display: inline-block; width: 46px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--ok) 70%, var(--line) 70%); vertical-align: 1px; }
+.meter.lo { background: linear-gradient(90deg, var(--ok) 40%, var(--line) 40%); }
+.mock .cols { display: grid; grid-template-columns: 0.78fr 1.3fr 1.22fr; }
+.mock .pane { padding: 12px 16px; border-right: 1px solid var(--line); min-width: 0; }
+.mock .pane:last-child { border-right: 0; }
+.mock .ph { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 4px 0 8px; }
+.mock .side { background: var(--bg); padding: 10px 10px; }
+.mock .tabs { display: flex; gap: 4px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.mock .tabs span { padding: 2px 8px; border-radius: 7px; }
+.mock .tabs .on { background: var(--soft); color: var(--fg); font-weight: 650; }
+.mock .mi { padding: 6px 8px; border-radius: 8px; margin-bottom: 2px; font-size: 12.8px; }
+.mock .mi b { display: block; font-weight: 550; line-height: 1.35; }
+.mock .mi span { color: var(--muted); font-size: 11.5px; }
+.mock .mi.on { background: var(--soft); }
+.mock .live { color: #e03131 !important; }
+.mock .turn { margin: 0 0 12px; }
+.mock .turn p { margin: 0 0 6px; }
+.mock .who { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.mock .who b { font-weight: 650; margin-right: 6px; }
+.mock .n-l { color: var(--chg); } .mock .n-me { color: var(--ok); } .mock .n-bg { color: var(--new); opacity: .8; }
+.mock .bgtag { color: var(--fg); font-size: 11.5px; margin-left: 6px; }
+.mock .lang { font-size: 11px; margin-left: 4px; }
+.mock .bgturn p { color: var(--muted); opacity: .8; }
+.mock .tr-en { border-left: 2px solid var(--line); padding-left: 9px; font-size: 13px; color: var(--muted); }
+.mock .hl { background: var(--soft); border-radius: 6px; margin-left: -6px !important; padding: 1px 6px; }
+.partial { color: var(--muted); }
+.partial::after { content: ""; display: inline-block; width: 1.5px; height: 14px; background: var(--accent); margin-left: 2px; vertical-align: -2px; }
+.mock .chead { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; font-size: 12.5px; }
+.mock .setchip { background: var(--soft); border-radius: 99px; padding: 1px 9px; font-weight: 650; }
+.mock .chead .r { margin-left: auto; color: var(--muted); }
+.mock .cc { margin: 0 0 16px; }
+.mock .cc.reply { border-left: 3px solid var(--accent); padding-left: 12px; margin-left: -15px; }
+.mock .ck { display: flex; gap: 8px; align-items: baseline; font-size: 12px; font-weight: 650; color: var(--accent); margin-bottom: 4px; }
+.mock .ck .tg { font-weight: 600; }
+.mock .ck .tg::before { content: "▮ "; font-size: 9px; vertical-align: 1px; }
+.mock .ck .tm { margin-left: auto; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.mock .ck .st { color: var(--muted); font-weight: 400; }
+.mock .serif { font-family: var(--serif); font-size: 18.5px; line-height: 1.3; margin: 2px 0 6px; }
+.mock .serif.sm { font-size: 15.5px; margin: 0; }
+.mock .quote { color: var(--muted); font-size: 12.8px; margin: 0 0 4px; }
+.mock .why { color: var(--muted); font-size: 12.8px; margin: 0 0 4px; }
+.mock .body { font-size: 13px; margin: 4px 0 6px; }
+.mock .refs { font-size: 11.8px; color: var(--muted); margin: 2px 0 4px; }
+.mock .refs div::before { content: "◦ "; }
+.mock .acts { display: flex; gap: 16px; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.mock .acts span + span { color: var(--fg); font-weight: 500; }
+.mock .slide-row { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; margin: 2px 0 4px; }
+.mock .thumb { height: 54px; border-radius: 6px; background: #26262b; border: 1px solid var(--line); padding: 7px 8px; display: grid; gap: 4px; align-content: start; }
+.mock .thumb i { display: block; height: 3px; border-radius: 2px; background: #cfcfd6; }
+.mock .thumb i:nth-child(2) { width: 70%; }
+.mock .thumb i:nth-child(3) { width: 85%; background: #748ffc; margin-top: 6px; }
+.mock .thumb i:nth-child(4) { width: 55%; background: #748ffc; }
+.mock .linked { font-size: 12.3px; margin: 0 0 4px; }
+.mock .linked b { font-weight: 600; }
+.mock .askbox { margin-top: 12px; background: var(--soft); border-radius: 12px; padding: 7px 12px; color: var(--muted); }
+.mock-caption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+/* what changed */
+.changes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+.ccard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 8px; border-top: 4px solid var(--ok); }
+.ccard.chg { border-top-color: var(--chg); } .ccard.new { border-top-color: var(--new); } .ccard.no { border-top-color: var(--line); }
+.ccard h4 { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.ccard ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.ccard li { margin: 0 0 5px; }
+.ccard .was { color: var(--muted); font-size: 13px; }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--soft); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; font-weight: 600; }
+td.num span { display: block; font-weight: 400; color: var(--muted); font-size: 12.8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.panel ul { padding-left: 18px; margin: 6px 0 10px; font-size: 14px; }
+.panel li { margin: 0 0 4px; }
+kbd { font: 600 13px system-ui, sans-serif; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--soft); }
+.panel .timeline { margin-left: 4px; }
+.panel .timeline li { grid-template-columns: 50px 1fr; }
+
+@media (max-width: 1000px) {
+  .changes { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  .goal, .two, .mock .cols { grid-template-columns: 1fr; }
+  .mock .pane { border-right: 0; border-bottom: 1px solid var(--line); }
+  .mock .pane:last-child { border-bottom: 0; }
+  .mock .side { display: none; }
+  .mock .cc.reply { margin-left: -12px; padding-left: 9px; }
+}
+@media (max-width: 700px) {
+  main { padding: 20px 14px 60px; }
+  nav div { padding: 8px 14px; font-size: 13.5px; }
+  .changes { grid-template-columns: 1fr; }
+  .diagram svg { min-width: 980px; }
+  .scroll-hint, .comp-chips { display: block; }
+  .detail { padding: 12px 14px; }
+  .detail .row { grid-template-columns: 1fr; gap: 0; }
+  .detail .row > div:nth-child(odd) { margin-top: 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .timeline li { grid-template-columns: 1fr; padding-bottom: 12px; }
+  .mock .bar { gap: 8px 12px; }
+  th, td { padding: 6px 9px; }
+}
+</style>
+</head>
+<body>
+<nav><div>
+  <a href="#arch">Architecture</a><a href="#minute">A meeting, minute by minute</a><a href="#screen">Live screen</a>
+  <a href="#changed">What changed</a><a href="#latency">Latency</a><a href="#hack">Hackathon</a><a href="#models">Models</a>
+</div></nav>
+<main>
+<h1>Merry Meetings: how it works</h1>
+<p class="sub">As built, 9 Dec 2026 · the code is called Meetings Live</p>
+<p class="lede">A live companion for lectures, meetings and 1:1 explanations that knows your papers, your past meetings and the files you give it.</p>
+
+<p>Prepare in half a minute, press <b>Record</b>, and it listens with you on the laptop and the phone:</p>
+<div class="goal">
+  <div><b>1 · Prep</b>A one-line note or a few files become a brief in about 30 s: who is there, what to keep in mind, what to ask.</div>
+  <div><b>2 · Hear</b>Live transcript on the laptop, Czech and English; nearby Czech translated; voices you tagged once are known.</div>
+  <div><b>3 · Reply</b>When someone asks <i>you</i> something, a suggested answer appears about 1 s after the question.</div>
+  <div><b>4 · Ask</b>Questions worth asking at three speeds: prepared ones at once, quick ones in ~3 s, deeper ones every ~90 s.</div>
+  <div><b>5 · Explain</b>Photograph a slide or the board with the phone; it is explained in the context of your own work.</div>
+</div>
+
+<h2 id="arch">Architecture</h2>
+<p class="sub">Click a box for what it does, where it runs and what was measured.</p>
+<div class="legend"><span class="l-ok">Built and working</span><span class="l-new">Demo / deploy</span><span id="counts"></span></div>
+<div class="diagram" id="diagram"><svg id="arch-svg" viewBox="0 0 1200 700" role="img" aria-label="Architecture diagram of Merry Meetings"></svg></div>
+<p class="scroll-hint">The diagram scrolls sideways. Or pick a part here:</p>
+<div class="comp-chips" id="comp-chips"></div>
+<div class="detail" id="detail"><p class="sub" style="margin:0">Click any box in the diagram.</p></div>
+
+<h2 id="minute">A meeting, minute by minute</h2>
+<p class="sub">What happens in a real session, from prep to the next session.</p>
+<ul class="timeline">
+  <li><span class="when">before</span><span><b>Prep.</b> Write one line ("group meeting, Tomáš shows the calcium runs") and/or add files. About 30 s later the brief is ready: the setting, the people, what to keep in mind, threads from earlier meetings, opening questions, watch items and terms.</span></li>
+  <li><span class="when">0:00</span><span><b>Record</b> on the laptop. The phone joins by QR code, in the Android app or any phone browser; each device is its own audio stream.</span></li>
+  <li><span class="when">0:05</span><span>The first lines appear; words still being spoken show in grey until the pause. The companion already shows the prepared <b>openers</b> ("Ask next · Opener").</span></li>
+  <li><span class="when">on topic</span><span><b>Instant questions:</b> when the talk reaches a watch item from the brief, its question appears in under 0.1 s, with no model call.</span></li>
+  <li><span class="when">every 18 s</span><span><b>A fast question</b> after about 18 s of new speech, from GLM 5.3 Flash in about 2–3.5 s.</span></li>
+  <li><span class="when">asked</span><span><b>Someone asks you something.</b> A suggested answer appears about 1 s after the question ("Lenka asked you"). A medium-effort check may refine it 8–26 s later.</span></li>
+  <li><span class="when">any time</span><span><b>A slide photo</b> from the phone: read, then explained in the context of the talk and your files, with questions, in a few seconds.</span></li>
+  <li><span class="when">once</span><span><b>Tag a speaker</b> ("this is Eduardo", or "Me"). The voice is stored and known in later sessions. Chatter nearby can be marked as background.</span></li>
+  <li><span class="when">as heard</span><span><b>A misheard term</b> is fixed quietly when the dictionary is sure (confidence ≥ 0.85); otherwise a fix card asks you. Your edits teach it.</span></li>
+  <li><span class="when">every 90 s</span><span><b>A deep round</b> on GLM 5.3 (about 16–18 s): deeper questions, running notes, and the setting.</span></li>
+  <li><span class="when">Stop</span><span>The speaker pass and a summary run; the session appears in the Meetings app and joins your context, so the next session starts smarter.</span></li>
+</ul>
+
+<h2 id="screen">Live screen</h2>
+<p class="sub">Mock-up of the real layout, with the stage-demo content (a group meeting about calcium at cell membranes; all names invented).</p>
+<div class="mock" aria-label="Mock-up of the live page">
+  <div class="bar"><span class="sbtn" aria-hidden="true"></span><span class="recpill">0:33</span><b>Group meeting: calcium at the membrane</b>
+    <span class="dim" style="margin-left:auto">Laptop <span class="meter"></span> · Phone <span class="meter lo"></span></span></div>
+  <div class="cols">
+    <div class="pane side">
+      <div class="tabs"><span class="on">Meetings</span><span>Explore</span><span>Context 3</span></div>
+      <div class="mi on"><b>Group meeting: calcium at the membrane</b><span class="live">● Live</span></div>
+      <div class="mi"><b>Call with Marta: binding constants</b><span>30 Nov · 38 min · in context</span></div>
+      <div class="mi"><b>Group meeting: calcium at POPS with scaled charges</b><span>6 Oct · 52 min · in context</span></div>
+      <div class="mi"><b>1:1 with Eduardo: order parameters</b><span>2 Oct · 31 min</span></div>
+      <div class="mi"><b>Group meeting: first CaCl₂ runs</b><span>15 Sep · 47 min</span></div>
+    </div>
+    <div class="pane">
+      <div class="ph">Transcript (editable)</div>
+      <div class="turn"><div class="who"><b class="n-l">Lenka</b>0:00</div>
+        <p>With full charges, almost all the calcium sticks to the membrane. But the lab says only about half should.</p>
+        <p class="hl">So what would you change in the model to fix that?</p></div>
+      <div class="turn bgturn"><div class="who"><b class="n-bg">Speaker 3</b>0:09<span class="bgtag">Background</span><span class="lang">cz</span></div>
+        <p>Hele, nevíte, kde je tady kafe?</p>
+        <div class="tr-en">Hey, do you know where the coffee is around here?</div></div>
+      <div class="turn"><div class="who"><b class="n-me">Me</b>0:22</div>
+        <p>I'd scale the ion charges by 0.75, the ECC correction. It puts back the electronic screening, and in Tomáš's runs bound calcium fell to about half.</p></div>
+      <div class="turn"><div class="who"><b class="n-l">Lenka</b>0:23</div>
+        <p>Oh, that makes sense. Great, thanks! Now have a look at this slide.</p></div>
+      <div class="turn"><div class="who">now</div><p class="partial">So the question is whether the bridging</p></div>
+    </div>
+    <div class="pane">
+      <div class="chead"><span class="setchip">Meeting</span><span class="dim">··· Listening</span><span class="r">Think now</span></div>
+      <div class="cc"><div class="ck"><span>From the slide</span><span class="tg">Prepared</span><span class="tm">0:31</span></div>
+        <div class="slide-row"><div class="thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="serif sm">Why do computer simulations get calcium sticking to cell membranes wrong?</p></div>
+        <p class="body"><b>The model forgets that electrons screen charge.</b> A standard force field gives Ca²⁺ its full +2 charge, so it over-binds and bridges serine headgroups. Scaling ion charges by 0.75 (ECC) adds that screening back.</p>
+        <div class="refs"><div>Group meeting: calcium at POPS with scaled charges (6 Oct)</div><div>Call with Marta: binding constants (30 Nov)</div></div>
+        <div class="acts"><span>› More detail · thinking</span></div></div>
+      <div class="cc reply"><div class="ck"><span>↩ Lenka asked you</span><span class="st">answered</span><span class="tm">0:12</span></div>
+        <p class="quote">“So what would you change in the model to fix that?”</p>
+        <p class="serif">I'd scale the ion charges by 0.75, the ECC correction. It adds back the electronic screening a fixed-charge model leaves out; in Tomáš's scaled-charge runs bound calcium per lipid fell to about half.</p>
+        <div class="refs"><div>Group meeting: calcium at POPS with scaled charges (6 Oct)</div></div>
+        <div class="acts"><span>Copy</span><span>Dismiss</span></div></div>
+      <div class="cc"><div class="ck"><span>Ask next</span><span class="tg">Opener</span><span class="tm">0:00</span></div>
+        <p class="serif">Is the drop in bound calcium bigger than the spread between the replicas?</p>
+        <p class="why">Two replicas per condition so far; the bridging fractions were borderline.</p>
+        <div class="acts"><span>✓ Asked</span><span>Pin</span><span>Skip</span></div></div>
+      <div class="ph">Linked</div>
+      <p class="linked"><b>6 Oct meeting</b> · "bound calcium per lipid drops to about half"</p>
+      <p class="linked"><b>30 Nov call</b> · "the titration is endothermic, so the binding is driven by entropy"</p>
+      <div class="askbox">Ask…</div>
+    </div>
+  </div>
+</div>
+<p class="mock-caption">Newest cards are on top. The faint Czech line comes from a cluster marked as background: it is dimmed, translated, and left out of what the agent hears. On a phone the same page switches to its own layout.</p>
+
+<h2 id="changed">What changed from the morning plan</h2>
+<p class="sub">This morning's page was a plan with open decisions. This is what was built from it.</p>
+<div class="changes">
+  <div class="ccard ok"><h4>As planned <span class="pill ok">built</span></h4><ul>
+    <li>Independent streams per device</li>
+    <li>Parakeet live + Czech → English translation</li>
+    <li>Linked context</li>
+    <li>Questions ticked off when answered</li>
+    <li>Slide photo explanation</li>
+    <li>Ask anything, mid-meeting</li>
+    <li>Provider order: MetaCentrum, then Aurum</li>
+    <li>Profiles for providers and setup</li>
+  </ul></div>
+  <div class="ccard chg"><h4>Changed <span class="pill chg">changed</span></h4><ul>
+    <li><b>Prep and the brief</b>, plus setting detection, replaced the topic belief and the one-tap card. <span class="was">It knows what the session is about before it starts.</span></li>
+    <li><b>Three tiers</b> (instant, fast, deep) replaced the 60-second rounds.</li>
+    <li>The <b>"Now" panel</b> became a slim setting and status bar.</li>
+  </ul></div>
+  <div class="ccard new"><h4>New <span class="pill new">new</span></h4><ul>
+    <li>Replies: a suggested answer when you are asked</li>
+    <li>The voice bank (tag once, known later)</li>
+    <li>Background speech: dimmed and kept from the agent</li>
+    <li>The dictionary for misheard terms</li>
+    <li>The sidebar: Meetings, Explore, Context</li>
+    <li>The stage demo</li>
+    <li>Better Stack Cloud plus the relay</li>
+  </ul></div>
+  <div class="ccard no"><h4>Not built yet <span class="pill no">later</span></h4><ul>
+    <li>The newcomer path: <code>uv tool install</code>, a <code>meetings-live setup</code> wizard, a <code>demo</code> / <code>replay</code> command</li>
+    <li>Laptop mic on macOS and Windows (Linux only today)</li>
+  </ul></div>
+</div>
+
+<h2 id="latency">Measured latency</h2>
+<p class="sub">Measured on the built system; the reply times are from runs of the stage demo on the cloud server.</p>
+<table>
+  <tr><th>Step</th><th>Measured</th><th>Runs on</th></tr>
+  <tr><td>Fast model: first token, then done</td><td class="num">0.4 s → about 1 s</td><td>GLM 5.3 Flash, streamed</td></tr>
+  <tr><td>Suggested reply after the question</td><td class="num">about 0.7–0.9 s<span>cloud demo runs: 0.71, 0.81, 0.86, 0.96 s</span></td><td>fast model</td></tr>
+  <tr><td>Slide photo → prepared contribution</td><td class="num">0.7–0.9 s<span>live detail after it: 10–15 s</span></td><td>stage demo: matched slide; then the fast model</td></tr>
+  <tr><td>Brief from a note or files</td><td class="num">about 30–40 s</td><td>two parallel deep calls</td></tr>
+  <tr><td>Dictionary: candidate terms for a line</td><td class="num">about 2 ms</td><td>laptop (phonetic + fuzzy match)</td></tr>
+  <tr><td>Dictionary: a fix call</td><td class="num">about 1.2 s<span>p95 3 s</span></td><td>fast model, suspect lines only</td></tr>
+  <tr><td>Speaker assignment for a line</td><td class="num">50–320 ms</td><td>laptop (ERes2Net)</td></tr>
+  <tr><td>Deep round</td><td class="num">about 16–18 s</td><td>GLM 5.3</td></tr>
+</table>
+
+<h2 id="hack">Hackathon</h2>
+<div class="two">
+  <div class="panel">
+    <h4>The 1-minute stage demo</h4>
+    <p class="sub" style="margin:4px 0 4px">Scripted in <code>stage/pack.json</code>; runs on the live page in demo mode.</p>
+    <ul class="timeline">
+      <li><span class="when">0:00</span><span><b>Intro.</b> "In meetings I get asked things I half-know…" Click Run demo; the meeting brief is on screen.</span></li>
+      <li><span class="when">0:06</span><span><b>Lenka's question</b> (a recorded voice): "…So what would you change in the model to fix that?" The transcript fills in as she speaks.</span></li>
+      <li><span class="when">0:18</span><span><b>The suggested answer</b>: "Lenka asked you" appears within about 1 s, from your papers and meetings.</span></li>
+      <li><span class="when">0:19</span><span><b>You answer</b> out loud in your own words, then press <kbd>→</kbd> (or the clicker).</span></li>
+      <li><span class="when">0:30</span><span><b>The slide.</b> Lenka thanks you and points to a slide, which goes full screen.</span></li>
+      <li><span class="when">0:36</span><span><b>The photo.</b> You photograph the projected slide with the phone.</span></li>
+      <li><span class="when">0:40</span><span><b>The explanation and questions</b>: "From the slide" in about 1 s, tied to the 6 Oct meeting, with two questions worth asking; the live detail follows.</span></li>
+      <li><span class="when">0:55</span><span><b>Close.</b> "Questions within seconds, from my own context, on Better Stack, with an open model on Czech research infrastructure."</span></li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>Why it can't fail on stage</h4>
+    <ul>
+      <li>The reply comes live; if none is on screen 3 s after the question, the prepared reply is shown.</li>
+      <li>The photo's vision read is matched to the pack's slide, so the prepared contribution appears in about 1 s; the live detail comes after it.</li>
+      <li>If the photo can't be read within 5 s, the default slide's contribution is used.</li>
+      <li><kbd>P</kbd> sends a stored backup photo if the phone's doesn't arrive.</li>
+    </ul>
+    <h4 style="margin-top:14px">Where it runs</h4>
+    <ul>
+      <li>A Better Stack Cloud server (onbetterstack.com): Docker, Caddy for HTTPS, and a token on every request. It has no microphone and no speech model.</li>
+      <li>Its model calls go over Tailscale to a relay on the laptop, which accepts only the server's tailnet address with a shared secret. The API key never leaves the laptop.</li>
+      <li>An uptime monitor watches it. The server holds only invented demo meetings and 5 public papers.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="models">Models</h2>
+<table>
+  <tr><th>Where</th><th>Model</th><th>Role</th></tr>
+  <tr><td>MetaCentrum (e-INFRA CZ), tried first</td><td>GLM 5.3</td><td>deep tier, the brief, "Think harder"</td></tr>
+  <tr><td>MetaCentrum (e-INFRA CZ), tried first</td><td>GLM 5.3 Flash</td><td>fast tier, replies, typed questions, dictionary fixes, reading slide photos, fast translation</td></tr>
+  <tr><td>Aurum, tried second</td><td>GLM 5.3, GLM 5.3 Flash</td><td>the same roles when MetaCentrum doesn't answer</td></tr>
+  <tr><td>Laptop</td><td>Silero VAD, Parakeet TDT 0.6B v3</td><td>speech to text, Czech + English, live</td></tr>
+  <tr><td>Laptop</td><td>Marian opus-mt cs→en</td><td>Czech → English, offline</td></tr>
+  <tr><td>Laptop</td><td>bge-small</td><td>search over papers, past meetings and session files</td></tr>
+  <tr><td>Laptop</td><td>ERes2Net</td><td>speaker embeddings and the voice bank</td></tr>
+  <tr><td>Stage demo only</td><td>ElevenLabs</td><td>the scripted voice clips, recorded once in advance</td></tr>
+</table>
+<p class="sub" style="margin-top:8px">Providers are OpenAI-style endpoints listed in a profile, so any compatible service can be added.</p>
+</main>
+
+<script>
+"use strict";
+
+const COMP = {
+  "mic": { t: "Laptop mic", st: "ok", runs: "laptop (Linux, PipeWire)",
+    what: "Records the room from the laptop as its own audio stream. Every device is an independent stream, so a phone on the other side of the table catches other voices. Linux only for now; macOS and Windows are not built yet.",
+    code: "meetings_live/audio.py", links: ["hear", "phone"] },
+  "phone": { t: "Phone: mic and camera", st: "ok", runs: "the Android app, or any phone browser; sends to the laptop over Wi-Fi or Tailscale",
+    what: ["The phone joins by QR code and sends its own audio stream; anything not yet confirmed is sent again, so a dropped connection loses nothing.",
+           "The camera takes slide or whiteboard photos, which go straight to the slide reader.",
+           "The same live page runs on the phone, in its own layout."],
+    code: "android/, meetings_live/server.py", links: ["hear", "ask", "page"] },
+  "files": { t: "Files you add before the session", st: "ok", runs: "laptop",
+    what: "PDF, Word, PowerPoint and image files, or just a one-line note. They are turned into text and cut into passages, then feed the brief, the dictionary and context search, where they are searched first.",
+    code: "meetings_live/prep.py", links: ["prep", "context", "dict"] },
+  "hear": { t: "Hear", st: "ok", runs: "laptop CPU",
+    what: ["Silero VAD cuts speech at pauses; Parakeet v3 transcribes Czech and English live. Words still being spoken show in grey (partials) until the pause.",
+           "Czech lines get English underneath, from a local Marian model (offline) or the fast model.",
+           "Every line carries its loudness: faint and background speech is dimmed, and clusters marked as background are left out of what the agent hears."],
+    code: "meetings_live/asr.py, translate.py", links: ["who", "dict", "fast"] },
+  "who": { t: "Who is speaking", st: "ok", runs: "laptop CPU",
+    what: ["ERes2Net speaker embeddings, clustered online as people talk.",
+           "A voice bank: tag a voice once (\"this is Eduardo\") and it is known in later sessions.",
+           "Tag yourself as \"Me\", so it knows which questions are for you and can suggest replies.",
+           "Mark a cluster as background (people chatting nearby): its lines are dimmed and kept from the agent."],
+    measured: "speaker assignment 50–320 ms a line", code: "meetings_live/speakers.py", links: ["hear", "fast", "page"] },
+  "dict": { t: "Dictionary", st: "ok", runs: "laptop (candidates) + the fast model (the check)",
+    what: ["Built from your papers, meetings, the brief and your files, plus your own words: about 1,500 terms.",
+           "Phonetic and fuzzy candidates take about 2 ms. Only lines with suspect words go to the fast model (about 1.2 s).",
+           "Fixes are applied automatically at confidence ≥ 0.85; otherwise they become a fix card.",
+           "It learns from your edits and from accepted fix cards.",
+           "Tested: automatic fixes were 100% precise (68 of 68) and recovered 60% of misheard terms, with no false fixes on ordinary English, Czech or meeting audio."],
+    measured: "candidates ~2 ms · a fix call ~1.2 s (p95 3 s)", code: "meetings_live/lexicon.py", links: ["hear", "prep", "page"] },
+  "prep": { t: "Prep → brief", st: "ok", runs: "laptop + the deep model (two calls in parallel)",
+    what: ["A one-line note and/or files become a brief in about 30 s, from two parallel deep calls. The brief has:",
+           "the setting (talk, meeting, 1:1 explanation, conversation);",
+           "a summary, the people, what to keep in mind, and threads from earlier meetings;",
+           "opening questions;",
+           "watch items, embedded so they can fire instantly;",
+           "terms, which go into the dictionary."],
+    measured: "about 30–40 s", code: "meetings_live/prep.py", links: ["files", "instant", "dict", "context"] },
+  "context": { t: "Context search", st: "ok", runs: "laptop",
+    what: ["bge-small embeddings over the papers index, past meetings and this session's files; the session's files are searched first.",
+           "Explore, in the sidebar: a term cloud (domain terms only) and search, with \"Add to context\"."],
+    code: "meetings_live/context.py, prep.py", links: ["files", "fast", "deep", "after"] },
+  "instant": { t: "Instant tier", st: "ok", runs: "laptop, no model call",
+    what: "Each watch item from the brief is embedded in advance. When the newest line comes close enough (cosine match), its prepared question appears at once.",
+    measured: "under 0.1 s", code: "meetings_live/agent.py", links: ["prep", "page"] },
+  "fast": { t: "Fast tier and replies", st: "ok", runs: "GLM 5.3 Flash, streamed",
+    what: ["After about 18 s of new speech: a quick question worth asking, in about 2–3.5 s.",
+           "Replies: when someone asks you something, a suggested answer appears about 1 s after the question. A medium-effort check may refine it 8–26 s later."],
+    measured: "first token 0.4 s, done ~1 s · a reply 0.7–0.9 s after the question", code: "meetings_live/agent.py, llm.py", links: ["who", "context", "models", "page"] },
+  "deep": { t: "Deep tier", st: "ok", runs: "GLM 5.3",
+    what: "About every 90 s of speech: deeper questions, running notes, and the setting (talk, meeting, 1:1 explanation, conversation), which changes how the companion behaves.",
+    measured: "about 16–18 s a round", code: "meetings_live/agent.py", links: ["context", "models", "page"] },
+  "ask": { t: "Ask and slide photos", st: "ok", runs: "the fast model; \"Think harder\" uses GLM 5.3",
+    what: ["Typed questions stream an answer in about 1–2 s; \"Think harder\" asks the deep model.",
+           "Slide photos: the fast model reads the photo, then the agent explains it in the context of the talk and your files, and adds questions."],
+    measured: "typed answer ~1–2 s · slide: prepared 0.7–0.9 s, live detail 10–15 s", code: "meetings_live/agent.py", links: ["phone", "context", "page"] },
+  "models": { t: "Models", st: "ok", runs: "MetaCentrum (e-INFRA CZ), then Aurum",
+    what: ["OpenAI-style providers from a profile, tried in order: MetaCentrum (e-INFRA CZ, GLM 5.3) through a key-holding proxy on the laptop, then Aurum.",
+           "The fast model streams; a stalled stream (nothing for 5 s) is sent again."],
+    code: "meetings_live/llm.py, config.py", links: ["fast", "deep", "prep", "bs"] },
+  "page": { t: "Live page", st: "ok", runs: "any browser: the laptop and the phone",
+    what: ["One page for laptop and phone. Transcript on the left; the companion on the right: the setting chip, reply cards, \"Ask next\", \"From the slide\", and Linked (compact).",
+           "The sidebar has Meetings (earlier sessions), Explore, and Context (files and the dictionary).",
+           "On a phone it switches to its own layout."],
+    code: "meetings_live/static/index.html", links: ["after", "dict", "who"] },
+  "after": { t: "After stop", st: "ok", runs: "laptop",
+    what: "The session folder holds the audio, transcript, photos and cards. After Stop the speaker pass and a summary run, and the session shows in the Meetings app. It also joins context search, so the next session starts smarter.",
+    code: "meetings_live/postprocess.py, pipeline/", links: ["page", "context"] },
+  "stage": { t: "Stage demo", st: "new", runs: "the live page in demo mode, on the cloud server or the laptop",
+    what: ["A scripted voice (ElevenLabs clips) asks a question; the reply comes live, with a prepared reply after 3 s if none is on screen.",
+           "The presenter answers out loud and presses →, and the slide goes full screen.",
+           "A phone photo is matched to the pack's slide, and the prepared contribution appears in about 1 s, with the live detail after it.",
+           "P sends a backup photo."],
+    measured: "reply 0.71–0.96 s · prepared slide contribution 0.7–0.9 s", code: "stage/pack.json, meetings_live/server.py", links: ["fast", "ask", "bs"] },
+  "bs": { t: "Better Stack Cloud", st: "new", runs: "a Better Stack Cloud server + a relay on the laptop",
+    what: ["The server runs Docker with Caddy (HTTPS). There is no mic or speech model there, and the token is required.",
+           "Its model calls go over Tailscale to a relay on the laptop, which accepts only the server's tailnet address with a shared secret, so the API key stays on the laptop.",
+           "An uptime monitor checks it.",
+           "Only invented demo meetings and 5 public papers are on the server."],
+    code: "deploy/, meetings_live/relay.py", links: ["models", "stage"] },
+};
+
+const BOXES = [
+  { id: "mic", x: 20, y: 70, w: 180, h: 56, t: "Laptop mic", s: ["one stream · Linux"] },
+  { id: "phone", x: 20, y: 138, w: 180, h: 72, t: "Phone", s: ["Android app or browser", "mic + slide camera"] },
+  { id: "files", x: 20, y: 310, w: 180, h: 72, t: "Files you add", s: ["PDF, Word, PowerPoint,", "images · or a note"] },
+  { id: "hear", x: 240, y: 70, w: 210, h: 120, s: ["Silero VAD → Parakeet v3", "Czech + English, live", "partials while speaking", "Czech → English under it", "faint speech dimmed"] },
+  { id: "who", x: 240, y: 206, w: 210, h: 84, t: "Who", s: ["ERes2Net voices, clustered", "voice bank: tag once", "tag yourself as “Me”"] },
+  { id: "prep", x: 240, y: 310, w: 210, h: 104, s: ["note or files → ~30 s", "two deep calls in parallel", "setting · people · threads", "openers · watch items · terms"] },
+  { id: "dict", x: 490, y: 70, w: 210, h: 120, s: ["~1,500 terms + your words", "candidates in ~2 ms", "suspect lines → fast model", "auto-fix ≥ 0.85, else a card", "68 of 68 auto-fixes right"] },
+  { id: "context", x: 490, y: 206, w: 210, h: 84, s: ["bge-small · files first,", "then papers, past meetings", "Explore: term cloud, search"] },
+  { id: "instant", x: 740, y: 70, w: 220, h: 66, t: "Instant · < 0.1 s", s: ["a watch item fires when", "the talk reaches it"] },
+  { id: "fast", x: 740, y: 148, w: 220, h: 82, t: "Fast · ~2–3.5 s", s: ["Flash, after ~18 s of speech", "replies ~1 s after a question", "refined 8–26 s later"] },
+  { id: "deep", x: 740, y: 242, w: 220, h: 66, t: "Deep · ~16–18 s", s: ["GLM 5.3, about every 90 s", "questions · notes · setting"] },
+  { id: "ask", x: 740, y: 320, w: 220, h: 66, t: "Ask · slide photos", s: ["typed: answer in ~1–2 s", "photo: read, explain, ask"] },
+  { id: "page", x: 1000, y: 70, w: 180, h: 150, s: ["laptop and phone", "transcript | companion", "setting · replies", "Ask next · slide cards", "Linked · fix cards", "sidebar: Meetings,", "Explore, Context"] },
+  { id: "after", x: 1000, y: 300, w: 180, h: 100, s: ["the session folder", "speaker pass · summary", "→ the Meetings app", "→ next session's context"] },
+  { id: "models", x: 490, y: 440, w: 470, h: 84, t: "Models · OpenAI-style, from a profile", s: ["1 · MetaCentrum (e-INFRA CZ): GLM 5.3 + Flash, via a key proxy", "2 · Aurum, if MetaCentrum doesn't answer", "the fast model streams; a stalled stream is resent after 5 s"] },
+  { id: "stage", x: 20, y: 578, w: 430, h: 104, t: "Stage demo · stage/pack.json", s: ["a scripted voice asks; the reply comes live,", "or the prepared one after 3 s · you answer, press →", "the slide goes full screen · phone photo → its slide,", "prepared in ~1 s, live detail after · P: backup photo"] },
+  { id: "bs", x: 490, y: 578, w: 690, h: 104, t: "Better Stack Cloud", s: ["Docker + Caddy (HTTPS) · no mic, no speech model · the token is required", "model calls → Tailscale → a relay on the laptop (server's address + shared secret)", "the API key stays on the laptop · an uptime monitor checks the server", "data: only invented demo meetings and 5 public papers"] },
+];
+
+// [path, heads (0 none, 1 end, 2 both), class]
+const ARROWS = [
+  ["M200,98 H238", 1], ["M200,160 H220 V130 H238", 1],
+  ["M200,196 H224 V428 H800 V388", 1, "dash"],
+  ["M200,346 H238", 1],
+  ["M345,190 V204", 1], ["M450,110 H488", 1],
+  ["M450,330 H470 V150 H488", 1], ["M470,262 H488", 1],
+  ["M700,110 H720", 0], ["M720,103 V353", 0],
+  ["M720,103 H738", 1], ["M720,189 H738", 1], ["M720,275 H738", 1], ["M720,353 H738", 1],
+  ["M720,248 H702", 1],
+  ["M450,394 H720 V353", 0],
+  ["M960,103 H980", 0], ["M960,189 H980", 0], ["M960,275 H980", 0], ["M960,353 H980", 0],
+  ["M980,103 V353", 0], ["M980,145 H998", 1],
+  ["M900,388 V438", 2],
+  ["M1090,220 V298", 1],
+  ["M1090,70 V52 H595 V68", 1, "dash"],
+  ["M760,578 V526", 1, "dash"],
+];
+const LABELS = [
+  [469, 104, "lines", "middle"], [595, 388, "brief: openers, watch items", "middle"], [300, 442, "photos"],
+  [908, 418, "prompts ⇄ answers"], [1098, 262, "on Stop"], [842, 47, "your edits, accepted fix cards", "middle"],
+  [768, 566, "model calls via Tailscale → the laptop relay"],
+];
+const COLS = [[110, "1 · Inputs"], [345, "2 · Hear and prep · laptop"], [595, "3 · Know"], [850, "4 · Agent · GLM 5.3"], [1090, "5 · Show"]];
+const TAG = { ok: "built", new: "demo · deploy" };
+const PILL = { ok: "Built", new: "Demo / deploy" };
+
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
+
+const svg = document.getElementById("arch-svg");
+function drawDiagram() {
+  const defs = el("defs", {}, svg);
+  const m = el("marker", { id: "ah", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0,0 L10,5 L0,10 z", class: "ah" }, m);
+  for (const [x, t] of COLS) el("text", { x, y: 30, "text-anchor": "middle", class: "col" }, svg, t);
+  el("path", { d: "M20,548 H1180", class: "sepline" }, svg);
+  el("text", { x: 20, y: 568, class: "col" }, svg, "Demo / deploy");
+  for (const [d, heads, cls] of ARROWS) {
+    const a = { d, class: "arrow" + (cls ? " " + cls : "") };
+    if (heads >= 1) a["marker-end"] = "url(#ah)";
+    if (heads === 2) a["marker-start"] = "url(#ah)";
+    el("path", a, svg);
+  }
+  for (const [x, y, t, anchor] of LABELS) el("text", { x, y, class: "lbl", "text-anchor": anchor || "start" }, svg, t);
+  for (const b of BOXES) {
+    const c = COMP[b.id];
+    const g = el("g", { class: "box " + c.st, "data-id": b.id, tabindex: "0", role: "button", "aria-label": c.t }, svg);
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 9, class: "frame" }, g);
+    el("rect", { x: b.x, y: b.y + 8, width: 4, height: b.h - 16, rx: 2, class: "stripe" }, g);
+    el("text", { x: b.x + 14, y: b.y + 22, class: "t" }, g, b.t || c.t);
+    el("text", { x: b.x + b.w - 9, y: b.y + 16, class: "tag", "text-anchor": "end" }, g, TAG[c.st]);
+    b.s.forEach((s, i) => el("text", { x: b.x + 14, y: b.y + 40 + i * 15.5, class: "s" }, g, s));
+    g.addEventListener("click", () => select(b.id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(b.id); } });
+  }
+  const n = { ok: 0, new: 0 };
+  for (const b of BOXES) n[COMP[b.id].st]++;
+  document.getElementById("counts").textContent = `${n.ok} built · ${n.new} demo / deploy`;
+  document.getElementById("comp-chips").innerHTML =
+    BOXES.map(b => `<a class="chip" href="#detail" data-comp="${b.id}">${esc(COMP[b.id].t)}</a>`).join("");
+}
+
+let selected = null;
+function select(id) {
+  selected = id;
+  svg.querySelectorAll(".box").forEach(g => g.classList.toggle("sel", g.dataset.id === id));
+  document.querySelectorAll("#comp-chips .chip").forEach(a => a.classList.toggle("on", a.dataset.comp === id));
+  const c = COMP[id];
+  const what = Array.isArray(c.what) ? "<ul>" + c.what.map(w => `<li>${esc(w)}</li>`).join("") + "</ul>" : esc(c.what);
+  const links = (c.links || []).map(l => `<a class="chip" href="#detail" data-comp="${l}">${esc(COMP[l].t)}</a>`).join("");
+  document.getElementById("detail").innerHTML =
+    `<h4>${esc(c.t)} <span class="pill ${c.st}">${PILL[c.st]}</span></h4>
+     <div class="row"><div>What it does</div><div>${what}</div>
+     <div>Runs on</div><div>${esc(c.runs)}</div>
+     ${c.measured ? `<div>Measured</div><div>${esc(c.measured)}</div>` : ""}
+     <div>Code</div><div><code>${esc(c.code)}</code></div>
+     <div>Connects to</div><div>${links}</div></div>`;
+  // on narrow screens the diagram scrolls sideways: bring the selected box into view
+  const box = BOXES.find(b => b.id === id), wrap = document.getElementById("diagram");
+  if (box && wrap.scrollWidth > wrap.clientWidth + 2) {
+    const scale = svg.getBoundingClientRect().width / 1200;
+    wrap.scrollLeft = Math.max(0, (box.x + box.w / 2) * scale - wrap.clientWidth / 2);
+  }
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-comp]");
+  if (!a) return;
+  e.preventDefault();
+  select(a.dataset.comp);
+  if (a.closest("#comp-chips")) document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+drawDiagram();
+</script>
+</body>
+</html>

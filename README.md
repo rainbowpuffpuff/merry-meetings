@@ -13,14 +13,13 @@ the files you give it before you start. While you listen it:
 - **fixes misheard terms** using a dictionary built from your papers and meetings: a fast model checks suspect
   words against it, fixes the sure ones and asks about the rest.
 
-```
-phone: mic, camera ─┐                                              laptop browser / phone: live page
-laptop mic ─────────┼─► VAD ─► Parakeet ─► transcript ─┬─► speakers (ERes2Net voice bank), background speech
-                    │                                  ├─► dictionary pass (misheard terms, fast model)
-                    │                                  └─► agent: GLM 5.3 (fast + deep) ─► replies, questions,
-                    │                                        search over papers, meetings, your files       slides
-                    └─► the session folder: audio, transcript, photos, cards ─► the Meetings app after stop
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+  <img alt="Merry Meetings architecture: inputs (laptop mic, phone, files) → hear and prep on the laptop → dictionary and context search → the agent on GLM 5.3 (instant, fast, deep, ask and slide photos) → the live page and the session after stop; the stage demo and the Better Stack deployment below" src="docs/architecture-light.png">
+</picture>
+
+The clickable version, with what each part does, where it runs and what was measured:
+[docs/architecture.html](docs/architecture.html) (download it and open it in a browser).
 
 ## Before a session: prep
 
