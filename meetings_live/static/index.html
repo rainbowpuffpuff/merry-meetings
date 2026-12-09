@@ -508,6 +508,29 @@ body.dropping::after { content: attr(data-drop); position: fixed; inset: 14px; b
   display: grid; place-items: center; font: 500 22px var(--serif); color: var(--ink-2); background: color-mix(in srgb, var(--bg) 88%, transparent);
   z-index: 85; text-align: center; padding: 20px; }
 
+/* ------------------------------------------------------------------ stage demo (?demo=1 or Shift+D) */
+.demobar { position: fixed; left: 14px; bottom: 14px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px;
+  border-radius: 13px; background: var(--panel); box-shadow: var(--shadow); opacity: .55; transition: opacity .15s; }
+.demobar:hover, .demobar:focus-within { opacity: 1; }
+.demobar .btn { height: 30px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
+.demobar .dstat { font-size: 12.5px; color: var(--ink-3); padding: 0 8px 0 6px; white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+.demobar:not(:hover) .dstat { display: none; }
+.demobar.active:not(:hover):not(:focus-within) { padding: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--line-2); box-shadow: none; }
+.demobar.active:not(:hover):not(:focus-within) > * { display: none; }
+.pprep .pexp.open { max-height: none; }
+.pcontrib { font-size: 15.5px; line-height: 1.6; color: var(--ink); }
+.pcontrib b { font-weight: 650; }
+.pqs { margin: 10px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.pqs li { margin: 4px 0; }
+details.pmore { margin-top: 12px; }
+details.pmore .fbody { padding-top: 8px; }
+details.pmore .md { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.slidenow .shead { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 12px; }
+.slidenow .sthumb { border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); cursor: zoom-in; background: var(--sunken); }
+.slidenow .sthumb img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+.slidenow .sq { font: 500 17px/1.38 var(--serif); color: var(--ink); text-wrap: pretty; }
+.slidenow .pcontrib { font-size: 15px; }
+
 /* ------------------------------------------------------------------ narrower screens */
 @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr) 390px; } .tinner { padding-left: 56px; padding-right: 32px; } }
 @media (max-width: 860px) {
@@ -659,19 +682,28 @@ body:not(.phone) .phone-only { display: none !important; }
 <div class="whopop" id="whoPop" role="dialog" aria-label="Who is this?" hidden></div>
 <div id="toasts"></div>
 <div id="lightbox"><img alt=""></div>
+<div class="demobar" id="demoBar" role="group" aria-label="Stage demo" hidden>
+  <button class="btn primary" id="demoRun" title="Start the stage demo (stage/pack.json)">Run demo</button>
+  <button class="btn" id="demoReset" title="Stop and clear the demo, for the next rehearsal">Reset</button>
+  <span class="dstat" id="demoStat"></span>
+</div>
 <script>
 "use strict";
 const qs = new URLSearchParams(location.search);
 const TOKEN = qs.get("t") || "";
 const PHONE = qs.get("view") === "phone";
 const IN_APP = /\bwv\b/.test(navigator.userAgent) || qs.get("app") === "1";
+const DEMO = qs.get("demo") === "1";   // the stage demo's controls (also Shift+D)
+// the demo's lines are spoken by this page (?speak=0 turns it off); a phone page stays quiet unless ?speak=1
+const SPEAK = qs.has("speak") ? qs.get("speak") !== "0" : !(PHONE || IN_APP);
 document.body.classList.toggle("phone", PHONE);
 document.body.classList.toggle("in-app", IN_APP);
 
 const S = { state: null, prep: null, segs: new Map(), photos: new Map(), cards: new Map(), seen: new Set(), open: new Set(), linked: [],
   follow: true, elapsed: 0, elapsedAt: 0, nowSig: "", prepSig: "", spkSig: "", freshSig: "", pendingAsk: null, showAllQ: false, lastLinked: 0,
   prepMode: false, modeWas: null, flash: new Map(), openLinked: new Set(), openBg: new Set(), past: null, sessSig: "", drawer: false,
-  side: { tab: "meetings", sessions: [], loaded: false, cloud: null, q: "", items: null, error: "", open: new Set() }, prepKind: "auto", touched: {}, lastPrepSig: "", uploading: [], briefOpen: false, askedOpen: false, who: null };
+  side: { tab: "meetings", sessions: [], loaded: false, cloud: null, q: "", items: null, error: "", open: new Set() }, prepKind: "auto", touched: {}, lastPrepSig: "", uploading: [], briefOpen: false, askedOpen: false, who: null,
+  moreOpen: new Set(), helloSid: null };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clock = (t) => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
@@ -1003,14 +1035,44 @@ function upsertPhoto(p) {
   let el = document.getElementById("photo-" + p.id);
   if (!el) { el = document.createElement("div"); el.className = "photo"; el.id = "photo-" + p.id; $("welcome")?.remove(); placeByTime(el, p.t); follow(); }
   const what = photoWord();
+  if (p.prepared) {   // the stage demo: the slide's prepared contribution at once, the live explanation folded below
+    el.classList.add("pprep");
+    el.innerHTML = `<button class="pimg" title="Open the photo"><img src="${esc(withT(p.url))}" alt="Photo of the ${what} at ${clock(p.t)}" loading="lazy"></button>
+      <div class="pbody"><div class="pmeta"><b>Slide</b><button class="tm" data-jump="${p.t}">${clock(p.t)}</button>${preparedMark()}</div>
+      <div class="md pexp pcontrib open">${md(p.explanation)}</div>
+      ${p.refs?.length ? `<div class="refs">${refsHTML(p.refs)}</div>` : ""}${moreHTML(p)}</div>`;
+    el.querySelector(".pimg").onclick = () => lightbox(p.url);
+    renderCompanion();
+    return;
+  }
   el.innerHTML = `<button class="pimg" title="Open the photo"><img src="${esc(withT(p.url))}" alt="Photo of the ${what} at ${clock(p.t)}" loading="lazy"></button>
     <div class="pbody"><div class="pmeta"><b>${what[0].toUpperCase() + what.slice(1)}</b><button class="tm" data-jump="${p.t}">${clock(p.t)}</button>${photoStatus(p)}
-      <span class="grow"></span><button class="tb sm" data-explain="${p.id}">${icon("wand", 14)}${p.status === "done" ? "Explain again" : "Explain"}</button></div>
+      <span class="grow"></span>${p.demo ? "" : `<button class="tb sm" data-explain="${p.id}">${icon("wand", 14)}${p.status === "done" ? "Explain again" : "Explain"}</button>`}</div>
     ${p.explanation ? `<div class="md pexp${el.dataset.open ? " open" : ""}" data-pexp title="Click to read all">${md(p.explanation)}</div>` : ""}
     ${p.refs?.length ? `<div class="refs">${refsHTML(p.refs)}</div>` : ""}
     ${p.slide_text ? `<details><summary>What it says</summary><pre>${esc(p.slide_text)}</pre></details>` : ""}</div>`;
   el.querySelector(".pimg").onclick = () => lightbox(p.url);
   renderCompanion();
+}
+const preparedMark = () => `<span class="mark acc" title="Prepared for this slide before the session">${icon("bookmark", 13)}Prepared</span>`;
+function moreHTML(p) {   // a demo photo's live explanation, folded under its prepared contribution
+  const busy = p.status === "reading" || p.status === "explaining";
+  if (!p.more && !busy) return "";
+  const body = p.more ? `<div class="md">${md(p.more)}</div>${(p.more_questions || []).length ? `<ul class="pqs">${p.more_questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}${p.more_refs?.length ? `<div class="refs">${refsHTML(p.more_refs)}</div>` : ""}`
+    : `<div class="status shimmer">${p.status === "reading" ? "Reading the slide" : "Thinking it through"}…</div>`;
+  return `<details class="fold pmore" data-pmore="${p.id}"${S.moreOpen.has(p.id) ? " open" : ""}><summary>${icon("chev", 14)}More detail${busy && !p.more ? ` <span class="shimmer">· thinking</span>` : ""}</summary><div class="fbody">${body}</div></details>`;
+}
+function slideNow() {   // the newest demo photo with a prepared contribution, while it is fresh
+  const ps = [...S.photos.values()].filter((p) => p.prepared).sort((a, b) => (b.taken_at || 0) - (a.taken_at || 0));
+  const p = ps[0]; if (!p) return null;
+  return !S.state?.session?.live || sessionNow() - (p.t || 0) < 600 ? p : null;
+}
+function slideNowHTML(p) {
+  return `<section class="sec slidenow${enter({ id: "slide-" + p.id })}" data-pid="${p.id}"><div class="lab acc">${icon("board", 15)}From the slide ${preparedMark()}
+    <button class="tm" data-jump="${p.t}">${clock(p.t)}</button></div>
+    <div class="shead"><button class="sthumb" data-lightbox="${esc(p.url)}" title="Open the photo"><img src="${esc(withT(p.url))}" alt=""></button>
+      <div class="sq">${esc(p.prepared.question || "")}</div></div>
+    <div class="md pcontrib">${md(p.explanation)}</div>${p.refs?.length ? `<div class="refs">${refsHTML(p.refs)}</div>` : ""}${moreHTML(p)}</section>`;
 }
 function lightbox(url) { $("lightbox").querySelector("img").src = withT(url); $("lightbox").style.display = "grid"; }
 $("lightbox").onclick = () => { $("lightbox").style.display = "none"; };
@@ -1209,10 +1271,10 @@ function askedHTML() {
 }
 function renderCompanion() {
   const st = S.state;
-  const box = $("cscroll"); const top = box.scrollTop;
+  const box = $("cscroll"); const scrollTop = box.scrollTop;
   if (!st || !st.session) { box.innerHTML = ""; return; }
   const a = st.agent || {};
-  const notes = (a.postprocessing ? `<div class="note info">Session ended. Finishing the speakers and the summary…</div>` : "")
+  const notes = st.session.demo ? "" : (a.postprocessing ? `<div class="note info">Session ended. Finishing the speakers and the summary…</div>` : "")
     + (a.note ? `<div class="note">${esc(a.note)}</div>` : "");
   const all = openQuestions(), open = all.filter((c) => !c.answered), hero = pickHero(open);   // an answered question is never the hero
   const rest = open.filter((c) => c !== hero).sort((x, y) => (y.status === "pinned") - (x.status === "pinned") || byNew(x, y))
@@ -1220,9 +1282,11 @@ function renderCompanion() {
   const replies = openReplies(); const fresh = replies.filter(replyFresh), stale = replies.filter((c) => !replyFresh(c));
   S.freshSig = fresh.map((c) => c.id).join();
   const anyQ = [...S.cards.values()].some((c) => c.kind === "question" || c.kind === "clarify");
-  box.innerHTML = notes + nowHTML(st) + fresh.map((c) => replyHTML(c, false)).join("") + (hero ? heroHTML(hero) : (anyQ ? "" : openingHTML()))
+  const top = fresh.map((c) => ({ at: c.created_at || 0, html: replyHTML(c, false) }));
+  const sl = slideNow(); if (sl) top.push({ at: sl.taken_at || 0, html: slideNowHTML(sl) });   // the newest first
+  box.innerHTML = notes + nowHTML(st) + top.sort((x, y) => y.at - x.at).map((x) => x.html).join("") + (hero ? heroHTML(hero) : (anyQ ? "" : openingHTML()))
     + stale.map((c) => replyHTML(c, true)).join("") + queueHTML(rest) + answersHTML() + fixesHTML() + linkedHTML() + slidesHTML() + briefHTML() + askedHTML();
-  box.scrollTop = top;
+  box.scrollTop = scrollTop;
 }
 function upsertCard(c) {
   const prev = S.cards.get(c.id);
@@ -1604,7 +1668,7 @@ function renderState(st) {
   const ssig = `${s?.id}|${live}`; if (ssig !== S.sessSig) { S.sessSig = ssig; loadSessions(); }
   if (document.activeElement !== $("title") && s) $("title").textContent = s.title;
   renderStreams(st);
-  const pill = $("agentPill"); pill.hidden = !!a.reachable || !s;
+  const pill = $("agentPill"); pill.hidden = !!a.reachable || !s || !!s.demo;
   pill.title = a.note || "No model service answers";
   const lag = st.asr?.lag_s > 3 ? `Transcript ${st.asr.lag_s.toFixed(0)} s behind` : (st.asr?.error || "");
   $("lag").hidden = !lag || !live; $("lag").textContent = lag;
@@ -1612,6 +1676,7 @@ function renderState(st) {
   if (spk !== S.spkSig) { S.spkSig = spk; S.segs.forEach((x) => segNode(x)); regroupAll(); caption(); }
   if (a.dictionary !== undefined && a.dictionary !== S.dictWas) { const was = S.dictWas; S.dictWas = a.dictionary; if (was !== undefined && dictShown()) scheduleLex(); }
   const set = setting();
+  renderDemoBar(st);
   const sig = JSON.stringify([s?.id, s?.topic, s?.notes, live, a.busy > 0, a.reachable, a.note, a.postprocessing, set, prepping ? "" : S.prepSig]);
   if (sig !== S.nowSig) { S.nowSig = sig; renderCompanion(); }
   if (photoWord() !== S.boardWas) { S.boardWas = photoWord(); S.photos.forEach(upsertPhoto); }   // "Board", "Slide" or "Photo" labels
@@ -1623,6 +1688,8 @@ setInterval(() => {
   const t = $("recText"); if (t) t.textContent = clock(sessionNow());
 }, 1000);
 function hello(m) {
+  const sid = m.state?.session?.id || "";
+  if (sid !== S.helloSid) { S.helloSid = sid; S.seen.clear(); S.moreOpen.clear(); if (TTS.ok) speechSynthesis.cancel(); }   // card ids start again in a new session
   S.segs.clear(); sources.clear(); S.photos.clear(); S.cards.clear(); S.linked = []; S.open.clear(); closeWho();
   TX().innerHTML = "";
   (m.cards || []).forEach((c) => { S.cards.set(c.id, c); S.seen.add(c.id); });
@@ -1646,6 +1713,8 @@ function connect() {
     else if (m.type === "card") upsertCard(m.card);
     else if (m.type === "state") renderState(m.state);
     else if (m.type === "prep") setPrep(m.prep);
+    else if (m.type === "say") say(m);
+    else if (m.type === "demo") demoEvent(m.event);
   };
   ws.onclose = () => { setTimeout(connect, backoff); backoff = Math.min(backoff * 2, 8000); };
 }
@@ -1698,6 +1767,7 @@ document.addEventListener("click", async (e) => {
   if (row && !t.closest("button") && !t.closest(".refs")) { const id = row.dataset.qrow; S.open.has(id) ? S.open.delete(id) : S.open.add(id); row.classList.toggle("open"); return; }
 });
 document.addEventListener("toggle", (e) => {
+  const pm = e.target.dataset?.pmore; if (pm) { if (e.target.open) S.moreOpen.add(pm); else S.moreOpen.delete(pm); }
   if (e.target.id === "briefBox") S.briefOpen = e.target.open;
   if (e.target.id === "askedBox") S.askedOpen = e.target.open;
 }, true);
@@ -1800,6 +1870,79 @@ $("pop").addEventListener("change", async (e) => {
   } catch (err) { toast(err.message, "err"); }
   if (id === "showEn") { setPref("show-en", e.target.checked ? "1" : "0"); applyPrefs(); }
   if (id === "showDups") { setPref("show-dups", e.target.checked ? "1" : "0"); applyPrefs(); regroupAll(); }
+});
+/* ------------------------------------------------------------------ the stage demo */
+const TTS = { ok: "speechSynthesis" in window, voices: [], pick: {}, warned: false };
+function loadVoices() { if (!TTS.ok) return; const v = speechSynthesis.getVoices() || []; if (v.length !== TTS.voices.length) { TTS.voices = v; TTS.pick = {}; } }
+if (TTS.ok) { loadVoices(); speechSynthesis.addEventListener?.("voiceschanged", loadVoices); }
+const FEMALE = /female|woman|samantha|karen|victoria|zira|susan|serena|moira|tessa|fiona|allison|ava\b|jenny|aria\b|libby|sonia|hazel|google us english|google uk english female/i;
+const MALE = /\bmale\b|daniel|alex\b|david|fred\b|george|guy\b|ryan|thomas|oliver|arthur|google uk english male/i;
+const ODD = /whisper|croak|robo|test|grand(ma|pa)|alien|demonic|half-?life|tweaky|kaukovalta/i;   // espeak-ng's novelty variants
+const enRank = (v) => (/^en[-_]US$/i.test(v.lang) ? 2 : /^en[-_]GB$/i.test(v.lang) ? 1 : 0);
+function pickVoice(hint, spk) {   // two speakers, two voices: by the hint (female/male), else by the speaker's number
+  const want = /^f/i.test(hint || "") ? "f" : /^m/i.test(hint || "") ? "m" : "s" + Math.max(1, spkNum(spk));
+  if (want in TTS.pick) return TTS.pick[want];
+  const en = TTS.voices.filter((v) => /^en/i.test(v.lang) && !ODD.test(v.name));
+  const pool = (en.length ? en : TTS.voices).slice().sort((a, b) => enRank(b) - enRank(a) || (b.localService - a.localService) || a.name.localeCompare(b.name));
+  const espeak = (re) => pool.find((v) => re.test(v.name));   // Linux (speech-dispatcher): "English (America)+female2"
+  let v = null;
+  if (want === "f") v = pool.find((x) => FEMALE.test(x.name) && !/\+/.test(x.name)) || espeak(/\+(female|f)[1-5]$/i) || pool.find((x) => FEMALE.test(x.name));
+  else if (want === "m") v = pool.find((x) => MALE.test(x.name) && !/female/i.test(x.name) && !/\+/.test(x.name)) || pool.find((x) => /^english \([^)]*\)$/i.test(x.name)) || espeak(/\+(male|m)[1-8]$/i);
+  v = v || pool[(Math.max(1, spkNum(spk)) - 1) % Math.max(1, pool.length)] || null;
+  return (TTS.pick[want] = v);
+}
+function say(m) {   // a scripted line, spoken as it starts (the transcript shows it as it is "heard")
+  if (!SPEAK || !TTS.ok) return;   // also from a background tab: the slide may be open in another one
+  loadVoices();
+  if (!TTS.voices.length) { if (!TTS.warned) { TTS.warned = true; demoStatus("No speech voices in this browser: the lines are shown only"); } return; }
+  const u = new SpeechSynthesisUtterance(m.text), v = pickVoice(m.voice, m.spk);
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+  u.pitch = /^f/i.test(m.voice || "") ? 1.15 : /^m/i.test(m.voice || "") ? 0.85 : (spkNum(m.spk) % 2 ? 0.9 : 1.15);
+  u.rate = 1.04;
+  u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") demoStatus("Speech: " + e.error); };
+  speechSynthesis.speak(u);
+}
+function primeSpeech() {   // a click on this page lets it speak later (browsers need a gesture first)
+  if (!TTS.ok || !SPEAK) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* no speech */ }
+}
+let demoShown = DEMO;
+function demoStatus(t) { $("demoStat").textContent = t || ""; }
+function renderDemoBar(st) {
+  const d = st?.demo || {}; const bar = $("demoBar");
+  bar.hidden = !demoShown || !d.available;
+  bar.classList.toggle("active", !!d.active);
+  $("demoRun").textContent = d.active ? "Run again" : "Run demo";
+}
+function demoEvent(ev) {   // the server's timeline, shown on the bar (on hover) for rehearsals
+  if (!ev) return;
+  const t = ev.t != null ? `${ev.t.toFixed(1)} s` : "";
+  const what = { start: "Started", line: `Line ${ev.i + 1}`, reply: `Reply: ${ev.source}${ev.reason ? " (" + ev.reason + ")" : ""}`, photo: "Photo in",
+    photo_prepared: `Slide "${ev.slide}" (${ev.match}) after ${ev.after_s} s`, photo_more: ev.ok ? "Live detail ready" : "No live detail", script_done: "Script done" }[ev.ev];
+  if (what) demoStatus(`${t} · ${what}`);
+}
+async function runDemo(force) {
+  primeSpeech();
+  $("demoRun").disabled = true;
+  try { await api("/api/demo/start", force ? { force: true } : {}); }
+  catch (e) {
+    $("demoRun").disabled = false;
+    if (!force && /recording/i.test(e.message) && confirm("A session is recording. Stop it and run the demo?")) return runDemo(true);
+    toast("Demo: " + e.message, "err");
+  }
+  $("demoRun").disabled = false;
+  document.activeElement?.blur();   // the bar folds to a dot once the pointer leaves it
+}
+async function resetDemo() {
+  if (TTS.ok) speechSynthesis.cancel();
+  try { await api("/api/demo/reset", {}); demoStatus("Reset"); } catch (e) { toast(e.message, "err"); }
+}
+$("demoRun").onclick = () => runDemo(false);
+$("demoReset").onclick = resetDemo;
+document.addEventListener("keydown", (e) => {
+  if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "D" || e.key === "d") && !e.target.closest("[contenteditable], textarea, input")) {
+    e.preventDefault(); demoShown = !demoShown; renderDemoBar(S.state); primeSpeech();
+  }
 });
 renderCompanion();
 </script>
